@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="704" viewBox="0 0 480 704" role="img" aria-labelledby="title desc">
+  <title id="title">How Wayward handles a voice request in Auto mode</title>
+  <desc id="desc">The pilot uses the transcript to propose a step. Fixed rules let ordinary steps proceed and require approval for irreversible steps. WaywardDriver clicks or types in the app and sends the current screen state back to the pilot.</desc>
+  <!-- The original flow is in how-it-works.mmd. Export this SVG at 2x for the PNG fallback. -->
+  <rect width="480" height="704" rx="24" fill="#001439"/>
+  <g fill="#0C2A50" stroke="#305074" stroke-width="1.5">
+    <rect x="24" y="24" width="400" height="84" rx="16"/>
+    <rect x="24" y="144" width="400" height="84" rx="16"/>
+    <rect x="24" y="264" width="400" height="84" rx="16"/>
+    <rect x="24" y="552" width="400" height="84" rx="16"/>
+  </g>
+
+  <!-- Direct path, approval path and the driver's feedback to the pilot. -->
+  <g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#07D8F2">
+      <path d="M224 109v29m-6-6 6 6 6-6M224 229v29m-6-6 6 6 6-6"/>
+      <path d="M119 349v16m0 36v145m-6-6 6 6 6-6"/>
+      <path stroke-dasharray="5 7" d="M119 637v23q0 12 12 12h53m177 0h79q12 0 12-12V198q0-12-12-12h-10"/>
+      <path d="m436 180-6 6 6 6"/>
+    </g>
+    <g stroke="#FF897B">
+      <path d="M324 349v16m0 36v10m-6-6 6 6 6-6"/>
+      <path d="M324 489v12m0 36v9m-6-6 6 6 6-6"/>
+    </g>
+  </g>
+
+  <!-- Speech, pilot, policy and desktop control. -->
+  <g fill="none" stroke="#07D8F2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M45 62v8m8-16v24m8-32v40m8-28v16m8-22v28m8-18v8"/>
+    <circle cx="65" cy="186" r="20"/>
+    <path d="m75 176-6 14-14 6 6-14Z" fill="#07D8F2" stroke-width="1.5"/>
+    <path d="M65 285q8 6 18 7v10q0 17-18 25-18-8-18-25v-10q10-1 18-7Z"/>
+    <path d="m57 305 6 6 11-12"/>
+    <path d="M62 602H48q-4 0-4-4v-19q0-4 4-4h34q4 0 4 4v14m-28 9v8m-6 0h12"/>
+    <path d="m66 590 20 10-9 2-3 9Z" fill="#07D8F2" stroke-width="2"/>
+  </g>
+  <rect x="294" y="278" width="110" height="30" rx="15" fill="#07D8F2"/>
+  <rect x="224" y="417" width="200" height="72" rx="14" fill="#391F33" stroke="#FE5343" stroke-width="2"/>
+
+  <g font-family="Arial, Helvetica, sans-serif">
+    <g fill="#FEFEFE" font-size="25" font-weight="bold">
+      <text x="105" y="62">Voice input</text>
+      <text x="105" y="182">Pilot</text>
+      <text x="105" y="302">Safety check</text>
+      <text x="105" y="590">WaywardDriver</text>
+    </g>
+    <g fill="#D8E6F6" font-size="20">
+      <text x="105" y="89">Transcribes speech locally</text>
+      <text x="105" y="209">Local AI proposes a step</text>
+      <text x="105" y="329">Fixed rules check the step</text>
+      <text x="105" y="617">Clicks or types in your app</text>
+    </g>
+    <g text-anchor="middle" font-weight="bold" font-size="19">
+      <text x="349" y="299" fill="#001439" font-size="17">Auto mode</text>
+      <text x="119" y="389" fill="#6EEBFA">Ordinary step</text>
+      <text x="324" y="389" fill="#FFA296">Irreversible step</text>
+      <text x="324" y="448" fill="#FEFEFE" font-size="23">Confirm card</text>
+      <text x="324" y="474" fill="#FFD6D1" font-weight="normal">Waits for your OK</text>
+      <text x="324" y="525" fill="#FFA296">Approved</text>
+      <text x="272" y="678" fill="#6EEBFA">Updated screen</text>
+    </g>
+  </g>
+</svg>

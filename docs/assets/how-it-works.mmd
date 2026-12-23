@@ -1,0 +1,7 @@
+flowchart TD
+    voice["🗣️ <b>Voice</b><br/>speech to text, on device"] -- "your words" --> pilot["<b>Pilot</b><br/>a local LLM in llama.cpp"]
+    pilot -- "proposed actions" --> safety{"<b>Safety check</b><br/>deterministic"}
+    safety -- "ordinary step" --> driver
+    safety -- "can't be undone" --> card["<b>Confirm card</b><br/>waits for your OK"]
+    card -- "approved" --> driver["🖥️ <b>WaywardDriver</b><br/>clicks and types in your apps"]
+    driver -. "what's on screen now" .-> pilot

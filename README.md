@@ -123,15 +123,10 @@ Speech recognition runs on every tier with Silero voice activity detection, and 
 
 ## How it works
 
-```mermaid
-flowchart TD
-    voice["🗣️ <b>Voice</b><br/>speech to text, on device"] -- "your words" --> pilot["<b>Pilot</b><br/>a local LLM in llama.cpp"]
-    pilot -- "proposed actions" --> safety{"<b>Safety check</b><br/>deterministic"}
-    safety -- "ordinary step" --> driver
-    safety -- "can't be undone" --> card["<b>Confirm card</b><br/>waits for your OK"]
-    card -- "approved" --> driver["🖥️ <b>WaywardDriver</b><br/>clicks and types in your apps"]
-    driver -. "what's on screen now" .-> pilot
-```
+<picture>
+  <source type="image/svg+xml" srcset="docs/assets/how-it-works.svg">
+  <img src="docs/assets/how-it-works.png" width="480" alt="Wayward turns speech into text. The local pilot suggests a step and fixed rules check it. In Auto mode, ordinary steps proceed and irreversible steps wait for your approval. WaywardDriver acts in the app and reports the updated screen to the pilot.">
+</picture>
 
 - **WaywardDriver** is a small native helper: Swift on macOS, Rust on Windows. It reads the front window through the accessibility tree (UI Automation on Windows), and performs clicks and keystrokes. On the Mac it holds the Accessibility and Screen Recording grants. It has no network code.
 - **wayward-core** runs the agent loop. A local model, the *pilot*, reads a compact text view of the window and answers in a small action language that a grammar constrains, so its output is always well-formed.
