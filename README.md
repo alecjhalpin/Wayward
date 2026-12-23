@@ -10,7 +10,9 @@
 
 A local voice agent for Windows 11 x64 and Apple Silicon Macs.
 
-[Install](#install) · [Website source](website/) · [Build report](docs/BUILD-REPORT.md) · [Build from source](#build-from-source) · [Attribution](ATTRIBUTION.md)
+**[Download Wayward for Windows 11 x64 (.exe)](https://github.com/alecjhalpin/Wayward/releases/download/v0.1.0/Wayward-Setup-0.1.0-x64.exe)** · [Installation](#install) · [Release notes](https://github.com/alecjhalpin/Wayward/releases/tag/v0.1.0)
+
+[Website source](website/) · [Build report](docs/BUILD-REPORT.md) · [Build from source](#build-from-source) · [Attribution](ATTRIBUTION.md)
 
 You talk to Wayward the way you'd talk to a person sitting next to you:
 
@@ -87,37 +89,22 @@ A command line for scripting, and an MCP server so other AI apps can hand tasks 
 
 ## Install
 
-See [Wayward releases](https://github.com/alecjhalpin/Wayward/releases) for published downloads and [GitHub Actions](https://github.com/alecjhalpin/Wayward/actions) for build results.
+### Windows 11 x64
 
-<table>
-<tr>
-<th width="50%">🍎 Mac</th>
-<th width="50%">🪟 Windows</th>
-</tr>
-<tr valign="top">
-<td>
+1. **[Download Wayward-Setup-0.1.0-x64.exe](https://github.com/alecjhalpin/Wayward/releases/download/v0.1.0/Wayward-Setup-0.1.0-x64.exe)** from [GitHub Releases](https://github.com/alecjhalpin/Wayward/releases/tag/v0.1.0).
+2. Open the EXE. It installs Wayward for your Windows account and starts the app. No administrator account, command line or separate runtime installer is required.
+3. Stay online for setup. Wayward selects the models for your hardware and language. Allow microphone access if you want to use voice.
 
-**Needs:** Apple Silicon (M1 or later), macOS 14 or later, 16 GB of memory or more.
+The installer includes the desktop app, Windows driver, Microsoft Visual C++ runtime, local AI engine and speech engine. You do not need to install Node.js, Python, Rust or a separate model server.
 
-CI produces an ad-hoc build for compilation checks only. Gatekeeper and driver peer checks require signed builds for normal use. A signed, notarized DMG is pending a Wayward Developer ID. See [release instructions](docs/RELEASING.md).
+**Hardware for local AI** — Windows 11 x64, 16 GB RAM and an NVIDIA, AMD or Intel GPU with at least 8 GB of video memory and a current Vulkan-capable driver. Allow space for the initial speech and AI model downloads, typically about 6–50 GB depending on your hardware. Wayward can reuse matching files from LM Studio or the Hugging Face cache.
 
-</td>
-<td>
+> [!IMPORTANT]
+> This early Windows build is unsigned. SmartScreen may warn you. Verify the [SHA-256 checksum](https://github.com/alecjhalpin/Wayward/releases/download/v0.1.0/SHA256SUMS.txt) before running the installer. [Verification instructions](docs/RELEASING.md#windows-11-x64)
 
-**Needs:** Windows 11 x64, a graphics card with 8 GB of memory or more, and 16 GB of RAM. Works with NVIDIA, AMD and Intel GPUs.
+### macOS
 
-1. Download `Wayward-Setup-<version>-x64.exe` (or the portable `.zip`).
-2. Run it. It installs for your user only, with no admin prompt.
-3. Setup downloads the right model for your PC.
-
-> [!WARNING]
-> The installer and portable build are unsigned. Verify the source and checksum before use. The portable zip does not self-update.
-
-</td>
-</tr>
-</table>
-
-The first run downloads the speech model and one language model, from about 6 GB on smaller machines up to about 50 GB on the largest. Wayward reuses weights you already have in LM Studio or the Hugging Face cache instead of downloading them twice.
+Apple silicon (M1 or later), macOS 14 or later and 16 GB of unified memory are required. The [macOS workflow](https://github.com/alecjhalpin/Wayward/actions/workflows/ci.yml) produces a build for compilation checks only. A signed, notarized DMG is pending a Wayward Developer ID. See [release instructions](docs/RELEASING.md).
 
 ## Using Wayward
 
@@ -227,7 +214,7 @@ To let an MCP client such as Claude Desktop hand tasks to Wayward, point it at `
 
 ## Build from source
 
-**Requirements:** Node 24 or later. On a Mac: Apple Silicon, macOS 14+, Xcode 16+ (Swift 6). On Windows: Windows 11 x64 and a Rust toolchain.
+**Requirements:** Node 24 or later. On a Mac: Apple Silicon, macOS 14+, Xcode 16+ (Swift 6). For Windows builds, use Windows 11 x64, Rust and Visual Studio C++ x64 build tools with the redistributable files.
 
 ```bash
 npm ci

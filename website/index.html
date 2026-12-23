@@ -26,7 +26,7 @@
         <h1>Your computer.<br>Your AI.<br>Your rules<span>.</span></h1>
         <p>Tell Wayward what you need. It opens apps, clicks and types for you, with speech and AI running on your own Mac or PC.</p>
         <div class="actions">
-          <a class="button" href="#requirements">Check requirements <span aria-hidden="true">↓</span></a>
+          <a class="button" href="https://github.com/alecjhalpin/Wayward/releases/download/v0.1.0/Wayward-Setup-0.1.0-x64.exe">Download for Windows <span aria-hidden="true">↓</span></a>
           <button hidden id="play" aria-controls="demo">
             <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path fill="currentColor" d="M10 8.5 15 12 10 15.5Z"/></svg>
             <span>Play example</span>
@@ -109,27 +109,27 @@
       <div class="two systems">
         <article>
           <h3>Windows 11</h3>
-          <p>64-bit x64 PC with at least 16 GB RAM and an NVIDIA, AMD or Intel graphics card with at least 8 GB of video memory.</p>
+          <p>64-bit x64 PC with at least 16 GB RAM and an NVIDIA, AMD or Intel graphics card with at least 8 GB of video memory. Keep your graphics driver up to date for Vulkan support.</p>
           <div class="links">
-            <a hidden data-url="windows" class="button">Download installer ↓</a>
-            <a hidden data-url="portable">Portable ZIP ↓</a>
+            <a class="button" href="https://github.com/alecjhalpin/Wayward/releases/download/v0.1.0/Wayward-Setup-0.1.0-x64.exe">Download EXE ↓</a>
+            <a href="https://github.com/alecjhalpin/Wayward/releases/tag/v0.1.0">Release notes</a>
           </div>
         </article>
         <article>
           <h3>macOS 14 or later</h3>
           <p>Apple silicon Mac with an M1 or newer chip and at least 16 GB of unified memory.</p>
-          <div class="links"><a hidden data-url="mac" class="button">Download DMG ↓</a></div>
+          <p>A signed Mac installer is not available yet. <a href="https://github.com/alecjhalpin/Wayward/blob/main/docs/RELEASING.md">Mac build details</a></p>
         </article>
       </div>
       <div id="install" class="two">
         <div>
-          <h2>Installation</h2>
-          <p id="availability">Check <a href="https://github.com/alecjhalpin/Wayward/releases">GitHub Releases</a> for published downloads.</p>
+          <h2>Windows installation</h2>
+          <p>Wayward v0.1.0 includes the Windows driver, Microsoft Visual C++ runtime and the engines for speech and local AI. One installer sets up the app for your account.</p>
         </div>
         <ol>
-          <li><strong>Verify your copy.</strong> Check the package source and checksum before opening it. Windows test builds are unsigned.</li>
-          <li><strong>Install Wayward.</strong> On Windows, run the installer or extract the portable ZIP and open Wayward.exe. For a signed Mac release, open the DMG and drag Wayward to Applications.</li>
-          <li><strong>Finish setup.</strong> Allow microphone access for voice. On macOS, also grant Accessibility and Screen Recording access. Stay connected for the initial speech and AI model downloads.</li>
+          <li><strong>Check the download.</strong> This build is unsigned and Windows may show a warning. Verify the <a href="https://github.com/alecjhalpin/Wayward/releases/download/v0.1.0/SHA256SUMS.txt">SHA-256 checksum</a> before opening the file.</li>
+          <li><strong>Run the EXE.</strong> Wayward installs and opens automatically. You don’t need administrator access or separate development tools.</li>
+          <li><strong>Finish setup.</strong> Stay online while Wayward downloads speech and AI models for your language and hardware, around 6–50 GB. Allow microphone access to use voice.</li>
         </ol>
       </div>
     </section>
@@ -138,7 +138,7 @@
     <div class="wrap">
       <a href="#top"><img width="142" height="42" src="wayward-logo.png" alt="Wayward home"></a>
       <p>Wayward is available under the <a href="https://github.com/alecjhalpin/Wayward/blob/main/LICENSE">Apache License 2.0</a>.</p>
-      <a href="https://github.com/alecjhalpin/Wayward">Wayward on GitHub ↗</a>
+      <a href="https://github.com/alecjhalpin/Wayward">Wayward on GitHub</a>
     </div>
   </footer>
 </body>

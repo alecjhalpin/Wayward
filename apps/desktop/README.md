@@ -63,15 +63,15 @@ Regenerate icons after changing the mark: `npm run icons -w apps/desktop`.
 
 ## Updates
 
-The private repository does not serve anonymous update checks. The updater targets published GitHub releases of alecjhalpin/Wayward with
-electron-updater and Squirrel.Mac, like Minnow. Checks run 20 s after launch and
+The updater checks [Wayward releases](https://github.com/alecjhalpin/Wayward/releases) with
+electron-updater and Squirrel.Mac. Checks run 20 s after launch and
 every 4 hours (Settings › General › Updates turns them off; the tray's Check for
 Updates… requests a check). The download runs in the background; once Wayward is idle
 the HUD offers Restart / Later, and an ignored update installs when Wayward quits.
 A restart chosen during a task waits for the task to end. On the first launch of a
 new version, WaywardDriver is restarted from the new bundle before core connects.
 
-Only Developer ID signed copies in a writable folder update themselves: development
-runs, ad-hoc (CI) builds and copies run from the DMG show why in Settings. How
+Windows updates require an installed copy. Portable copies cannot self-update.
+On macOS, only Developer ID signed copies in a writable folder update themselves. How
 releases feed the updater, and how to test one, is in
 [docs/RELEASING.md](../../docs/RELEASING.md#updates).

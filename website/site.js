@@ -1,18 +1,3 @@
-// Set only verified, publicly accessible HTTPS URLs. Keep private builds out of this file.
-const urls = { windows: '', portable: '', mac: '', github: '' };
-
-for (const link of document.querySelectorAll('[data-url]')) {
-  const value = urls[link.dataset.url];
-  if (!URL.canParse(value)) continue;
-  const url = new URL(value);
-  if (url.protocol !== 'https:' || url.username || url.password) continue;
-  link.href = url.href;
-  link.hidden = false;
-  if (link.dataset.url !== 'github') {
-    document.querySelector('#availability').textContent = 'Choose a download for your system above.';
-  }
-}
-
 const play = document.querySelector('#play');
 const demo = document.querySelector('#demo');
 const caption = demo.querySelector('figcaption span');
