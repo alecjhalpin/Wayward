@@ -10,7 +10,7 @@
 
 A local voice agent for Windows 11 x64 and Apple Silicon Macs.
 
-[Install](#install) · [Website source](website/) · [Build from source](#build-from-source) · [Attribution](ATTRIBUTION.md)
+[Install](#install) · [Website source](website/) · [Build report](docs/BUILD-REPORT.md) · [Build from source](#build-from-source) · [Attribution](ATTRIBUTION.md)
 
 You talk to Wayward the way you'd talk to a person sitting next to you:
 
@@ -52,14 +52,14 @@ Wayward listens for its name, and a natural pause sends. Keep talking to steer i
 </td>
 <td width="33%">
 
-### 🔒 Entirely local
-Speech, screens and models stay on your machine. No account, no telemetry, no cloud bill.
+### 🔒 Local by default
+Speech recognition and the default model run on your device without a cloud account. An external endpoint receives model inputs if you configure one.
 
 </td>
 <td width="33%">
 
 ### 🛡️ Careful by design
-A deterministic safety check, not the model, decides what needs your OK. Sending, deleting, paying and installing wait for you.
+Fixed rules decide what needs your OK. In Auto mode, sending, deleting, paying and installing wait for you.
 
 </td>
 </tr>
@@ -121,6 +121,11 @@ The first run downloads the speech model and one language model, from about 6 GB
 
 ## Using Wayward
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/onboarding-1-dark.png">
+  <img src="docs/assets/onboarding-1-light.png" width="620" alt="Wayward setup and permissions in demo mode">
+</picture>
+
 **Say its name, then the task.** "Wayward, …" and a pause is all it takes. After that, Wayward stays in the conversation, so your next request needs no name until you say "that's all" or go quiet for a minute.
 
 **Steer as it works.** Talking during a task changes its course ("no, the other Dana"). "Stop" works any time, even over Wayward's own voice.
@@ -144,20 +149,25 @@ On Windows, <kbd>⌃</kbd> is <kbd>Ctrl</kbd> and <kbd>⌥</kbd> is <kbd>Alt</kb
 
 ## Safety and privacy
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/settings-general-dark.png">
+  <img src="docs/assets/settings-general-light.png" width="620" alt="Wayward approval settings in demo mode">
+</picture>
+
 Wayward acts in your real apps, so it is built to be predictable.
 
-**The model never decides what's safe.** Every action the model proposes passes a deterministic classifier before it reaches your screen. The classifier works out what a click or keystroke will really do (which button <kbd>Return</kbd> presses, what a shortcut means in this app) and sorts it:
+**The default Auto mode** checks every action the model proposes with a deterministic classifier before it reaches your screen. The classifier works out what a click or keystroke will really do (which button <kbd>Return</kbd> presses, what a shortcut means in this app) and sorts it:
 
 - **Ordinary steps** such as typing, clicking and opening apps go ahead.
 - **Changes you may want back**, like moving files to the Trash, are shown with a short countdown under *Auto*.
 - **Things that can't be undone**, like sending, deleting, paying and installing, wait for your OK on a confirm card that shows exactly what will happen.
 - **Hard limits:** password managers, the system password prompt and security settings are never touched, at any autonomy level.
 
-You choose how much Wayward does on its own: **Ask first**, **Auto** (the default) or **Full**.
+**Ask first** waits for approval on more changes. **Full** skips prompts, including for irreversible actions. The hard limits still apply.
 
 **You stay in control.** Move the mouse or type and Wayward pauses. The stop shortcut ends a task instantly. Declining a card stops the task.
 
-**Your data stays home.** Wayward makes no network calls except model downloads, a model server you configure yourself, and checking GitHub for updates (no identifiers sent; turn it off in Settings). Every action is kept in an encrypted local log you can read with `wayward audit`.
+**Network access and logs.** Wayward makes no network calls except model downloads, a model server you configure yourself, and checking GitHub for updates (no identifiers sent; turn it off in Settings). Every action is kept in an encrypted local log you can read with `wayward audit`.
 
 ## Which model runs on my machine?
 
