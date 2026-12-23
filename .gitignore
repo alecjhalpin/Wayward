@@ -1,0 +1,18 @@
+node_modules/
+dist/
+out/
+release/
+.DS_Store
+*.log
+.env
+.env.*
+# Swift / Xcode
+.build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+# Model weights and eval artifacts
+/models/
+*.gguf
+*.safetensors
+eval/runs/

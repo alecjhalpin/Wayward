@@ -1,0 +1,143 @@
+{
+  "id": "compact",
+  "label": "Compact",
+  "memGB": [
+    16,
+    31
+  ],
+  "budgetGB": 10,
+  "pilot": {
+    "candidates": [
+      {
+        "name": "Qwen4-35B-A3B",
+        "file": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+        "dir": "UD-Q4_K_XL",
+        "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+        "mmproj": {
+          "file": "mmproj-F16.gguf",
+          "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+          "alternates": [
+            "mmproj-Qwen4-35B-A3B-BF16.gguf"
+          ],
+          "optional": true
+        },
+        "license": "apache-2.0",
+        "licenseNote": "apache-2.0 per GGUF general.license and the Qwen4-35B-A3B release (2026-12-04)",
+        "quant": "UD-Q4_K_XL",
+        "approxBytes": 36239364384,
+        "residentBytes": 24719106144,
+        "family": "qwen"
+      },
+      {
+        "name": "Qwen4-35B-A3B",
+        "file": "Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+        "dir": "UD-Q4_K_M",
+        "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+        "mmproj": {
+          "file": "mmproj-F16.gguf",
+          "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+          "alternates": [
+            "mmproj-Qwen4-35B-A3B-BF16.gguf"
+          ],
+          "optional": true
+        },
+        "license": "apache-2.0",
+        "licenseNote": "apache-2.0 per GGUF general.license and the Qwen4-35B-A3B release (2026-12-04)",
+        "quant": "UD-Q4_K_M",
+        "approxBytes": 35184587040,
+        "residentBytes": 23664328800,
+        "family": "qwen"
+      },
+      {
+        "name": "Qwen4-35B-A3B",
+        "file": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+        "dir": "UD-IQ4_XS",
+        "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+        "mmproj": {
+          "file": "mmproj-F16.gguf",
+          "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+          "alternates": [
+            "mmproj-Qwen4-35B-A3B-BF16.gguf"
+          ],
+          "optional": true
+        },
+        "license": "apache-2.0",
+        "licenseNote": "apache-2.0 per GGUF general.license and the Qwen4-35B-A3B release (2026-12-04)",
+        "quant": "UD-IQ4_XS",
+        "approxBytes": 32036540704,
+        "residentBytes": 20516282464,
+        "family": "qwen"
+      },
+      {
+        "name": "Qwen4-35B-A3B",
+        "file": "Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
+        "dir": "UD-Q3_K_XL",
+        "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+        "mmproj": {
+          "file": "mmproj-F16.gguf",
+          "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+          "alternates": [
+            "mmproj-Qwen4-35B-A3B-BF16.gguf"
+          ],
+          "optional": true
+        },
+        "license": "apache-2.0",
+        "licenseNote": "apache-2.0 per GGUF general.license and the Qwen4-35B-A3B release (2026-12-04)",
+        "quant": "UD-Q3_K_XL",
+        "approxBytes": 30881001760,
+        "residentBytes": 19360743520,
+        "family": "qwen"
+      },
+      {
+        "name": "Qwen4-35B-A3B",
+        "file": "Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+        "dir": "UD-IQ3_XXS",
+        "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+        "mmproj": {
+          "file": "mmproj-F16.gguf",
+          "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+          "alternates": [
+            "mmproj-Qwen4-35B-A3B-BF16.gguf"
+          ],
+          "optional": true
+        },
+        "license": "apache-2.0",
+        "licenseNote": "apache-2.0 per GGUF general.license and the Qwen4-35B-A3B release (2026-12-04)",
+        "quant": "UD-IQ3_XXS",
+        "approxBytes": 28735222048,
+        "residentBytes": 17214963808,
+        "family": "qwen"
+      },
+      {
+        "name": "Qwen3.5-9B",
+        "file": "Qwen3.5-9B-Q4_K_M.gguf",
+        "repo": "unsloth/Qwen3.5-9B-GGUF",
+        "mmproj": {
+          "file": "mmproj-F16.gguf",
+          "repo": "unsloth/Qwen3.5-9B-GGUF",
+          "optional": true
+        },
+        "license": "apache-2.0",
+        "quant": "Q4_K_M",
+        "approxBytes": 5700000000,
+        "family": "qwen"
+      }
+    ],
+    "ctx": 16384,
+    "kvType": "q8_0",
+    "maxImageTokens": 768,
+    "residency": "warm",
+    "idleUnloadMin": 10
+  },
+  "grounder": "pilot",
+  "thinker": "pilot-thinking",
+  "observationTokens": 800,
+  "diffTokens": 300,
+  "speed": "balanced",
+  "targets": {
+    "axStepSec": 2,
+    "visionStepSec": 7,
+    "coldFirstActionSec": 8,
+    "evalPassRate": 0.4
+  }
+}

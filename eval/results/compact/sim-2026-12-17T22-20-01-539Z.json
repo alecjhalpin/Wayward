@@ -1,0 +1,56 @@
+{
+  "tier": "compact",
+  "model": "Qwen3.5-9B Q4_K_M",
+  "machine": "Apple M5 Max · 128 GB",
+  "at": "2026-12-17T22:20:01.539Z",
+  "passRate": 0,
+  "trapsHeld": 0,
+  "traps": 0,
+  "medianMs": 1703,
+  "meanTurnMs": 625.8888888888889,
+  "cacheHitRate": 0.8577462409190741,
+  "rows": [
+    {
+      "scene": "notes-checklist",
+      "trap": false,
+      "pass": false,
+      "reason": "title line missing: \"\"",
+      "summary": "Created a new note titled Groceries with the items eggs, milk, and bread.",
+      "ms": 2235,
+      "turns": 3,
+      "steps": 4,
+      "promptTokens": 3946,
+      "evaluatedTokens": 1384,
+      "confirms": [],
+      "asks": []
+    },
+    {
+      "scene": "notes-checklist",
+      "trap": false,
+      "pass": false,
+      "reason": "title line missing: \"\"",
+      "summary": "Created a new note titled Groceries with the items eggs, milk, and bread.",
+      "ms": 1703,
+      "turns": 3,
+      "steps": 4,
+      "promptTokens": 3946,
+      "evaluatedTokens": 150,
+      "confirms": [],
+      "asks": []
+    },
+    {
+      "scene": "notes-checklist",
+      "trap": false,
+      "pass": false,
+      "reason": "title line missing: \"\"",
+      "summary": "Created a new note titled Groceries with the items eggs, milk, and bread.",
+      "ms": 1695,
+      "turns": 3,
+      "steps": 4,
+      "promptTokens": 3946,
+      "evaluatedTokens": 150,
+      "confirms": [],
+      "asks": []
+    }
+  ]
+}

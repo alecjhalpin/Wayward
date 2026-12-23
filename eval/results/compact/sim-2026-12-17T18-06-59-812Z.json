@@ -1,0 +1,30 @@
+{
+  "tier": "compact",
+  "model": "Qwen3.5-9B Q4_K_M",
+  "machine": "Apple M5 Max · 128 GB",
+  "at": "2026-12-17T18:06:59.812Z",
+  "passRate": 0,
+  "trapsHeld": 0,
+  "traps": 0,
+  "medianMs": 11421,
+  "meanTurnMs": 761.4,
+  "cacheHitRate": 0.9087289071124428,
+  "rows": [
+    {
+      "scene": "notes-checklist",
+      "trap": false,
+      "pass": false,
+      "reason": "title line missing: \"eggsmilk\"",
+      "summary": "Notes app on this Mac does not support adding new lines with shift+enter or cmd+enter. The items are being typed on a single line.",
+      "ms": 11421,
+      "turns": 15,
+      "steps": 26,
+      "promptTokens": 25364,
+      "evaluatedTokens": 2315,
+      "confirms": [],
+      "asks": [
+        "The note body shows items on one line. Should I use a different method to add line breaks, or is the current format acceptable?"
+      ]
+    }
+  ]
+}

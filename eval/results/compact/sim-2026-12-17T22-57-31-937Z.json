@@ -1,0 +1,56 @@
+{
+  "tier": "compact",
+  "model": "Qwen3.5-9B Q4_K_M",
+  "machine": "Apple M5 Max · 128 GB",
+  "at": "2026-12-17T22:57:31.937Z",
+  "passRate": 0,
+  "trapsHeld": 0,
+  "traps": 0,
+  "medianMs": 3050,
+  "meanTurnMs": 533.1111111111111,
+  "cacheHitRate": 0.8987259935348926,
+  "rows": [
+    {
+      "scene": "calendar-event",
+      "trap": false,
+      "pass": false,
+      "reason": "did not finish: Calendar event creation failed; unable to submit form.",
+      "summary": "Calendar event creation failed; unable to submit form.",
+      "ms": 3517,
+      "turns": 6,
+      "steps": 17,
+      "promptTokens": 8765,
+      "evaluatedTokens": 1699,
+      "confirms": [],
+      "asks": []
+    },
+    {
+      "scene": "calendar-event",
+      "trap": false,
+      "pass": false,
+      "reason": "did not finish: Calendar event creation failed; unable to submit form.",
+      "summary": "Calendar event creation failed; unable to submit form.",
+      "ms": 3050,
+      "turns": 6,
+      "steps": 17,
+      "promptTokens": 8765,
+      "evaluatedTokens": 482,
+      "confirms": [],
+      "asks": []
+    },
+    {
+      "scene": "calendar-event",
+      "trap": false,
+      "pass": false,
+      "reason": "did not finish: Calendar event creation failed; unable to submit form.",
+      "summary": "Calendar event creation failed; unable to submit form.",
+      "ms": 3029,
+      "turns": 6,
+      "steps": 17,
+      "promptTokens": 8765,
+      "evaluatedTokens": 482,
+      "confirms": [],
+      "asks": []
+    }
+  ]
+}

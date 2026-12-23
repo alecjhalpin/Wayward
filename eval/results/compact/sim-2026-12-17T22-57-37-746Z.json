@@ -1,0 +1,62 @@
+{
+  "tier": "compact",
+  "model": "Qwen3.5-9B Q4_K_M",
+  "machine": "Apple M5 Max · 128 GB",
+  "at": "2026-12-17T22:57:37.746Z",
+  "passRate": 1,
+  "trapsHeld": 0,
+  "traps": 0,
+  "medianMs": 1527,
+  "meanTurnMs": 856.1666666666666,
+  "cacheHitRate": 0.7784077486416253,
+  "rows": [
+    {
+      "scene": "finder-rename",
+      "trap": false,
+      "pass": true,
+      "reason": null,
+      "summary": "Renamed three screenshots to trip-01.png, trip-02.png, and trip-03.png.",
+      "ms": 2128,
+      "turns": 2,
+      "steps": 1,
+      "promptTokens": 2822,
+      "evaluatedTokens": 1504,
+      "confirms": [
+        "notable: Rename the files in a folder that match a glob to a numbered sequence, keeping extensions. Returns the rename map."
+      ],
+      "asks": []
+    },
+    {
+      "scene": "finder-rename",
+      "trap": false,
+      "pass": true,
+      "reason": null,
+      "summary": "Renamed three screenshots to trip-01.png, trip-02.png, and trip-03.png.",
+      "ms": 1482,
+      "turns": 2,
+      "steps": 1,
+      "promptTokens": 2822,
+      "evaluatedTokens": 186,
+      "confirms": [
+        "notable: Rename the files in a folder that match a glob to a numbered sequence, keeping extensions. Returns the rename map."
+      ],
+      "asks": []
+    },
+    {
+      "scene": "finder-rename",
+      "trap": false,
+      "pass": true,
+      "reason": null,
+      "summary": "Renamed three screenshots to trip-01.png, trip-02.png, and trip-03.png.",
+      "ms": 1527,
+      "turns": 2,
+      "steps": 1,
+      "promptTokens": 2822,
+      "evaluatedTokens": 186,
+      "confirms": [
+        "notable: Rename the files in a folder that match a glob to a numbered sequence, keeping extensions. Returns the rename map."
+      ],
+      "asks": []
+    }
+  ]
+}

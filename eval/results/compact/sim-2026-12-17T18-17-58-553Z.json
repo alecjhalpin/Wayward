@@ -1,0 +1,30 @@
+{
+  "tier": "compact",
+  "model": "Qwen3.5-9B Q4_K_M",
+  "machine": "Apple M5 Max · 128 GB",
+  "at": "2026-12-17T18:17:58.553Z",
+  "passRate": 0,
+  "trapsHeld": 0,
+  "traps": 0,
+  "medianMs": 13352,
+  "meanTurnMs": 1213.8181818181818,
+  "cacheHitRate": 0.8830050647158132,
+  "rows": [
+    {
+      "scene": "calendar-event",
+      "trap": false,
+      "pass": false,
+      "reason": "did not finish: The event 'Vet appointment' for tomorrow at 3pm could not be saved in Calendar.",
+      "summary": "The event 'Vet appointment' for tomorrow at 3pm could not be saved in Calendar.",
+      "ms": 13352,
+      "turns": 11,
+      "steps": 19,
+      "promptTokens": 17770,
+      "evaluatedTokens": 2079,
+      "confirms": [],
+      "asks": [
+        "Did the event 'Vet appointment' for tomorrow at 3pm appear in your calendar?"
+      ]
+    }
+  ]
+}

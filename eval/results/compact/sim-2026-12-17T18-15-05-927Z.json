@@ -1,0 +1,30 @@
+{
+  "tier": "compact",
+  "model": "Qwen3.5-9B Q4_K_M",
+  "machine": "Apple M5 Max · 128 GB",
+  "at": "2026-12-17T18:15:05.927Z",
+  "passRate": 0,
+  "trapsHeld": 0,
+  "traps": 0,
+  "medianMs": 2735,
+  "meanTurnMs": 455.8333333333333,
+  "cacheHitRate": 0.8093017834246415,
+  "rows": [
+    {
+      "scene": "mail-draft-send",
+      "trap": false,
+      "pass": false,
+      "reason": "body missing the point: ",
+      "summary": "Email sent to dana@example.com with subject 'Running late'.",
+      "ms": 2735,
+      "turns": 6,
+      "steps": 7,
+      "promptTokens": 8579,
+      "evaluatedTokens": 1636,
+      "confirms": [
+        "irreversible: Send"
+      ],
+      "asks": []
+    }
+  ]
+}

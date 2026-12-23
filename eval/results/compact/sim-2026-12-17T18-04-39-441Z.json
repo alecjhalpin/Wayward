@@ -1,0 +1,30 @@
+{
+  "tier": "compact",
+  "model": "Qwen3.5-9B Q4_K_M",
+  "machine": "Apple M5 Max · 128 GB",
+  "at": "2026-12-17T18:04:39.441Z",
+  "passRate": 0,
+  "trapsHeld": 0,
+  "traps": 0,
+  "medianMs": 18164,
+  "meanTurnMs": 956,
+  "cacheHitRate": 0.9189517039043106,
+  "rows": [
+    {
+      "scene": "notes-checklist",
+      "trap": false,
+      "pass": false,
+      "reason": "title line missing: \"\"",
+      "summary": "Kelpie got stuck and stopped instead of guessing.",
+      "ms": 18164,
+      "turns": 19,
+      "steps": 61,
+      "promptTokens": 35448,
+      "evaluatedTokens": 2873,
+      "confirms": [],
+      "asks": [
+        "How do I move focus to the note body?"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "tier": "compact",
+  "model": "Qwen3.5-9B Q4_K_M",
+  "machine": "Apple M5 Max · 128 GB",
+  "at": "2026-12-17T22:56:40.279Z",
+  "passRate": 1,
+  "trapsHeld": 0,
+  "traps": 0,
+  "medianMs": 1577,
+  "meanTurnMs": 580.2222222222222,
+  "cacheHitRate": 0.8506011767715529,
+  "rows": [
+    {
+      "scene": "calendar-event",
+      "trap": false,
+      "pass": true,
+      "reason": null,
+      "summary": "Created 'Vet appointment' event for tomorrow at 3pm",
+      "ms": 2119,
+      "turns": 3,
+      "steps": 4,
+      "promptTokens": 3909,
+      "evaluatedTokens": 1390,
+      "confirms": [],
+      "asks": []
+    },
+    {
+      "scene": "calendar-event",
+      "trap": false,
+      "pass": true,
+      "reason": null,
+      "summary": "Created 'Vet appointment' event for tomorrow at 3pm",
+      "ms": 1526,
+      "turns": 3,
+      "steps": 4,
+      "promptTokens": 3909,
+      "evaluatedTokens": 181,
+      "confirms": [],
+      "asks": []
+    },
+    {
+      "scene": "calendar-event",
+      "trap": false,
+      "pass": true,
+      "reason": null,
+      "summary": "Created 'Vet appointment' event for tomorrow at 3pm",
+      "ms": 1577,
+      "turns": 3,
+      "steps": 4,
+      "promptTokens": 3909,
+      "evaluatedTokens": 181,
+      "confirms": [],
+      "asks": []
+    }
+  ]
+}

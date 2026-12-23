@@ -1,0 +1,596 @@
+@import '../shared/panel.css';
+
+.shell {
+  grid-template-columns: 236px 1fr;
+}
+
+.ob {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.stage {
+  flex: 1;
+  overflow: auto;
+  padding: 52px 48px 24px;
+}
+
+.stage:focus {
+  box-shadow: none;
+}
+
+.ob-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px 18px 48px;
+  border-top: 1px solid var(--hairline);
+}
+
+.ob-foot .spacer {
+  flex: 1;
+}
+
+.ob-foot .hint {
+  margin: 0;
+}
+
+/* Step list in the sidebar */
+.steps-nav {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.steps-nav button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font-size: 13px;
+  color: var(--text-2);
+  text-align: left;
+}
+
+.steps-nav button:hover:not(:disabled) {
+  background: var(--fill);
+}
+
+.steps-nav button:disabled {
+  opacity: 1;
+  color: var(--text-3);
+}
+
+.steps-nav button[aria-current='step'] {
+  background: var(--fill-2);
+  color: var(--text);
+  font-weight: 550;
+}
+
+.steps-nav .n {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 650;
+  background: var(--fill-2);
+  color: var(--text-2);
+  transition:
+    background var(--t-med) var(--ease-out),
+    color var(--t-med);
+}
+
+.steps-nav [aria-current='step'] .n {
+  background: var(--accent);
+  color: #fff;
+}
+
+.steps-nav .done .n {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.steps-nav .n svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.side-foot {
+  padding: 0 10px;
+  color: var(--text-3);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+/* Welcome */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hero-mark {
+  width: 88px;
+  height: 88px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  background: var(--mark-ground);
+  color: var(--mark-ink);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.35) inset,
+    0 14px 30px -10px rgba(190, 70, 10, 0.55),
+    0 2px 6px rgba(160, 60, 10, 0.25);
+  margin-bottom: 22px;
+  animation: hero-in 600ms var(--spring);
+}
+
+.hero-mark svg {
+  width: 64px;
+  height: 64px;
+  overflow: visible;
+}
+
+.hero-mark path {
+  fill: currentColor;
+}
+
+.hero-mark .ear,
+.hero-mark .head {
+  transform-box: view-box;
+  transition: transform 400ms var(--spring);
+}
+
+.hero-mark .ear-l {
+  transform-origin: 10.6px 12.8px;
+  animation: perk-l 3.2s var(--ease-out) 900ms infinite;
+}
+
+.hero-mark .ear-r {
+  transform-origin: 21.4px 12.8px;
+  animation: perk-r 3.2s var(--ease-out) 900ms infinite;
+}
+
+@keyframes perk-l {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  78%,
+  88% {
+    transform: rotate(-8deg) translateY(-0.8px);
+  }
+}
+
+@keyframes perk-r {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  78%,
+  88% {
+    transform: rotate(8deg) translateY(-0.8px);
+  }
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8) rotate(-8deg);
+  }
+}
+
+.big {
+  margin: 0 0 10px;
+  font: 700 30px/1.12 var(--font-display);
+  letter-spacing: -0.028em;
+}
+
+.promises {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+  max-width: 520px;
+}
+
+.promises li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.promises .ic {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.promises .ic svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.promises b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 1px;
+}
+
+.promises span {
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+/* Tier */
+.tier {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 18px;
+  align-items: center;
+  padding: 18px;
+}
+
+.tier-badge {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: 700 24px/1 var(--font-rounded);
+}
+
+.tier-name {
+  font: 700 20px/1.2 var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.tier-meta {
+  color: var(--text-2);
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+
+.facts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+
+.facts-grid > div {
+  padding: 12px 16px;
+  border-top: 1px solid var(--hairline);
+}
+
+.facts-grid > div:nth-child(odd) {
+  border-right: 1px solid var(--hairline);
+}
+
+.facts-grid small {
+  display: block;
+  color: var(--text-3);
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.facts-grid span {
+  font-size: 12.5px;
+}
+
+/* Models */
+.model {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  align-items: center;
+  padding: 12px 16px;
+}
+
+.model .name {
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.model .role {
+  color: var(--text-3);
+  font-size: 11.5px;
+}
+
+.model .progress {
+  grid-column: 1 / -1;
+}
+
+.model .detail {
+  grid-column: 1 / -1;
+  color: var(--text-2);
+  font-size: 11.5px;
+}
+
+/* Permission cards */
+.perm {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px 16px;
+  align-items: start;
+  padding: 16px;
+}
+
+.perm h3 {
+  margin: 0 0 3px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.perm p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.perm .acts {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.perm.granted {
+  background: linear-gradient(0deg, var(--ok-soft), var(--ok-soft)), var(--card-bg);
+}
+
+.perm.locked {
+  opacity: 0.55;
+}
+
+/* "Stuck?" line under a permission card's actions. */
+.perm p.stuck {
+  margin-top: 10px;
+  font-size: 11.5px;
+}
+
+.linkbtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.linkbtn:disabled {
+  color: var(--text-2);
+  cursor: default;
+}
+
+/* Fake System Settings row: shows where to click. */
+.sysrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  margin-top: 12px;
+  border-radius: 9px;
+  background: var(--fill);
+  box-shadow: 0 0 0 1px var(--hairline) inset;
+  font-size: 12.5px;
+}
+
+.sysrow .appicon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  background: var(--mark-ground);
+  color: var(--mark-ink);
+}
+
+.sysrow .appicon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.sysrow .appicon path {
+  fill: currentColor;
+}
+
+.sysrow .nm {
+  flex: 1;
+  font-weight: 550;
+}
+
+.sysrow .fake-switch {
+  width: 30px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--fill-3);
+  position: relative;
+}
+
+.sysrow .fake-switch::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  animation: flip 2.8s var(--spring) 600ms infinite;
+}
+
+.sysrow .fake-switch {
+  animation: flipbg 2.8s var(--ease-out) 600ms infinite;
+}
+
+@keyframes flip {
+  0%,
+  20% {
+    transform: none;
+  }
+  35%,
+  85% {
+    transform: translateX(12px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes flipbg {
+  0%,
+  20% {
+    background: var(--fill-3);
+  }
+  35%,
+  85% {
+    background: #2f8cff;
+  }
+  100% {
+    background: var(--fill-3);
+  }
+}
+
+.sysrow .arrow {
+  color: var(--accent);
+  font-weight: 650;
+  font-size: 11.5px;
+}
+
+/* Practice */
+.practice {
+  padding: 18px;
+}
+
+.say {
+  margin: 14px 0 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--text);
+  font: 500 15px/1.4 var(--font-display);
+}
+
+.say small {
+  display: block;
+  color: var(--accent);
+  font: 600 11px/1.4 var(--font);
+  margin-bottom: 4px;
+}
+
+.say .phrase {
+  display: block;
+}
+
+/* What Kelpie hears: the HUD's waveform, small, and a line of status. */
+.listen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  min-height: 54px;
+  border-radius: 10px;
+  background: var(--fill);
+}
+
+.listen .meter {
+  flex: none;
+  width: 58px;
+  height: 26px;
+  opacity: 0.3;
+  transition: opacity var(--t-med) var(--ease-out);
+}
+
+.listen.on .meter {
+  opacity: 1;
+}
+
+.listen.addressed {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.listen-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.listen-text {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.45;
+}
+
+.listen-text.ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.listen-text.warn {
+  color: var(--warn);
+}
+
+.heard {
+  margin-top: 2px;
+  color: var(--text-2);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.listen .acts {
+  flex: none;
+  display: flex;
+  gap: 8px;
+}
+
+.practice-alt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.practice-alt kbd {
+  margin: 0 2px;
+}

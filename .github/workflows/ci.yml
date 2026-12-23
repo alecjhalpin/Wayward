@@ -1,0 +1,119 @@
+# Checks every push and pull request: typecheck, Node tests, Swift tests, and an
+# ad-hoc signed Kelpie.app uploaded as a workflow artifact. No secrets are used.
+# See docs/RELEASING.md.
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '24'
+
+jobs:
+  node:
+    name: Typecheck and Node tests
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # Tests needing real speech models skip themselves when the models are absent
+      # (there are none on the runner); nothing here downloads models or needs a
+      # microphone or macOS permissions.
+      - name: Node tests
+        run: npm test
+
+  swift:
+    name: Swift tests (KelpieDriver)
+    runs-on: macos-26
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: native/driver-macos
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: swift test
+        run: swift test
+
+  app:
+    name: Build Kelpie.app (ad-hoc signed)
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      # "-" = ad-hoc signature: no Developer ID, so the driver's Team ID peer check and
+      # Gatekeeper both reject it. Good for checking the build, not for distribution.
+      - name: Build KelpieDriver (ad-hoc)
+        env:
+          KELPIE_SIGN_IDENTITY: '-'
+          KELPIE_SKIP_TESTS: '1'
+        run: npm run build:driver
+
+      # No llama.cpp runtime on the runner: the app is built without a bundled
+      # llama-server (the build warns and the app looks for one at run time).
+      - name: Build Kelpie.app (ad-hoc)
+        env:
+          KELPIE_SIGN_IDENTITY: '-'
+          KELPIE_LLAMA_DIR: ${{ runner.temp }}/no-llama
+        run: npm run build:app
+
+      - name: Name the artifact
+        id: artifact
+        run: |
+          version="$(node -p "require('./apps/desktop/package.json').version")"
+          name="Kelpie-${version}-${GITHUB_SHA::7}-adhoc-arm64.zip"
+          mv "release/Kelpie-${version}-arm64.zip" "release/${name}"
+          echo "path=release/${name}" >> "$GITHUB_OUTPUT"
+
+      # The zip is made with ditto, which keeps the bundle's symlinks and signature intact,
+      # so it is uploaded as-is rather than zipped a second time.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ steps.artifact.outputs.path }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 14

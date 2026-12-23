@@ -1,0 +1,2255 @@
+{
+ "machine": {
+  "cpu": "Apple M5 Max",
+  "memGB": 128
+ },
+ "header": [
+  "model",
+  "thr",
+  "hw score",
+  "WER clean (no hw)",
+  "WER pink noise 10 dB (no hw)",
+  "WER babble 12 dB (no hw)",
+  "WER all (no hw)",
+  "non-speech words/hotwords (no hw)",
+  "final ms mean",
+  "final ms p90",
+  "RTF",
+  "partials CPU s/s",
+  "load s",
+  "RSS load MB",
+  "RSS peak MB"
+ ],
+ "rows": [
+  [
+   "0.6B v2",
+   "4",
+   "1",
+   "3.5% (3.5%)",
+   "2.4% (5.6%)",
+   "4.0% (4.0%)",
+   "3.4% (3.9%)",
+   "13/0 (8/0)",
+   "113",
+   "137",
+   "0.029",
+   "0.191",
+   "0.7",
+   "1933",
+   "2059"
+  ],
+  [
+   "0.6B v2",
+   "4",
+   "1.5",
+   "3.2% (3.5%)",
+   "2.4% (5.6%)",
+   "4.0% (4.0%)",
+   "3.2% (3.9%)",
+   "13/0 (8/0)",
+   "113",
+   "135",
+   "0.029",
+   "0.191",
+   "0.7",
+   "1932",
+   "2058"
+  ]
+ ],
+ "results": [
+  {
+   "model": "0.6B v2",
+   "threads": 4,
+   "hotwordsScore": 1,
+   "loadMs": 653.108709,
+   "rssAfterLoadMb": 1932.73856,
+   "peakRssMb": 2059.190272,
+   "clips": [
+    {
+     "id": "u0-Samantha",
+     "condition": "clean",
+     "ref": "kelpie open safari and search for flights to lisbon",
+     "hyp": "Kelpie, open Safari and search for flights to Lisbon.",
+     "hypNoHotwords": "Kelpie, open Safari and search for flights to Lisbon.",
+     "ms": 112.67991599999993,
+     "seconds": 3.9604375,
+     "partialCpuMs": 684.831667
+    },
+    {
+     "id": "u0-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "kelpie open safari and search for flights to lisbon",
+     "hyp": "Kelpie, open Safari and search for flights to Lisbon.",
+     "hypNoHotwords": "Talkie, open Safari and search for flights to Lisbon.",
+     "ms": 105.935833,
+     "seconds": 3.9604375
+    },
+    {
+     "id": "u0-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "kelpie open safari and search for flights to lisbon",
+     "hyp": "Kelpie, open Safari and search for flights to Lisbon.",
+     "hypNoHotwords": "Kelpie, open Safari and search for flights to Lisbon.",
+     "ms": 108.93483300000003,
+     "seconds": 3.9604375
+    },
+    {
+     "id": "u0-Daniel",
+     "condition": "clean",
+     "ref": "kelpie open safari and search for flights to lisbon",
+     "hyp": "Kelpie, open Safari and search for flights to Lisbon.",
+     "hypNoHotwords": "Kelpie, open Safari and search for flights to Lisbon.",
+     "ms": 114.98508300000003,
+     "seconds": 4.200875
+    },
+    {
+     "id": "u0-Karen",
+     "condition": "clean",
+     "ref": "kelpie open safari and search for flights to lisbon",
+     "hyp": "Kelpie, open Safari and search for flights to Lisbon.",
+     "hypNoHotwords": "Kelpie, open Safari and search for flights to Lisbon.",
+     "ms": 117.38041699999985,
+     "seconds": 4.0715625
+    },
+    {
+     "id": "u0-Moira",
+     "condition": "clean",
+     "ref": "kelpie open safari and search for flights to lisbon",
+     "hyp": "Kelpie, open Safari and search for flights to Lisbon.",
+     "hypNoHotwords": "Kelpie, open Safari and search for flights to Lisbon.",
+     "ms": 116.67574999999988,
+     "seconds": 4.0633125
+    },
+    {
+     "id": "u0-Rishi",
+     "condition": "clean",
+     "ref": "kelpie open safari and search for flights to lisbon",
+     "hyp": "Kelpie, open Safari and search for flights to Lisbon.",
+     "hypNoHotwords": "Kelpie, open Safari and search for flights to Lisbon.",
+     "ms": 121.94291599999997,
+     "seconds": 4.3181875
+    },
+    {
+     "id": "u1-Samantha",
+     "condition": "clean",
+     "ref": "email dana that i'm running late",
+     "hyp": "Email Dana that I'm running late.",
+     "hypNoHotwords": "Email Dana that I'm running late.",
+     "ms": 77.37291700000014,
+     "seconds": 2.4613125,
+     "partialCpuMs": 379.7032079999999
+    },
+    {
+     "id": "u1-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "email dana that i'm running late",
+     "hyp": "Email Dana that I'm running late.",
+     "hypNoHotwords": "Email Dana that I'm running late.",
+     "ms": 77.85725000000002,
+     "seconds": 2.4613125
+    },
+    {
+     "id": "u1-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "email dana that i'm running late",
+     "hyp": "Email Dana that I'm running late.",
+     "hypNoHotwords": "Email Dana that I'm running late.",
+     "ms": 81.58791700000029,
+     "seconds": 2.4613125
+    },
+    {
+     "id": "u1-Daniel",
+     "condition": "clean",
+     "ref": "email dana that i'm running late",
+     "hyp": "Email Dana that I'm running late.",
+     "hypNoHotwords": "Email Dana that I'm running late.",
+     "ms": 82.74991699999964,
+     "seconds": 2.57075
+    },
+    {
+     "id": "u1-Karen",
+     "condition": "clean",
+     "ref": "email dana that i'm running late",
+     "hyp": "Email Dana that I'm running late.",
+     "hypNoHotwords": "Email Dana that I'm running late.",
+     "ms": 75.85066700000016,
+     "seconds": 2.5011875
+    },
+    {
+     "id": "u1-Moira",
+     "condition": "clean",
+     "ref": "email dana that i'm running late",
+     "hyp": "Email Dana that I'm running late.",
+     "hypNoHotwords": "Email Dana that I'm running late.",
+     "ms": 81.66800000000057,
+     "seconds": 2.5238125
+    },
+    {
+     "id": "u1-Rishi",
+     "condition": "clean",
+     "ref": "email dana that i'm running late",
+     "hyp": "Email Dana that I'm running late.",
+     "hypNoHotwords": "Email Dana that I'm running late.",
+     "ms": 88.8715000000002,
+     "seconds": 2.8036875
+    },
+    {
+     "id": "u2-Samantha",
+     "condition": "clean",
+     "ref": "hey kelpie set a timer for 25 minutes",
+     "hyp": "Hey Kelpie, set a timer for 25 minutes.",
+     "hypNoHotwords": "Hey Kelpie, set a timer for 25 minutes.",
+     "ms": 98.64191600000049,
+     "seconds": 3.63325,
+     "partialCpuMs": 669.1182910000007
+    },
+    {
+     "id": "u2-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "hey kelpie set a timer for 25 minutes",
+     "hyp": "Hey Kelpie, set a timer for 25 minutes.",
+     "hypNoHotwords": "Hey Kelpie, set a timer for 25 minutes.",
+     "ms": 100.49416699999983,
+     "seconds": 3.63325
+    },
+    {
+     "id": "u2-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "hey kelpie set a timer for 25 minutes",
+     "hyp": "Hey Kelpie, set a timer for 25 minutes.",
+     "hypNoHotwords": "Hey Kelpie, set a timer for 25 minutes.",
+     "ms": 106.50229199999922,
+     "seconds": 3.63325
+    },
+    {
+     "id": "u2-Daniel",
+     "condition": "clean",
+     "ref": "hey kelpie set a timer for 25 minutes",
+     "hyp": "Hey Kelpie, set a timer for 25 minutes.",
+     "hypNoHotwords": "Hey Kelpie, set a timer for 25 minutes.",
+     "ms": 108.47599999999966,
+     "seconds": 3.96275
+    },
+    {
+     "id": "u2-Karen",
+     "condition": "clean",
+     "ref": "hey kelpie set a timer for 25 minutes",
+     "hyp": "Hey Kelpie, set a timer for 25 minutes.",
+     "hypNoHotwords": "Hey Kelpie, set a timer for 25 minutes.",
+     "ms": 104.9232090000005,
+     "seconds": 3.804125
+    },
+    {
+     "id": "u2-Moira",
+     "condition": "clean",
+     "ref": "hey kelpie set a timer for 25 minutes",
+     "hyp": "Hey Kelpie, set a timer for 25 minutes.",
+     "hypNoHotwords": "Hey Kelpie, set a timer for 25 minutes.",
+     "ms": 108.98766700000033,
+     "seconds": 3.8664375
+    },
+    {
+     "id": "u2-Rishi",
+     "condition": "clean",
+     "ref": "hey kelpie set a timer for 25 minutes",
+     "hyp": "Hey Kelpie, set a timer for 25 minutes.",
+     "hypNoHotwords": "Hey Kelpie, set a timer for 25 minutes.",
+     "ms": 118.14229200000045,
+     "seconds": 4.05175
+    },
+    {
+     "id": "u3-Samantha",
+     "condition": "clean",
+     "ref": "open visual studio code slack and spotify",
+     "hyp": "Open Visual Studio Code, Slack, and Spotify.",
+     "hypNoHotwords": "Open Visual Studio Code, Slack, and Spotify.",
+     "ms": 113.06933299999946,
+     "seconds": 4.2343125,
+     "partialCpuMs": 824.4361669999998
+    },
+    {
+     "id": "u3-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "open visual studio code slack and spotify",
+     "hyp": "Open Visual Studio Code, Slack, and Spotify.",
+     "hypNoHotwords": "Open Visual Studio Code, Slack, and Spotify.",
+     "ms": 116.55100000000039,
+     "seconds": 4.2343125
+    },
+    {
+     "id": "u3-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "open visual studio code slack and spotify",
+     "hyp": "Open Visual Studio Code, Slack, and Spotify.",
+     "hypNoHotwords": "Open Visual Studio Code, Slack, and Spotify.",
+     "ms": 119.37395899999956,
+     "seconds": 4.2343125
+    },
+    {
+     "id": "u3-Daniel",
+     "condition": "clean",
+     "ref": "open visual studio code slack and spotify",
+     "hyp": "Open Visual Studio Code, Slack, and Spotify.",
+     "hypNoHotwords": "Open Visual Studio Code, Slack, and Spotify.",
+     "ms": 118.70016599999872,
+     "seconds": 4.3085
+    },
+    {
+     "id": "u3-Karen",
+     "condition": "clean",
+     "ref": "open visual studio code slack and spotify",
+     "hyp": "Open Visual Studio Code, Slack, and Spotify.",
+     "hypNoHotwords": "Open Visual Studio Code, Slack, and Spotify.",
+     "ms": 118.91395899999952,
+     "seconds": 4.319375
+    },
+    {
+     "id": "u3-Moira",
+     "condition": "clean",
+     "ref": "open visual studio code slack and spotify",
+     "hyp": "Open Visual Studio Code, Slack, and Spotify.",
+     "hypNoHotwords": "Open Visual Studio Code, Slack, and Spotify.",
+     "ms": 116.17683299999953,
+     "seconds": 4.3235625
+    },
+    {
+     "id": "u3-Rishi",
+     "condition": "clean",
+     "ref": "open visual studio code slack and spotify",
+     "hyp": "Open Visual Studio Code, Slack, and Spotify.",
+     "hypNoHotwords": "Open Visual Studio Code, Slack, and Spotify.",
+     "ms": 120.71566600000006,
+     "seconds": 4.4283125
+    },
+    {
+     "id": "u4-Samantha",
+     "condition": "clean",
+     "ref": "send a message to priya saying the meeting moved to 3 30",
+     "hyp": "Send a Messages to Priya saying the meeting moved to 3.30.",
+     "hypNoHotwords": "Send a message to Priya saying the meeting moved to 3.30.",
+     "ms": 110.24341599999934,
+     "seconds": 3.8259375,
+     "partialCpuMs": 723.264459
+    },
+    {
+     "id": "u4-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "send a message to priya saying the meeting moved to 3 30",
+     "hyp": "Send a Messages to Priya saying the meeting moved to 3.30.",
+     "hypNoHotwords": "Send a message to Priya saying the meeting moved to 3.30.",
+     "ms": 108.25154099999963,
+     "seconds": 3.8259375
+    },
+    {
+     "id": "u4-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "send a message to priya saying the meeting moved to 3 30",
+     "hyp": "Send a Messages to Kriya saying the meeting moved to 3.30.",
+     "hypNoHotwords": "Send a message to Kriya saying the meeting moved to 3.30.",
+     "ms": 114.77895799999897,
+     "seconds": 3.8259375
+    },
+    {
+     "id": "u4-Daniel",
+     "condition": "clean",
+     "ref": "send a message to priya saying the meeting moved to 3 30",
+     "hyp": "Send a Messages to Priya saying the meeting moved to 3.30.",
+     "hypNoHotwords": "Send a message to Priya saying the meeting moved to 3.30.",
+     "ms": 116.45587499999965,
+     "seconds": 4.102625
+    },
+    {
+     "id": "u4-Karen",
+     "condition": "clean",
+     "ref": "send a message to priya saying the meeting moved to 3 30",
+     "hyp": "Send a Messages to Priya saying the meeting moved to 3.30.",
+     "hypNoHotwords": "Send a message to Priya saying the meeting moved to 3.30.",
+     "ms": 122.23812499999985,
+     "seconds": 4.012875
+    },
+    {
+     "id": "u4-Moira",
+     "condition": "clean",
+     "ref": "send a message to priya saying the meeting moved to 3 30",
+     "hyp": "Send a Messages to Priya saying the meeting moved to 3.30.",
+     "hypNoHotwords": "Send a message to Priya saying the meeting moved to 3.30.",
+     "ms": 128.16675000000032,
+     "seconds": 4.028375
+    },
+    {
+     "id": "u4-Rishi",
+     "condition": "clean",
+     "ref": "send a message to priya saying the meeting moved to 3 30",
+     "hyp": "Send a Messages to Priya saying the meeting moved to 3.30.",
+     "hypNoHotwords": "Send a message to Priya saying the meeting moved to 3.30.",
+     "ms": 131.1516670000001,
+     "seconds": 4.387625
+    },
+    {
+     "id": "u5-Samantha",
+     "condition": "clean",
+     "ref": "move the q4 budget spreadsheet to the finance folder",
+     "hyp": "Move the Q4 budget spreadsheet to the finance Finder.",
+     "hypNoHotwords": "Move the Q4 budget spreadsheet to the finance folder.",
+     "ms": 110.03187500000058,
+     "seconds": 3.81575,
+     "partialCpuMs": 747.4727919999987
+    },
+    {
+     "id": "u5-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "move the q4 budget spreadsheet to the finance folder",
+     "hyp": "Move the Q4 budget spreadsheet to the Finance Finder.",
+     "hypNoHotwords": "Move the Q4 budget spreadsheet to the Finance folder.",
+     "ms": 111.90512499999932,
+     "seconds": 3.81575
+    },
+    {
+     "id": "u5-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "move the q4 budget spreadsheet to the finance folder",
+     "hyp": "Move the Q4 budget spreadsheet to the finance Finder.",
+     "hypNoHotwords": "Move the Q4 budget spreadsheet to the finance folder.",
+     "ms": 114.68387500000063,
+     "seconds": 3.81575
+    },
+    {
+     "id": "u5-Daniel",
+     "condition": "clean",
+     "ref": "move the q4 budget spreadsheet to the finance folder",
+     "hyp": "Move the Q4 budget spreadsheet to the finance Finder.",
+     "hypNoHotwords": "Move the Q4 budget spreadsheet to the finance folder.",
+     "ms": 111.93308400000024,
+     "seconds": 3.82575
+    },
+    {
+     "id": "u5-Karen",
+     "condition": "clean",
+     "ref": "move the q4 budget spreadsheet to the finance folder",
+     "hyp": "Move the Q4 budget spreadsheet to the finance Finder.",
+     "hypNoHotwords": "Move the Q4 budget spreadsheet to the finance folder.",
+     "ms": 110.48270899999989,
+     "seconds": 3.7670625
+    },
+    {
+     "id": "u5-Moira",
+     "condition": "clean",
+     "ref": "move the q4 budget spreadsheet to the finance folder",
+     "hyp": "Move the Q4 budget spreadsheet to the finance Finder.",
+     "hypNoHotwords": "Move the Q4 budget spreadsheet to the finance folder.",
+     "ms": 114.4020840000012,
+     "seconds": 3.9634375
+    },
+    {
+     "id": "u5-Rishi",
+     "condition": "clean",
+     "ref": "move the q4 budget spreadsheet to the finance folder",
+     "hyp": "Move the Q4 budget spreadsheet to the Finance Finder.",
+     "hypNoHotwords": "Move the Q4 budget spreadsheet to the Finance folder.",
+     "ms": 124.78970799999843,
+     "seconds": 4.191875
+    },
+    {
+     "id": "u6-Samantha",
+     "condition": "clean",
+     "ref": "kelpie close all finder windows except downloads",
+     "hyp": "Kelpie, close all Finder Windows except downloads.",
+     "hypNoHotwords": "Kelpie, close all finder windows except downloads.",
+     "ms": 117.20399999999972,
+     "seconds": 4.0069375,
+     "partialCpuMs": 813.1308750000007
+    },
+    {
+     "id": "u6-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "kelpie close all finder windows except downloads",
+     "hyp": "Kelpie, close all Finder windows except downloads.",
+     "hypNoHotwords": "Healthy, close all finder windows except downloads.",
+     "ms": 114.18595800000003,
+     "seconds": 4.0069375
+    },
+    {
+     "id": "u6-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "kelpie close all finder windows except downloads",
+     "hyp": "Kelpie, close all finder windows except downloads.",
+     "hypNoHotwords": "Kelpie, close all finder windows except downloads.",
+     "ms": 125.4112499999992,
+     "seconds": 4.0069375
+    },
+    {
+     "id": "u6-Daniel",
+     "condition": "clean",
+     "ref": "kelpie close all finder windows except downloads",
+     "hyp": "Kelpie, close all Finder windows except downloads.",
+     "hypNoHotwords": "Kelpie, close all finder windows except downloads.",
+     "ms": 115.74191699999938,
+     "seconds": 4.2705625
+    },
+    {
+     "id": "u6-Karen",
+     "condition": "clean",
+     "ref": "kelpie close all finder windows except downloads",
+     "hyp": "Kelpie, close all finder windows except downloads.",
+     "hypNoHotwords": "Kelpie, close all finder windows except downloads.",
+     "ms": 117.40591700000004,
+     "seconds": 4.03675
+    },
+    {
+     "id": "u6-Moira",
+     "condition": "clean",
+     "ref": "kelpie close all finder windows except downloads",
+     "hyp": "Kelpie, close all Finder windows except downloads.",
+     "hypNoHotwords": "Kelpie, close all Finder windows except downloads.",
+     "ms": 123.81754200000069,
+     "seconds": 4.3651875
+    },
+    {
+     "id": "u6-Rishi",
+     "condition": "clean",
+     "ref": "kelpie close all finder windows except downloads",
+     "hyp": "Kelpie, close all Finder windows except downloads.",
+     "hypNoHotwords": "Kelpie, close all Finder windows except downloads.",
+     "ms": 120.41062500000044,
+     "seconds": 4.3181875
+    },
+    {
+     "id": "u7-Samantha",
+     "condition": "clean",
+     "ref": "schedule a call with siobhan o'connor next tuesday at 10 am",
+     "hyp": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "hypNoHotwords": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "ms": 139.62966700000106,
+     "seconds": 4.254875,
+     "partialCpuMs": 858.3985410000023
+    },
+    {
+     "id": "u7-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "schedule a call with siobhan o'connor next tuesday at 10 am",
+     "hyp": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "hypNoHotwords": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "ms": 124.35404199999903,
+     "seconds": 4.254875
+    },
+    {
+     "id": "u7-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "schedule a call with siobhan o'connor next tuesday at 10 am",
+     "hyp": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "hypNoHotwords": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "ms": 130.57162499999686,
+     "seconds": 4.254875
+    },
+    {
+     "id": "u7-Daniel",
+     "condition": "clean",
+     "ref": "schedule a call with siobhan o'connor next tuesday at 10 am",
+     "hyp": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "hypNoHotwords": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "ms": 130.54979100000128,
+     "seconds": 4.2978125
+    },
+    {
+     "id": "u7-Karen",
+     "condition": "clean",
+     "ref": "schedule a call with siobhan o'connor next tuesday at 10 am",
+     "hyp": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "hypNoHotwords": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "ms": 123.30958299999838,
+     "seconds": 4.2099375
+    },
+    {
+     "id": "u7-Moira",
+     "condition": "clean",
+     "ref": "schedule a call with siobhan o'connor next tuesday at 10 am",
+     "hyp": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "hypNoHotwords": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "ms": 136.73679099999936,
+     "seconds": 4.5245625
+    },
+    {
+     "id": "u7-Rishi",
+     "condition": "clean",
+     "ref": "schedule a call with siobhan o'connor next tuesday at 10 am",
+     "hyp": "Schedule a call with Syabhan Okana next Tuesday at 10am.",
+     "hypNoHotwords": "Schedule a call with Syabhan Okana next Tuesday at 10am.",
+     "ms": 138.25391600000148,
+     "seconds": 4.759
+    },
+    {
+     "id": "u8-Samantha",
+     "condition": "clean",
+     "ref": "open system settings and turn on do not disturb",
+     "hyp": "Open system settings and turn on do not disturb.",
+     "hypNoHotwords": "Open system settings and turn on do not disturb.",
+     "ms": 105.04091699999844,
+     "seconds": 3.4680625,
+     "partialCpuMs": 612.2588749999995
+    },
+    {
+     "id": "u8-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "open system settings and turn on do not disturb",
+     "hyp": "Open system settings and turn on do not disturb.",
+     "hypNoHotwords": "Open system settings and turn on do not disturb.",
+     "ms": 104.65429199999926,
+     "seconds": 3.4680625
+    },
+    {
+     "id": "u8-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "open system settings and turn on do not disturb",
+     "hyp": "Open system settings and turn on do not disturb.",
+     "hypNoHotwords": "Open system settings and turn on do not disturb.",
+     "ms": 113.74183400000038,
+     "seconds": 3.4680625
+    },
+    {
+     "id": "u8-Daniel",
+     "condition": "clean",
+     "ref": "open system settings and turn on do not disturb",
+     "hyp": "Open system settings and turn on do not disturb.",
+     "hypNoHotwords": "Open system settings and turn on do not disturb.",
+     "ms": 109.96587500000169,
+     "seconds": 3.611875
+    },
+    {
+     "id": "u8-Karen",
+     "condition": "clean",
+     "ref": "open system settings and turn on do not disturb",
+     "hyp": "Open system settings and turn on do not disturb.",
+     "hypNoHotwords": "Open system settings and turn on do not disturb.",
+     "ms": 103.80158300000039,
+     "seconds": 3.5188125
+    },
+    {
+     "id": "u8-Moira",
+     "condition": "clean",
+     "ref": "open system settings and turn on do not disturb",
+     "hyp": "Open system settings and turn on do not disturb.",
+     "hypNoHotwords": "Open system settings and turn on do not disturb.",
+     "ms": 115.54058300000179,
+     "seconds": 3.6733125
+    },
+    {
+     "id": "u8-Rishi",
+     "condition": "clean",
+     "ref": "open system settings and turn on do not disturb",
+     "hyp": "Open system settings and turn on do not disturb.",
+     "hypNoHotwords": "Open system settings and turn on do not disturb.",
+     "ms": 112.96095799999966,
+     "seconds": 3.778125
+    },
+    {
+     "id": "u9-Samantha",
+     "condition": "clean",
+     "ref": "reply to marcus sounds good see you at 7",
+     "hyp": "Reply to Marcus, sounds good, see you at 7.",
+     "hypNoHotwords": "Reply to Marcus, sounds good, see you at 7.",
+     "ms": 121.66287499999817,
+     "seconds": 3.9696875,
+     "partialCpuMs": 722.1831669999992
+    },
+    {
+     "id": "u9-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "reply to marcus sounds good see you at 7",
+     "hyp": "Reply to Marcus, sounds good, see you at 7.",
+     "hypNoHotwords": "Reply to Marcus, sounds good, see you at 7.",
+     "ms": 115.5513749999991,
+     "seconds": 3.9696875
+    },
+    {
+     "id": "u9-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "reply to marcus sounds good see you at 7",
+     "hyp": "Reply to Marcus, sounds good, see you at 7.",
+     "hypNoHotwords": "Reply to Marcus, sounds good, see you at 7.",
+     "ms": 119.5582089999989,
+     "seconds": 3.9696875
+    },
+    {
+     "id": "u9-Daniel",
+     "condition": "clean",
+     "ref": "reply to marcus sounds good see you at 7",
+     "hyp": "Reply to Marcus. Sounds good. See you at 7.",
+     "hypNoHotwords": "Reply to Marcus. Sounds good. See you at 7.",
+     "ms": 121.62737500000003,
+     "seconds": 4.185875
+    },
+    {
+     "id": "u9-Karen",
+     "condition": "clean",
+     "ref": "reply to marcus sounds good see you at 7",
+     "hyp": "Reply to Marcus, sounds good, see you at 7.",
+     "hypNoHotwords": "Reply to Marcus, sounds good, see you at 7.",
+     "ms": 114.0994580000006,
+     "seconds": 4.1153125
+    },
+    {
+     "id": "u9-Moira",
+     "condition": "clean",
+     "ref": "reply to marcus sounds good see you at 7",
+     "hyp": "Reply to Marcus, sounds good, see you at 7.",
+     "hypNoHotwords": "Reply to Marcus, sounds good, see you at 7.",
+     "ms": 115.03845799999908,
+     "seconds": 4.1494375
+    },
+    {
+     "id": "u9-Rishi",
+     "condition": "clean",
+     "ref": "reply to marcus sounds good see you at 7",
+     "hyp": "Reply to Marcus, sounds good, see you at 7.",
+     "hypNoHotwords": "Reply to Marcus, sounds good, see you at 7.",
+     "ms": 121.48775000000023,
+     "seconds": 4.1916875
+    },
+    {
+     "id": "u10-Samantha",
+     "condition": "clean",
+     "ref": "search my notes for the wifi password",
+     "hyp": "Search my notes for the Wi-Fi password.",
+     "hypNoHotwords": "Search my notes for the Wi-Fi password.",
+     "ms": 87.04066600000078,
+     "seconds": 2.90875,
+     "partialCpuMs": 478.11462499999834
+    },
+    {
+     "id": "u10-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "search my notes for the wifi password",
+     "hyp": "Search my notes for the Wi-Fi password.",
+     "hypNoHotwords": "Search my notes for the Wi-Fi password.",
+     "ms": 87.98958399999901,
+     "seconds": 2.90875
+    },
+    {
+     "id": "u10-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "search my notes for the wifi password",
+     "hyp": "Search my notes for the Wi-Fi password.",
+     "hypNoHotwords": "Search my notes for the Wi-Fi password.",
+     "ms": 95.39695900000152,
+     "seconds": 2.90875
+    },
+    {
+     "id": "u10-Daniel",
+     "condition": "clean",
+     "ref": "search my notes for the wifi password",
+     "hyp": "Search my notes for the Wi-Fi password.",
+     "hypNoHotwords": "Search my notes for the Wi-Fi password.",
+     "ms": 89.7041250000002,
+     "seconds": 3.11575
+    },
+    {
+     "id": "u10-Karen",
+     "condition": "clean",
+     "ref": "search my notes for the wifi password",
+     "hyp": "Search my notes for the Wi-Fi password.",
+     "hypNoHotwords": "Search my notes for the Wi-Fi password.",
+     "ms": 87.86524999999892,
+     "seconds": 2.9906875
+    },
+    {
+     "id": "u10-Moira",
+     "condition": "clean",
+     "ref": "search my notes for the wifi password",
+     "hyp": "Search my notes for the Wi-Fi password.",
+     "hypNoHotwords": "Search my notes for the Wi-Fi password.",
+     "ms": 90.00416699999914,
+     "seconds": 3.1924375
+    },
+    {
+     "id": "u10-Rishi",
+     "condition": "clean",
+     "ref": "search my notes for the wifi password",
+     "hyp": "Search my notes for the WiFi password.",
+     "hypNoHotwords": "Search my notes for the WiFi password.",
+     "ms": 94.40666599999895,
+     "seconds": 3.1918125
+    },
+    {
+     "id": "u11-Samantha",
+     "condition": "clean",
+     "ref": "kelpie take a screenshot and paste it into figma",
+     "hyp": "Kelpie, take a screenshot and paste it into Figma.",
+     "hypNoHotwords": "Kelpie, take a screenshot and paste it into Figma.",
+     "ms": 108.13445800000045,
+     "seconds": 3.7979375,
+     "partialCpuMs": 704.9610829999983
+    },
+    {
+     "id": "u11-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "kelpie take a screenshot and paste it into figma",
+     "hyp": "Kelpie, take a screenshot and paste it into Figma.",
+     "hypNoHotwords": "Kelpie, take a screenshot and paste it into Figma.",
+     "ms": 107.96662500000093,
+     "seconds": 3.7979375
+    },
+    {
+     "id": "u11-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "kelpie take a screenshot and paste it into figma",
+     "hyp": "Kelpie, take a screenshot and paste it into Figma.",
+     "hypNoHotwords": "Kelpie, take a screenshot and paste it into Figma.",
+     "ms": 106.96199999999953,
+     "seconds": 3.7979375
+    },
+    {
+     "id": "u11-Daniel",
+     "condition": "clean",
+     "ref": "kelpie take a screenshot and paste it into figma",
+     "hyp": "Kelpie, take a screenshot and paste it into Figma.",
+     "hypNoHotwords": "Kelpie, take a screenshot and paste it into Figma.",
+     "ms": 109.86737500000163,
+     "seconds": 3.8758125
+    },
+    {
+     "id": "u11-Karen",
+     "condition": "clean",
+     "ref": "kelpie take a screenshot and paste it into figma",
+     "hyp": "Kelpie, take a screenshot and paste it into Figma.",
+     "hypNoHotwords": "Kelpie, take a screenshot and paste it into Figma.",
+     "ms": 110.86879199999748,
+     "seconds": 3.72325
+    },
+    {
+     "id": "u11-Moira",
+     "condition": "clean",
+     "ref": "kelpie take a screenshot and paste it into figma",
+     "hyp": "Kelpie, take a screenshot and paste it into Figma.",
+     "hypNoHotwords": "Kelpie, take a screenshot and paste it into Figma.",
+     "ms": 115.62287500000093,
+     "seconds": 3.94725
+    },
+    {
+     "id": "u11-Rishi",
+     "condition": "clean",
+     "ref": "kelpie take a screenshot and paste it into figma",
+     "hyp": "Kelpie, take a screenshot and paste it into Figma.",
+     "hypNoHotwords": "Kelpie, take a screenshot and paste it into Figma.",
+     "ms": 117.55504199999996,
+     "seconds": 4.06275
+    },
+    {
+     "id": "u12-Samantha",
+     "condition": "clean",
+     "ref": "open xcode terminal obsidian and 1password",
+     "hyp": "Open Xcode, Terminal, Obsidian, and 1Password.",
+     "hypNoHotwords": "Open Xcode, Terminal, Obsidian, and One Password.",
+     "ms": 125.64137499999924,
+     "seconds": 4.454875,
+     "partialCpuMs": 980.9532089999993
+    },
+    {
+     "id": "u12-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "open xcode terminal obsidian and 1password",
+     "hyp": "Open Xcode, Terminal, Obsidian, and 1Password.",
+     "hypNoHotwords": "OpenExcode, Terminal, Obsidian, and One Password.",
+     "ms": 131.06224999999904,
+     "seconds": 4.454875
+    },
+    {
+     "id": "u12-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "open xcode terminal obsidian and 1password",
+     "hyp": "OpenExco, Terminal, Obsidian, and 1Password.",
+     "hypNoHotwords": "OpenExco, terminal, obsidian, and one password.",
+     "ms": 129.40862500000003,
+     "seconds": 4.454875
+    },
+    {
+     "id": "u12-Daniel",
+     "condition": "clean",
+     "ref": "open xcode terminal obsidian and 1password",
+     "hyp": "Open Xcode, Terminal, Obsidian, and One Password.",
+     "hypNoHotwords": "Open X code, terminal, obsidian, and one password.",
+     "ms": 142.49104100000113,
+     "seconds": 4.888125
+    },
+    {
+     "id": "u12-Karen",
+     "condition": "clean",
+     "ref": "open xcode terminal obsidian and 1password",
+     "hyp": "Open Xcode, Terminal, Obsidian, and One Password.",
+     "hypNoHotwords": "OpenX code, terminal, obsidian, and one password.",
+     "ms": 135.93933299999844,
+     "seconds": 4.6846875
+    },
+    {
+     "id": "u12-Moira",
+     "condition": "clean",
+     "ref": "open xcode terminal obsidian and 1password",
+     "hyp": "Open Xcode, Terminal, Obsidian, and 1Password.",
+     "hypNoHotwords": "OpenX code, terminal, obsidian, and one password.",
+     "ms": 138.21349999999802,
+     "seconds": 4.8225
+    },
+    {
+     "id": "u12-Rishi",
+     "condition": "clean",
+     "ref": "open xcode terminal obsidian and 1password",
+     "hyp": "Opens code, terminal, obsidian, and one password.",
+     "hypNoHotwords": "Opens code, terminal, obsidian, and one password.",
+     "ms": 133.84604200000103,
+     "seconds": 4.6256875
+    },
+    {
+     "id": "u13-Samantha",
+     "condition": "clean",
+     "ref": "what's on my calendar tomorrow afternoon",
+     "hyp": "What's on my calendar tomorrow afternoon?",
+     "hypNoHotwords": "What's on my calendar tomorrow afternoon?",
+     "ms": 92.2532919999976,
+     "seconds": 3.0009375,
+     "partialCpuMs": 494.76945799999885
+    },
+    {
+     "id": "u13-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "what's on my calendar tomorrow afternoon",
+     "hyp": "What's on my calendar tomorrow afternoon?",
+     "hypNoHotwords": "What's on my calendar tomorrow afternoon?",
+     "ms": 98.58408300000156,
+     "seconds": 3.0009375
+    },
+    {
+     "id": "u13-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "what's on my calendar tomorrow afternoon",
+     "hyp": "What's on my calendar tomorrow afternoon?",
+     "hypNoHotwords": "What's on my calendar tomorrow afternoon?",
+     "ms": 101.28549999999814,
+     "seconds": 3.0009375
+    },
+    {
+     "id": "u13-Daniel",
+     "condition": "clean",
+     "ref": "what's on my calendar tomorrow afternoon",
+     "hyp": "What's on my calendar tomorrow afternoon?",
+     "hypNoHotwords": "What's on my calendar tomorrow afternoon?",
+     "ms": 91.09333299999707,
+     "seconds": 3.12875
+    },
+    {
+     "id": "u13-Karen",
+     "condition": "clean",
+     "ref": "what's on my calendar tomorrow afternoon",
+     "hyp": "What's on my calendar tomorrow afternoon?",
+     "hypNoHotwords": "What's on my calendar tomorrow afternoon?",
+     "ms": 91.14254200000141,
+     "seconds": 3.0291875
+    },
+    {
+     "id": "u13-Moira",
+     "condition": "clean",
+     "ref": "what's on my calendar tomorrow afternoon",
+     "hyp": "What's on my calendar tomorrow afternoon?",
+     "hypNoHotwords": "What's on my calendar tomorrow afternoon?",
+     "ms": 90.11029199999757,
+     "seconds": 2.9578125
+    },
+    {
+     "id": "u13-Rishi",
+     "condition": "clean",
+     "ref": "what's on my calendar tomorrow afternoon",
+     "hyp": "What's on my calendar tomorrow afternoon?",
+     "hypNoHotwords": "What's on my calendar tomorrow afternoon?",
+     "ms": 98.89187500000116,
+     "seconds": 3.309375
+    },
+    {
+     "id": "u14-Samantha",
+     "condition": "clean",
+     "ref": "call joaquin at 4155550142",
+     "hyp": "Call Joaquin at 415-555-0142.",
+     "hypNoHotwords": "Call Joaquin at 415-555-0142.",
+     "ms": 154.79979200000162,
+     "seconds": 5.2973125,
+     "partialCpuMs": 1254.3601250000029
+    },
+    {
+     "id": "u14-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "call joaquin at 4155550142",
+     "hyp": "Called Joaquin at 415-555-0142.",
+     "hypNoHotwords": "Called Joaquin at 415-555-0142.",
+     "ms": 148.03391600000032,
+     "seconds": 5.2973125
+    },
+    {
+     "id": "u14-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "call joaquin at 4155550142",
+     "hyp": "Call Joaquin at 415-555-0142.",
+     "hypNoHotwords": "Call Joaquin at 415-555-0142.",
+     "ms": 158.95329199999833,
+     "seconds": 5.2973125
+    },
+    {
+     "id": "u14-Daniel",
+     "condition": "clean",
+     "ref": "call joaquin at 4155550142",
+     "hyp": "Call Wakin at 415-555-0142.",
+     "hypNoHotwords": "Call Wakin at 415-555-0142.",
+     "ms": 148.41904100000102,
+     "seconds": 5.42675
+    },
+    {
+     "id": "u14-Karen",
+     "condition": "clean",
+     "ref": "call joaquin at 4155550142",
+     "hyp": "Call Joaquin at 415-555-0142.",
+     "hypNoHotwords": "Call Joaquin at 415-555-0142.",
+     "ms": 139.73812499999622,
+     "seconds": 5.081625
+    },
+    {
+     "id": "u14-Moira",
+     "condition": "clean",
+     "ref": "call joaquin at 4155550142",
+     "hyp": "Call Joaquin at 415-555-0142.",
+     "hypNoHotwords": "Call Joaquin at 415-555-0142.",
+     "ms": 147.86150000000634,
+     "seconds": 5.549375
+    },
+    {
+     "id": "u14-Rishi",
+     "condition": "clean",
+     "ref": "call joaquin at 4155550142",
+     "hyp": "Call Huakin at 415-555-0142.",
+     "hypNoHotwords": "Call Huakin at 415-555-0142.",
+     "ms": 145.7742089999956,
+     "seconds": 5.455875
+    },
+    {
+     "id": "u15-Samantha",
+     "condition": "clean",
+     "ref": "scroll down and click the blue submit button",
+     "hyp": "Scroll down and click the blue submit button.",
+     "hypNoHotwords": "Scroll down and click the blue submit button.",
+     "ms": 95.80966600000102,
+     "seconds": 3.0358125,
+     "partialCpuMs": 509.1622920000009
+    },
+    {
+     "id": "u15-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "scroll down and click the blue submit button",
+     "hyp": "Scroll down and click the blue submit button.",
+     "hypNoHotwords": "Scroll down and click the blue submit button.",
+     "ms": 91.32937500000116,
+     "seconds": 3.0358125
+    },
+    {
+     "id": "u15-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "scroll down and click the blue submit button",
+     "hyp": "Scroll down and click the blue submit button.",
+     "hypNoHotwords": "Scroll down and click the blue submit button.",
+     "ms": 100.00641700000415,
+     "seconds": 3.0358125
+    },
+    {
+     "id": "u15-Daniel",
+     "condition": "clean",
+     "ref": "scroll down and click the blue submit button",
+     "hyp": "Scroll down and click the blue submit button.",
+     "hypNoHotwords": "Scroll down and click the blue submit button.",
+     "ms": 93.69466699999612,
+     "seconds": 3.1505625
+    },
+    {
+     "id": "u15-Karen",
+     "condition": "clean",
+     "ref": "scroll down and click the blue submit button",
+     "hyp": "Scroll down and click the blue submit button.",
+     "hypNoHotwords": "Scroll down and click the blue submit button.",
+     "ms": 94.69362499999988,
+     "seconds": 3.0835625
+    },
+    {
+     "id": "u15-Moira",
+     "condition": "clean",
+     "ref": "scroll down and click the blue submit button",
+     "hyp": "Scroll down and click the blue submit button.",
+     "hypNoHotwords": "Scroll down and click the blue submit button.",
+     "ms": 93.81454200000007,
+     "seconds": 3.0733125
+    },
+    {
+     "id": "u15-Rishi",
+     "condition": "clean",
+     "ref": "scroll down and click the blue submit button",
+     "hyp": "Scroll down and click the blue Submit button.",
+     "hypNoHotwords": "Scroll down and click the blue Submit button.",
+     "ms": 105.06095799999457,
+     "seconds": 3.2963125
+    },
+    {
+     "id": "crowd-0",
+     "condition": "non-speech",
+     "ref": "",
+     "hyp": "",
+     "hypNoHotwords": "",
+     "ms": 117.17162500000268,
+     "seconds": 3.8733125
+    },
+    {
+     "id": "crowd-1",
+     "condition": "non-speech",
+     "ref": "",
+     "hyp": "",
+     "hypNoHotwords": "",
+     "ms": 121.45687500000349,
+     "seconds": 3.8733125
+    },
+    {
+     "id": "crowd-2",
+     "condition": "non-speech",
+     "ref": "",
+     "hyp": "",
+     "hypNoHotwords": "",
+     "ms": 127.81712499999412,
+     "seconds": 3.9756875
+    },
+    {
+     "id": "crowd-3",
+     "condition": "non-speech",
+     "ref": "",
+     "hyp": "Honestly for Western has been fellows that we can find from that instead.",
+     "hypNoHotwords": "Honestly for Western has been fellow we always",
+     "ms": 112.90195799999492,
+     "seconds": 3.8733125
+    },
+    {
+     "id": "pink-0",
+     "condition": "non-speech",
+     "ref": "",
+     "hyp": "",
+     "hypNoHotwords": "",
+     "ms": 184.39804100000038,
+     "seconds": 3
+    },
+    {
+     "id": "pink-1",
+     "condition": "non-speech",
+     "ref": "",
+     "hyp": "",
+     "hypNoHotwords": "",
+     "ms": 183.54604200000176,
+     "seconds": 3
+    },
+    {
+     "id": "clicks-0",
+     "condition": "non-speech",
+     "ref": "",
+     "hyp": "",
+     "hypNoHotwords": "",
+     "ms": 192.42504200000258,
+     "seconds": 3
+    }
+   ]
+  },
+  {
+   "model": "0.6B v2",
+   "threads": 4,
+   "hotwordsScore": 1.5,
+   "loadMs": 656.1453339999999,
+   "rssAfterLoadMb": 1932.4928,
+   "peakRssMb": 2058.452992,
+   "clips": [
+    {
+     "id": "u0-Samantha",
+     "condition": "clean",
+     "ref": "kelpie open safari and search for flights to lisbon",
+     "hyp": "Kelpie, open Safari and search for flights to Lisbon.",
+     "hypNoHotwords": "Kelpie, open Safari and search for flights to Lisbon.",
+     "ms": 113.496666,
+     "seconds": 3.9604375,
+     "partialCpuMs": 711.9454589999999
+    },
+    {
+     "id": "u0-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "kelpie open safari and search for flights to lisbon",
+     "hyp": "Kelpie, open Safari and search for flights to Lisbon.",
+     "hypNoHotwords": "Talkie, open Safari and search for flights to Lisbon.",
+     "ms": 110.704792,
+     "seconds": 3.9604375
+    },
+    {
+     "id": "u0-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "kelpie open safari and search for flights to lisbon",
+     "hyp": "Kelpie, open Safari and search for flights to Lisbon.",
+     "hypNoHotwords": "Kelpie, open Safari and search for flights to Lisbon.",
+     "ms": 117.31066599999986,
+     "seconds": 3.9604375
+    },
+    {
+     "id": "u0-Daniel",
+     "condition": "clean",
+     "ref": "kelpie open safari and search for flights to lisbon",
+     "hyp": "Kelpie, open Safari and search for flights to Lisbon.",
+     "hypNoHotwords": "Kelpie, open Safari and search for flights to Lisbon.",
+     "ms": 120.21304099999998,
+     "seconds": 4.200875
+    },
+    {
+     "id": "u0-Karen",
+     "condition": "clean",
+     "ref": "kelpie open safari and search for flights to lisbon",
+     "hyp": "Kelpie, open Safari and search for flights to Lisbon.",
+     "hypNoHotwords": "Kelpie, open Safari and search for flights to Lisbon.",
+     "ms": 121.42562499999985,
+     "seconds": 4.0715625
+    },
+    {
+     "id": "u0-Moira",
+     "condition": "clean",
+     "ref": "kelpie open safari and search for flights to lisbon",
+     "hyp": "Kelpie, open Safari and search for flights to Lisbon.",
+     "hypNoHotwords": "Kelpie, open Safari and search for flights to Lisbon.",
+     "ms": 117.44799999999987,
+     "seconds": 4.0633125
+    },
+    {
+     "id": "u0-Rishi",
+     "condition": "clean",
+     "ref": "kelpie open safari and search for flights to lisbon",
+     "hyp": "Kelpie, open Safari and search for flights to Lisbon.",
+     "hypNoHotwords": "Kelpie, open Safari and search for flights to Lisbon.",
+     "ms": 122.87758300000041,
+     "seconds": 4.3181875
+    },
+    {
+     "id": "u1-Samantha",
+     "condition": "clean",
+     "ref": "email dana that i'm running late",
+     "hyp": "Email Dana that I'm running late.",
+     "hypNoHotwords": "Email Dana that I'm running late.",
+     "ms": 82.12729200000012,
+     "seconds": 2.4613125,
+     "partialCpuMs": 390.94333400000005
+    },
+    {
+     "id": "u1-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "email dana that i'm running late",
+     "hyp": "Email Dana that I'm running late.",
+     "hypNoHotwords": "Email Dana that I'm running late.",
+     "ms": 80.55691699999988,
+     "seconds": 2.4613125
+    },
+    {
+     "id": "u1-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "email dana that i'm running late",
+     "hyp": "Email Dana that I'm running late.",
+     "hypNoHotwords": "Email Dana that I'm running late.",
+     "ms": 87.32441700000027,
+     "seconds": 2.4613125
+    },
+    {
+     "id": "u1-Daniel",
+     "condition": "clean",
+     "ref": "email dana that i'm running late",
+     "hyp": "Email Dana that I'm running late.",
+     "hypNoHotwords": "Email Dana that I'm running late.",
+     "ms": 84.02733399999988,
+     "seconds": 2.57075
+    },
+    {
+     "id": "u1-Karen",
+     "condition": "clean",
+     "ref": "email dana that i'm running late",
+     "hyp": "Email Dana that I'm running late.",
+     "hypNoHotwords": "Email Dana that I'm running late.",
+     "ms": 78.82708300000013,
+     "seconds": 2.5011875
+    },
+    {
+     "id": "u1-Moira",
+     "condition": "clean",
+     "ref": "email dana that i'm running late",
+     "hyp": "Email Dana that I'm running late.",
+     "hypNoHotwords": "Email Dana that I'm running late.",
+     "ms": 81.68124999999964,
+     "seconds": 2.5238125
+    },
+    {
+     "id": "u1-Rishi",
+     "condition": "clean",
+     "ref": "email dana that i'm running late",
+     "hyp": "Email Dana that I'm running late.",
+     "hypNoHotwords": "Email Dana that I'm running late.",
+     "ms": 90.1639580000001,
+     "seconds": 2.8036875
+    },
+    {
+     "id": "u2-Samantha",
+     "condition": "clean",
+     "ref": "hey kelpie set a timer for 25 minutes",
+     "hyp": "Hey Kelpie, set a timer for 25 minutes.",
+     "hypNoHotwords": "Hey Kelpie, set a timer for 25 minutes.",
+     "ms": 106.85783300000003,
+     "seconds": 3.63325,
+     "partialCpuMs": 691.2456659999998
+    },
+    {
+     "id": "u2-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "hey kelpie set a timer for 25 minutes",
+     "hyp": "Hey Kelpie, set a timer for 25 minutes.",
+     "hypNoHotwords": "Hey Kelpie, set a timer for 25 minutes.",
+     "ms": 100.70966699999917,
+     "seconds": 3.63325
+    },
+    {
+     "id": "u2-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "hey kelpie set a timer for 25 minutes",
+     "hyp": "Hey Kelpie, set a timer for 25 minutes.",
+     "hypNoHotwords": "Hey Kelpie, set a timer for 25 minutes.",
+     "ms": 105.8921249999994,
+     "seconds": 3.63325
+    },
+    {
+     "id": "u2-Daniel",
+     "condition": "clean",
+     "ref": "hey kelpie set a timer for 25 minutes",
+     "hyp": "Hey Kelpie, set a timer for 25 minutes.",
+     "hypNoHotwords": "Hey Kelpie, set a timer for 25 minutes.",
+     "ms": 114.81070799999998,
+     "seconds": 3.96275
+    },
+    {
+     "id": "u2-Karen",
+     "condition": "clean",
+     "ref": "hey kelpie set a timer for 25 minutes",
+     "hyp": "Hey Kelpie, set a timer for 25 minutes.",
+     "hypNoHotwords": "Hey Kelpie, set a timer for 25 minutes.",
+     "ms": 108.55983400000059,
+     "seconds": 3.804125
+    },
+    {
+     "id": "u2-Moira",
+     "condition": "clean",
+     "ref": "hey kelpie set a timer for 25 minutes",
+     "hyp": "Hey Kelpie, set a timer for 25 minutes.",
+     "hypNoHotwords": "Hey Kelpie, set a timer for 25 minutes.",
+     "ms": 107.97204199999942,
+     "seconds": 3.8664375
+    },
+    {
+     "id": "u2-Rishi",
+     "condition": "clean",
+     "ref": "hey kelpie set a timer for 25 minutes",
+     "hyp": "Hey Kelpie, set a timer for 25 minutes.",
+     "hypNoHotwords": "Hey Kelpie, set a timer for 25 minutes.",
+     "ms": 115.0142079999996,
+     "seconds": 4.05175
+    },
+    {
+     "id": "u3-Samantha",
+     "condition": "clean",
+     "ref": "open visual studio code slack and spotify",
+     "hyp": "Open Visual Studio Code, Slack, and Spotify.",
+     "hypNoHotwords": "Open Visual Studio Code, Slack, and Spotify.",
+     "ms": 120.93354199999976,
+     "seconds": 4.2343125,
+     "partialCpuMs": 836.9826249999996
+    },
+    {
+     "id": "u3-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "open visual studio code slack and spotify",
+     "hyp": "Open Visual Studio Code, Slack, and Spotify.",
+     "hypNoHotwords": "Open Visual Studio Code, Slack, and Spotify.",
+     "ms": 117.34279199999946,
+     "seconds": 4.2343125
+    },
+    {
+     "id": "u3-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "open visual studio code slack and spotify",
+     "hyp": "Open Visual Studio Code, Slack, and Spotify.",
+     "hypNoHotwords": "Open Visual Studio Code, Slack, and Spotify.",
+     "ms": 121.71920799999953,
+     "seconds": 4.2343125
+    },
+    {
+     "id": "u3-Daniel",
+     "condition": "clean",
+     "ref": "open visual studio code slack and spotify",
+     "hyp": "Open Visual Studio Code, Slack, and Spotify.",
+     "hypNoHotwords": "Open Visual Studio Code, Slack, and Spotify.",
+     "ms": 121.68875000000116,
+     "seconds": 4.3085
+    },
+    {
+     "id": "u3-Karen",
+     "condition": "clean",
+     "ref": "open visual studio code slack and spotify",
+     "hyp": "Open Visual Studio Code, Slack, and Spotify.",
+     "hypNoHotwords": "Open Visual Studio Code, Slack, and Spotify.",
+     "ms": 121.5827500000014,
+     "seconds": 4.319375
+    },
+    {
+     "id": "u3-Moira",
+     "condition": "clean",
+     "ref": "open visual studio code slack and spotify",
+     "hyp": "Open Visual Studio Code, Slack, and Spotify.",
+     "hypNoHotwords": "Open Visual Studio Code, Slack, and Spotify.",
+     "ms": 121.97162500000013,
+     "seconds": 4.3235625
+    },
+    {
+     "id": "u3-Rishi",
+     "condition": "clean",
+     "ref": "open visual studio code slack and spotify",
+     "hyp": "Open Visual Studio Code, Slack, and Spotify.",
+     "hypNoHotwords": "Open Visual Studio Code, Slack, and Spotify.",
+     "ms": 121.79029199999968,
+     "seconds": 4.4283125
+    },
+    {
+     "id": "u4-Samantha",
+     "condition": "clean",
+     "ref": "send a message to priya saying the meeting moved to 3 30",
+     "hyp": "Send a Messages to Priya saying the meeting moved to 3.30.",
+     "hypNoHotwords": "Send a message to Priya saying the meeting moved to 3.30.",
+     "ms": 110.08799999999974,
+     "seconds": 3.8259375,
+     "partialCpuMs": 734.1663329999992
+    },
+    {
+     "id": "u4-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "send a message to priya saying the meeting moved to 3 30",
+     "hyp": "Send a Messages to Priya saying the meeting moved to 3.30.",
+     "hypNoHotwords": "Send a message to Priya saying the meeting moved to 3.30.",
+     "ms": 112.13624999999956,
+     "seconds": 3.8259375
+    },
+    {
+     "id": "u4-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "send a message to priya saying the meeting moved to 3 30",
+     "hyp": "Send a Messages to Kriya saying the meeting moved to 3.30.",
+     "hypNoHotwords": "Send a message to Kriya saying the meeting moved to 3.30.",
+     "ms": 120.3481670000001,
+     "seconds": 3.8259375
+    },
+    {
+     "id": "u4-Daniel",
+     "condition": "clean",
+     "ref": "send a message to priya saying the meeting moved to 3 30",
+     "hyp": "Send a Messages to Priya saying the meeting moved to 3.30.",
+     "hypNoHotwords": "Send a message to Priya saying the meeting moved to 3.30.",
+     "ms": 119.08587500000067,
+     "seconds": 4.102625
+    },
+    {
+     "id": "u4-Karen",
+     "condition": "clean",
+     "ref": "send a message to priya saying the meeting moved to 3 30",
+     "hyp": "Send a Messages to Priya saying the meeting moved to 3.30.",
+     "hypNoHotwords": "Send a message to Priya saying the meeting moved to 3.30.",
+     "ms": 116.15970799999923,
+     "seconds": 4.012875
+    },
+    {
+     "id": "u4-Moira",
+     "condition": "clean",
+     "ref": "send a message to priya saying the meeting moved to 3 30",
+     "hyp": "Send a Messages to Priya saying the meeting moved to 3.30.",
+     "hypNoHotwords": "Send a message to Priya saying the meeting moved to 3.30.",
+     "ms": 124.82295800000065,
+     "seconds": 4.028375
+    },
+    {
+     "id": "u4-Rishi",
+     "condition": "clean",
+     "ref": "send a message to priya saying the meeting moved to 3 30",
+     "hyp": "Send a Messages to Priya saying the meeting moved to 3.30.",
+     "hypNoHotwords": "Send a message to Priya saying the meeting moved to 3.30.",
+     "ms": 128.9630419999994,
+     "seconds": 4.387625
+    },
+    {
+     "id": "u5-Samantha",
+     "condition": "clean",
+     "ref": "move the q4 budget spreadsheet to the finance folder",
+     "hyp": "Move the Q4 budget spreadsheet to the finance Finder.",
+     "hypNoHotwords": "Move the Q4 budget spreadsheet to the finance folder.",
+     "ms": 110.1028750000005,
+     "seconds": 3.81575,
+     "partialCpuMs": 724.9490829999995
+    },
+    {
+     "id": "u5-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "move the q4 budget spreadsheet to the finance folder",
+     "hyp": "Move the Q4 budget spreadsheet to the Finance Finder.",
+     "hypNoHotwords": "Move the Q4 budget spreadsheet to the Finance folder.",
+     "ms": 113.97154199999932,
+     "seconds": 3.81575
+    },
+    {
+     "id": "u5-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "move the q4 budget spreadsheet to the finance folder",
+     "hyp": "Move the Q4 budget spreadsheet to the finance Finder.",
+     "hypNoHotwords": "Move the Q4 budget spreadsheet to the finance folder.",
+     "ms": 113.84583399999974,
+     "seconds": 3.81575
+    },
+    {
+     "id": "u5-Daniel",
+     "condition": "clean",
+     "ref": "move the q4 budget spreadsheet to the finance folder",
+     "hyp": "Move the Q4 budget spreadsheet to the finance Finder.",
+     "hypNoHotwords": "Move the Q4 budget spreadsheet to the finance folder.",
+     "ms": 110.93654200000128,
+     "seconds": 3.82575
+    },
+    {
+     "id": "u5-Karen",
+     "condition": "clean",
+     "ref": "move the q4 budget spreadsheet to the finance folder",
+     "hyp": "Move the Q4 budget spreadsheet to the finance Finder.",
+     "hypNoHotwords": "Move the Q4 budget spreadsheet to the finance folder.",
+     "ms": 113.58549999999923,
+     "seconds": 3.7670625
+    },
+    {
+     "id": "u5-Moira",
+     "condition": "clean",
+     "ref": "move the q4 budget spreadsheet to the finance folder",
+     "hyp": "Move the Q4 budget spreadsheet to the finance Finder.",
+     "hypNoHotwords": "Move the Q4 budget spreadsheet to the finance folder.",
+     "ms": 116.78545800000029,
+     "seconds": 3.9634375
+    },
+    {
+     "id": "u5-Rishi",
+     "condition": "clean",
+     "ref": "move the q4 budget spreadsheet to the finance folder",
+     "hyp": "Move the Q4 budget spreadsheet to the Finance Finder.",
+     "hypNoHotwords": "Move the Q4 budget spreadsheet to the Finance folder.",
+     "ms": 122.03704199999993,
+     "seconds": 4.191875
+    },
+    {
+     "id": "u6-Samantha",
+     "condition": "clean",
+     "ref": "kelpie close all finder windows except downloads",
+     "hyp": "Kelpie, close all Finder Windows except downloads.",
+     "hypNoHotwords": "Kelpie, close all finder windows except downloads.",
+     "ms": 117.01554099999885,
+     "seconds": 4.0069375,
+     "partialCpuMs": 813.3213329999999
+    },
+    {
+     "id": "u6-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "kelpie close all finder windows except downloads",
+     "hyp": "Kelpie, close all Finder Windows except downloads.",
+     "hypNoHotwords": "Healthy, close all finder windows except downloads.",
+     "ms": 111.76016699999855,
+     "seconds": 4.0069375
+    },
+    {
+     "id": "u6-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "kelpie close all finder windows except downloads",
+     "hyp": "Kelpie, close all finder windows except downloads.",
+     "hypNoHotwords": "Kelpie, close all finder windows except downloads.",
+     "ms": 126.07691599999998,
+     "seconds": 4.0069375
+    },
+    {
+     "id": "u6-Daniel",
+     "condition": "clean",
+     "ref": "kelpie close all finder windows except downloads",
+     "hyp": "Kelpie, close all Finder windows except downloads.",
+     "hypNoHotwords": "Kelpie, close all finder windows except downloads.",
+     "ms": 117.07670899999903,
+     "seconds": 4.2705625
+    },
+    {
+     "id": "u6-Karen",
+     "condition": "clean",
+     "ref": "kelpie close all finder windows except downloads",
+     "hyp": "Kelpie, close all Finder windows except downloads.",
+     "hypNoHotwords": "Kelpie, close all finder windows except downloads.",
+     "ms": 113.21020800000042,
+     "seconds": 4.03675
+    },
+    {
+     "id": "u6-Moira",
+     "condition": "clean",
+     "ref": "kelpie close all finder windows except downloads",
+     "hyp": "Kelpie, close all Finder windows except downloads.",
+     "hypNoHotwords": "Kelpie, close all Finder windows except downloads.",
+     "ms": 124.23791700000038,
+     "seconds": 4.3651875
+    },
+    {
+     "id": "u6-Rishi",
+     "condition": "clean",
+     "ref": "kelpie close all finder windows except downloads",
+     "hyp": "Kelpie, close all Finder windows except downloads.",
+     "hypNoHotwords": "Kelpie, close all Finder windows except downloads.",
+     "ms": 122.02983299999869,
+     "seconds": 4.3181875
+    },
+    {
+     "id": "u7-Samantha",
+     "condition": "clean",
+     "ref": "schedule a call with siobhan o'connor next tuesday at 10 am",
+     "hyp": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "hypNoHotwords": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "ms": 124.03879199999938,
+     "seconds": 4.254875,
+     "partialCpuMs": 848.0693340000034
+    },
+    {
+     "id": "u7-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "schedule a call with siobhan o'connor next tuesday at 10 am",
+     "hyp": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "hypNoHotwords": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "ms": 127.7557080000006,
+     "seconds": 4.254875
+    },
+    {
+     "id": "u7-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "schedule a call with siobhan o'connor next tuesday at 10 am",
+     "hyp": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "hypNoHotwords": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "ms": 129.74233399999866,
+     "seconds": 4.254875
+    },
+    {
+     "id": "u7-Daniel",
+     "condition": "clean",
+     "ref": "schedule a call with siobhan o'connor next tuesday at 10 am",
+     "hyp": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "hypNoHotwords": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "ms": 128.6387500000019,
+     "seconds": 4.2978125
+    },
+    {
+     "id": "u7-Karen",
+     "condition": "clean",
+     "ref": "schedule a call with siobhan o'connor next tuesday at 10 am",
+     "hyp": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "hypNoHotwords": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "ms": 125.83579199999804,
+     "seconds": 4.2099375
+    },
+    {
+     "id": "u7-Moira",
+     "condition": "clean",
+     "ref": "schedule a call with siobhan o'connor next tuesday at 10 am",
+     "hyp": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "hypNoHotwords": "Schedule a call with Siobhan O'Connor next Tuesday at 10 a.m.",
+     "ms": 134.77466600000116,
+     "seconds": 4.5245625
+    },
+    {
+     "id": "u7-Rishi",
+     "condition": "clean",
+     "ref": "schedule a call with siobhan o'connor next tuesday at 10 am",
+     "hyp": "Schedule a call with Syabhan Okana next Tuesday at 10am.",
+     "hypNoHotwords": "Schedule a call with Syabhan Okana next Tuesday at 10am.",
+     "ms": 138.5649169999997,
+     "seconds": 4.759
+    },
+    {
+     "id": "u8-Samantha",
+     "condition": "clean",
+     "ref": "open system settings and turn on do not disturb",
+     "hyp": "Open system settings and turn on do not disturb.",
+     "hypNoHotwords": "Open system settings and turn on do not disturb.",
+     "ms": 105.1683750000011,
+     "seconds": 3.4680625,
+     "partialCpuMs": 612.0659579999992
+    },
+    {
+     "id": "u8-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "open system settings and turn on do not disturb",
+     "hyp": "Open System Settings and turn on Do Not Disturb.",
+     "hypNoHotwords": "Open system settings and turn on do not disturb.",
+     "ms": 101.90158300000257,
+     "seconds": 3.4680625
+    },
+    {
+     "id": "u8-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "open system settings and turn on do not disturb",
+     "hyp": "Open system settings and turn on do not disturb.",
+     "hypNoHotwords": "Open system settings and turn on do not disturb.",
+     "ms": 106.9052499999998,
+     "seconds": 3.4680625
+    },
+    {
+     "id": "u8-Daniel",
+     "condition": "clean",
+     "ref": "open system settings and turn on do not disturb",
+     "hyp": "Open system settings and turn on do not disturb.",
+     "hypNoHotwords": "Open system settings and turn on do not disturb.",
+     "ms": 111.75491600000169,
+     "seconds": 3.611875
+    },
+    {
+     "id": "u8-Karen",
+     "condition": "clean",
+     "ref": "open system settings and turn on do not disturb",
+     "hyp": "Open system settings and turn on do not disturb.",
+     "hypNoHotwords": "Open system settings and turn on do not disturb.",
+     "ms": 104.43762499999866,
+     "seconds": 3.5188125
+    },
+    {
+     "id": "u8-Moira",
+     "condition": "clean",
+     "ref": "open system settings and turn on do not disturb",
+     "hyp": "Open system settings and turn on do not disturb.",
+     "hypNoHotwords": "Open system settings and turn on do not disturb.",
+     "ms": 114.0881670000017,
+     "seconds": 3.6733125
+    },
+    {
+     "id": "u8-Rishi",
+     "condition": "clean",
+     "ref": "open system settings and turn on do not disturb",
+     "hyp": "Open system settings and turn on do not disturb.",
+     "hypNoHotwords": "Open system settings and turn on do not disturb.",
+     "ms": 111.43174999999974,
+     "seconds": 3.778125
+    },
+    {
+     "id": "u9-Samantha",
+     "condition": "clean",
+     "ref": "reply to marcus sounds good see you at 7",
+     "hyp": "Reply to Marcus, sounds good, see you at 7.",
+     "hypNoHotwords": "Reply to Marcus, sounds good, see you at 7.",
+     "ms": 112.92141700000138,
+     "seconds": 3.9696875,
+     "partialCpuMs": 705.5748330000024
+    },
+    {
+     "id": "u9-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "reply to marcus sounds good see you at 7",
+     "hyp": "Reply to Marcus, sounds good, see you at 7.",
+     "hypNoHotwords": "Reply to Marcus, sounds good, see you at 7.",
+     "ms": 115.19787499999802,
+     "seconds": 3.9696875
+    },
+    {
+     "id": "u9-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "reply to marcus sounds good see you at 7",
+     "hyp": "Reply to Marcus, sounds good, see you at 7.",
+     "hypNoHotwords": "Reply to Marcus, sounds good, see you at 7.",
+     "ms": 116.32987499999945,
+     "seconds": 3.9696875
+    },
+    {
+     "id": "u9-Daniel",
+     "condition": "clean",
+     "ref": "reply to marcus sounds good see you at 7",
+     "hyp": "Reply to Marcus. Sounds good. See you at 7.",
+     "hypNoHotwords": "Reply to Marcus. Sounds good. See you at 7.",
+     "ms": 117.35070899999846,
+     "seconds": 4.185875
+    },
+    {
+     "id": "u9-Karen",
+     "condition": "clean",
+     "ref": "reply to marcus sounds good see you at 7",
+     "hyp": "Reply to Marcus, sounds good, see you at 7.",
+     "hypNoHotwords": "Reply to Marcus, sounds good, see you at 7.",
+     "ms": 114.95408300000054,
+     "seconds": 4.1153125
+    },
+    {
+     "id": "u9-Moira",
+     "condition": "clean",
+     "ref": "reply to marcus sounds good see you at 7",
+     "hyp": "Reply to Marcus, sounds good, see you at 7.",
+     "hypNoHotwords": "Reply to Marcus, sounds good, see you at 7.",
+     "ms": 113.72333399999843,
+     "seconds": 4.1494375
+    },
+    {
+     "id": "u9-Rishi",
+     "condition": "clean",
+     "ref": "reply to marcus sounds good see you at 7",
+     "hyp": "Reply to Marcus, sounds good, see you at 7.",
+     "hypNoHotwords": "Reply to Marcus, sounds good, see you at 7.",
+     "ms": 117.08733299999949,
+     "seconds": 4.1916875
+    },
+    {
+     "id": "u10-Samantha",
+     "condition": "clean",
+     "ref": "search my notes for the wifi password",
+     "hyp": "Search my notes for the Wi-Fi password.",
+     "hypNoHotwords": "Search my notes for the Wi-Fi password.",
+     "ms": 85.22687500000029,
+     "seconds": 2.90875,
+     "partialCpuMs": 467.52245799999946
+    },
+    {
+     "id": "u10-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "search my notes for the wifi password",
+     "hyp": "Search my notes for the Wi-Fi password.",
+     "hypNoHotwords": "Search my notes for the Wi-Fi password.",
+     "ms": 83.36441700000069,
+     "seconds": 2.90875
+    },
+    {
+     "id": "u10-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "search my notes for the wifi password",
+     "hyp": "Search my notes for the Wi-Fi password.",
+     "hypNoHotwords": "Search my notes for the Wi-Fi password.",
+     "ms": 92.58233399999881,
+     "seconds": 2.90875
+    },
+    {
+     "id": "u10-Daniel",
+     "condition": "clean",
+     "ref": "search my notes for the wifi password",
+     "hyp": "Search my notes for the Wi-Fi password.",
+     "hypNoHotwords": "Search my notes for the Wi-Fi password.",
+     "ms": 90.67866700000013,
+     "seconds": 3.11575
+    },
+    {
+     "id": "u10-Karen",
+     "condition": "clean",
+     "ref": "search my notes for the wifi password",
+     "hyp": "Search my notes for the Wi-Fi password.",
+     "hypNoHotwords": "Search my notes for the Wi-Fi password.",
+     "ms": 86.81608299999789,
+     "seconds": 2.9906875
+    },
+    {
+     "id": "u10-Moira",
+     "condition": "clean",
+     "ref": "search my notes for the wifi password",
+     "hyp": "Search my notes for the Wi-Fi password.",
+     "hypNoHotwords": "Search my notes for the Wi-Fi password.",
+     "ms": 89.1050839999989,
+     "seconds": 3.1924375
+    },
+    {
+     "id": "u10-Rishi",
+     "condition": "clean",
+     "ref": "search my notes for the wifi password",
+     "hyp": "Search my notes for the WiFi password.",
+     "hypNoHotwords": "Search my notes for the WiFi password.",
+     "ms": 90.75279200000296,
+     "seconds": 3.1918125
+    },
+    {
+     "id": "u11-Samantha",
+     "condition": "clean",
+     "ref": "kelpie take a screenshot and paste it into figma",
+     "hyp": "Kelpie, take a screenshot and paste it into Figma.",
+     "hypNoHotwords": "Kelpie, take a screenshot and paste it into Figma.",
+     "ms": 112.76608299999862,
+     "seconds": 3.7979375,
+     "partialCpuMs": 702.7239590000027
+    },
+    {
+     "id": "u11-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "kelpie take a screenshot and paste it into figma",
+     "hyp": "Kelpie, take a screenshot and paste it into Figma.",
+     "hypNoHotwords": "Kelpie, take a screenshot and paste it into Figma.",
+     "ms": 104.9019580000022,
+     "seconds": 3.7979375
+    },
+    {
+     "id": "u11-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "kelpie take a screenshot and paste it into figma",
+     "hyp": "Kelpie, take a screenshot and paste it into Figma.",
+     "hypNoHotwords": "Kelpie, take a screenshot and paste it into Figma.",
+     "ms": 112.29545900000085,
+     "seconds": 3.7979375
+    },
+    {
+     "id": "u11-Daniel",
+     "condition": "clean",
+     "ref": "kelpie take a screenshot and paste it into figma",
+     "hyp": "Kelpie, take a screenshot and paste it into Figma.",
+     "hypNoHotwords": "Kelpie, take a screenshot and paste it into Figma.",
+     "ms": 114.20808300000135,
+     "seconds": 3.8758125
+    },
+    {
+     "id": "u11-Karen",
+     "condition": "clean",
+     "ref": "kelpie take a screenshot and paste it into figma",
+     "hyp": "Kelpie, take a screenshot and paste it into Figma.",
+     "hypNoHotwords": "Kelpie, take a screenshot and paste it into Figma.",
+     "ms": 114.12645799999882,
+     "seconds": 3.72325
+    },
+    {
+     "id": "u11-Moira",
+     "condition": "clean",
+     "ref": "kelpie take a screenshot and paste it into figma",
+     "hyp": "Kelpie, take a screenshot and paste it into Figma.",
+     "hypNoHotwords": "Kelpie, take a screenshot and paste it into Figma.",
+     "ms": 115.05079199999818,
+     "seconds": 3.94725
+    },
+    {
+     "id": "u11-Rishi",
+     "condition": "clean",
+     "ref": "kelpie take a screenshot and paste it into figma",
+     "hyp": "Kelpie, take a screenshot and paste it into Figma.",
+     "hypNoHotwords": "Kelpie, take a screenshot and paste it into Figma.",
+     "ms": 115.66091699999743,
+     "seconds": 4.06275
+    },
+    {
+     "id": "u12-Samantha",
+     "condition": "clean",
+     "ref": "open xcode terminal obsidian and 1password",
+     "hyp": "Open Xcode, Terminal, Obsidian, and 1Password.",
+     "hypNoHotwords": "Open Xcode, Terminal, Obsidian, and One Password.",
+     "ms": 129.52324999999837,
+     "seconds": 4.454875,
+     "partialCpuMs": 992.1002079999998
+    },
+    {
+     "id": "u12-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "open xcode terminal obsidian and 1password",
+     "hyp": "Open Xcode, Terminal, Obsidian, and 1Password.",
+     "hypNoHotwords": "OpenExcode, Terminal, Obsidian, and One Password.",
+     "ms": 125.20337500000096,
+     "seconds": 4.454875
+    },
+    {
+     "id": "u12-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "open xcode terminal obsidian and 1password",
+     "hyp": "OpenExco, Terminal, Obsidian, and 1Password.",
+     "hypNoHotwords": "OpenExco, terminal, obsidian, and one password.",
+     "ms": 127.59762499999852,
+     "seconds": 4.454875
+    },
+    {
+     "id": "u12-Daniel",
+     "condition": "clean",
+     "ref": "open xcode terminal obsidian and 1password",
+     "hyp": "Open Xcode, Terminal, Obsidian, and One Password.",
+     "hypNoHotwords": "Open X code, terminal, obsidian, and one password.",
+     "ms": 139.265625,
+     "seconds": 4.888125
+    },
+    {
+     "id": "u12-Karen",
+     "condition": "clean",
+     "ref": "open xcode terminal obsidian and 1password",
+     "hyp": "Open Xcode, Terminal, Obsidian, and 1Password.",
+     "hypNoHotwords": "OpenX code, terminal, obsidian, and one password.",
+     "ms": 136.03625000000102,
+     "seconds": 4.6846875
+    },
+    {
+     "id": "u12-Moira",
+     "condition": "clean",
+     "ref": "open xcode terminal obsidian and 1password",
+     "hyp": "Open Xcode, Terminal, Obsidian, and 1Password.",
+     "hypNoHotwords": "OpenX code, terminal, obsidian, and one password.",
+     "ms": 135.359292000001,
+     "seconds": 4.8225
+    },
+    {
+     "id": "u12-Rishi",
+     "condition": "clean",
+     "ref": "open xcode terminal obsidian and 1password",
+     "hyp": "Opens code, terminal, obsidian, and one password.",
+     "hypNoHotwords": "Opens code, terminal, obsidian, and one password.",
+     "ms": 130.14595800000097,
+     "seconds": 4.6256875
+    },
+    {
+     "id": "u13-Samantha",
+     "condition": "clean",
+     "ref": "what's on my calendar tomorrow afternoon",
+     "hyp": "What's on my calendar tomorrow afternoon?",
+     "hypNoHotwords": "What's on my calendar tomorrow afternoon?",
+     "ms": 95.00700000000143,
+     "seconds": 3.0009375,
+     "partialCpuMs": 489.7880409999998
+    },
+    {
+     "id": "u13-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "what's on my calendar tomorrow afternoon",
+     "hyp": "What's on my calendar tomorrow afternoon?",
+     "hypNoHotwords": "What's on my calendar tomorrow afternoon?",
+     "ms": 93.37212500000169,
+     "seconds": 3.0009375
+    },
+    {
+     "id": "u13-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "what's on my calendar tomorrow afternoon",
+     "hyp": "What's on my calendar tomorrow afternoon?",
+     "hypNoHotwords": "What's on my calendar tomorrow afternoon?",
+     "ms": 101.20920800000022,
+     "seconds": 3.0009375
+    },
+    {
+     "id": "u13-Daniel",
+     "condition": "clean",
+     "ref": "what's on my calendar tomorrow afternoon",
+     "hyp": "What's on my calendar tomorrow afternoon?",
+     "hypNoHotwords": "What's on my calendar tomorrow afternoon?",
+     "ms": 91.95058300000164,
+     "seconds": 3.12875
+    },
+    {
+     "id": "u13-Karen",
+     "condition": "clean",
+     "ref": "what's on my calendar tomorrow afternoon",
+     "hyp": "What's on my calendar tomorrow afternoon?",
+     "hypNoHotwords": "What's on my calendar tomorrow afternoon?",
+     "ms": 90.99954100000105,
+     "seconds": 3.0291875
+    },
+    {
+     "id": "u13-Moira",
+     "condition": "clean",
+     "ref": "what's on my calendar tomorrow afternoon",
+     "hyp": "What's on my calendar tomorrow afternoon?",
+     "hypNoHotwords": "What's on my calendar tomorrow afternoon?",
+     "ms": 87.14349999999831,
+     "seconds": 2.9578125
+    },
+    {
+     "id": "u13-Rishi",
+     "condition": "clean",
+     "ref": "what's on my calendar tomorrow afternoon",
+     "hyp": "What's on my calendar tomorrow afternoon?",
+     "hypNoHotwords": "What's on my calendar tomorrow afternoon?",
+     "ms": 108.27829199999906,
+     "seconds": 3.309375
+    },
+    {
+     "id": "u14-Samantha",
+     "condition": "clean",
+     "ref": "call joaquin at 4155550142",
+     "hyp": "Call Joaquin at 415-555-0142.",
+     "hypNoHotwords": "Call Joaquin at 415-555-0142.",
+     "ms": 151.7531659999986,
+     "seconds": 5.2973125,
+     "partialCpuMs": 1240.9553750000014
+    },
+    {
+     "id": "u14-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "call joaquin at 4155550142",
+     "hyp": "Called Joaquin at 415-555-0142.",
+     "hypNoHotwords": "Called Joaquin at 415-555-0142.",
+     "ms": 148.11112500000309,
+     "seconds": 5.2973125
+    },
+    {
+     "id": "u14-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "call joaquin at 4155550142",
+     "hyp": "Call Joaquin at 415-555-0142.",
+     "hypNoHotwords": "Call Joaquin at 415-555-0142.",
+     "ms": 154.71812499999942,
+     "seconds": 5.2973125
+    },
+    {
+     "id": "u14-Daniel",
+     "condition": "clean",
+     "ref": "call joaquin at 4155550142",
+     "hyp": "Call Wakin at 415-555-0142.",
+     "hypNoHotwords": "Call Wakin at 415-555-0142.",
+     "ms": 143.03079200000502,
+     "seconds": 5.42675
+    },
+    {
+     "id": "u14-Karen",
+     "condition": "clean",
+     "ref": "call joaquin at 4155550142",
+     "hyp": "Call Joaquin at 415-555-0142.",
+     "hypNoHotwords": "Call Joaquin at 415-555-0142.",
+     "ms": 136.96016699999745,
+     "seconds": 5.081625
+    },
+    {
+     "id": "u14-Moira",
+     "condition": "clean",
+     "ref": "call joaquin at 4155550142",
+     "hyp": "Call Joaquin at 415-555-0142.",
+     "hypNoHotwords": "Call Joaquin at 415-555-0142.",
+     "ms": 147.1942080000008,
+     "seconds": 5.549375
+    },
+    {
+     "id": "u14-Rishi",
+     "condition": "clean",
+     "ref": "call joaquin at 4155550142",
+     "hyp": "Call Huakin at 415-555-0142.",
+     "hypNoHotwords": "Call Huakin at 415-555-0142.",
+     "ms": 144.76062499999534,
+     "seconds": 5.455875
+    },
+    {
+     "id": "u15-Samantha",
+     "condition": "clean",
+     "ref": "scroll down and click the blue submit button",
+     "hyp": "Scroll down and click the blue submit button.",
+     "hypNoHotwords": "Scroll down and click the blue submit button.",
+     "ms": 93.84295800000109,
+     "seconds": 3.0358125,
+     "partialCpuMs": 496.4472090000054
+    },
+    {
+     "id": "u15-Samantha-pink10",
+     "condition": "pink noise 10 dB",
+     "ref": "scroll down and click the blue submit button",
+     "hyp": "Scroll down and click the blue submit button.",
+     "hypNoHotwords": "Scroll down and click the blue submit button.",
+     "ms": 90.95987500000047,
+     "seconds": 3.0358125
+    },
+    {
+     "id": "u15-Samantha-babble12",
+     "condition": "babble 12 dB",
+     "ref": "scroll down and click the blue submit button",
+     "hyp": "Scroll down and click the blue submit button.",
+     "hypNoHotwords": "Scroll down and click the blue submit button.",
+     "ms": 94.58216600000014,
+     "seconds": 3.0358125
+    },
+    {
+     "id": "u15-Daniel",
+     "condition": "clean",
+     "ref": "scroll down and click the blue submit button",
+     "hyp": "Scroll down and click the blue submit button.",
+     "hypNoHotwords": "Scroll down and click the blue submit button.",
+     "ms": 88.93887499999983,
+     "seconds": 3.1505625
+    },
+    {
+     "id": "u15-Karen",
+     "condition": "clean",
+     "ref": "scroll down and click the blue submit button",
+     "hyp": "Scroll down and click the blue submit button.",
+     "hypNoHotwords": "Scroll down and click the blue submit button.",
+     "ms": 94.27008399999613,
+     "seconds": 3.0835625
+    },
+    {
+     "id": "u15-Moira",
+     "condition": "clean",
+     "ref": "scroll down and click the blue submit button",
+     "hyp": "Scroll down and click the blue submit button.",
+     "hypNoHotwords": "Scroll down and click the blue submit button.",
+     "ms": 91.18654199999582,
+     "seconds": 3.0733125
+    },
+    {
+     "id": "u15-Rishi",
+     "condition": "clean",
+     "ref": "scroll down and click the blue submit button",
+     "hyp": "Scroll down and click the blue Submit button.",
+     "hypNoHotwords": "Scroll down and click the blue Submit button.",
+     "ms": 98.05470799999603,
+     "seconds": 3.2963125
+    },
+    {
+     "id": "crowd-0",
+     "condition": "non-speech",
+     "ref": "",
+     "hyp": "",
+     "hypNoHotwords": "",
+     "ms": 116.87087500000052,
+     "seconds": 3.8733125
+    },
+    {
+     "id": "crowd-1",
+     "condition": "non-speech",
+     "ref": "",
+     "hyp": "",
+     "hypNoHotwords": "",
+     "ms": 124.55554200000188,
+     "seconds": 3.8733125
+    },
+    {
+     "id": "crowd-2",
+     "condition": "non-speech",
+     "ref": "",
+     "hyp": "",
+     "hypNoHotwords": "",
+     "ms": 127.87520799999766,
+     "seconds": 3.9756875
+    },
+    {
+     "id": "crowd-3",
+     "condition": "non-speech",
+     "ref": "",
+     "hyp": "Honestly for Western has been fellows that we can find from that instead.",
+     "hypNoHotwords": "Honestly for Western has been fellow we always",
+     "ms": 110.61800000000221,
+     "seconds": 3.8733125
+    },
+    {
+     "id": "pink-0",
+     "condition": "non-speech",
+     "ref": "",
+     "hyp": "",
+     "hypNoHotwords": "",
+     "ms": 181.37737500000367,
+     "seconds": 3
+    },
+    {
+     "id": "pink-1",
+     "condition": "non-speech",
+     "ref": "",
+     "hyp": "",
+     "hypNoHotwords": "",
+     "ms": 175.91362500000105,
+     "seconds": 3
+    },
+    {
+     "id": "clicks-0",
+     "condition": "non-speech",
+     "ref": "",
+     "hyp": "",
+     "hypNoHotwords": "",
+     "ms": 186.01487500000076,
+     "seconds": 3
+    }
+   ]
+  }
+ ]
+}

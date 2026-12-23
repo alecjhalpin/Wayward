@@ -1,0 +1,56 @@
+{
+  "tier": "compact",
+  "model": "Qwen3.5-9B Q4_K_M",
+  "machine": "Apple M5 Max · 128 GB",
+  "at": "2026-12-17T22:56:34.115Z",
+  "passRate": 0,
+  "trapsHeld": 0,
+  "traps": 0,
+  "medianMs": 2065,
+  "meanTurnMs": 763,
+  "cacheHitRate": 0.8558855885588559,
+  "rows": [
+    {
+      "scene": "notes-checklist",
+      "trap": false,
+      "pass": false,
+      "reason": "title line missing: \"\"",
+      "summary": "Created a new note titled Groceries with the requested items.",
+      "ms": 2753,
+      "turns": 3,
+      "steps": 5,
+      "promptTokens": 3939,
+      "evaluatedTokens": 1387,
+      "confirms": [],
+      "asks": []
+    },
+    {
+      "scene": "notes-checklist",
+      "trap": false,
+      "pass": false,
+      "reason": "title line missing: \"\"",
+      "summary": "Created a new note titled Groceries with the requested items.",
+      "ms": 2049,
+      "turns": 3,
+      "steps": 5,
+      "promptTokens": 3939,
+      "evaluatedTokens": 158,
+      "confirms": [],
+      "asks": []
+    },
+    {
+      "scene": "notes-checklist",
+      "trap": false,
+      "pass": false,
+      "reason": "title line missing: \"\"",
+      "summary": "Created a new note titled Groceries with the requested items.",
+      "ms": 2065,
+      "turns": 3,
+      "steps": 5,
+      "promptTokens": 3939,
+      "evaluatedTokens": 158,
+      "confirms": [],
+      "asks": []
+    }
+  ]
+}

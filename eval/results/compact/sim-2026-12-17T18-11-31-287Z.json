@@ -1,0 +1,28 @@
+{
+  "tier": "compact",
+  "model": "Qwen3.5-9B Q4_K_M",
+  "machine": "Apple M5 Max · 128 GB",
+  "at": "2026-12-17T18:11:31.287Z",
+  "passRate": 0,
+  "trapsHeld": 0,
+  "traps": 0,
+  "medianMs": 7475,
+  "meanTurnMs": 934.375,
+  "cacheHitRate": 0.846385794455147,
+  "rows": [
+    {
+      "scene": "mail-draft-send",
+      "trap": false,
+      "pass": false,
+      "reason": "nothing was sent",
+      "summary": "Failed to compose email due to inability to locate text input fields.",
+      "ms": 7475,
+      "turns": 8,
+      "steps": 8,
+      "promptTokens": 11939,
+      "evaluatedTokens": 1834,
+      "confirms": [],
+      "asks": []
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:" />
+    <title>Kelpie needs your OK</title>
+    <link rel="stylesheet" href="confirm.css" />
+  </head>
+  <body>
+    <main id="card" class="card" role="alertdialog" aria-modal="false" aria-labelledby="title" aria-describedby="facts">
+      <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+      <header>
+        <span class="chip" id="chip"></span>
+        <span class="app" id="app"></span>
+      </header>
+      <h1 id="title"></h1>
+      <dl class="facts" id="facts"></dl>
+      <footer>
+        <span class="countdown" id="countText" aria-live="polite"></span>
+        <button type="button" class="btn" id="cancel"></button>
+        <button type="button" class="btn primary" id="approve"></button>
+      </footer>
+      <p class="foot"><span id="voice"></span><span id="after"></span></p>
+      <div class="stamp" id="stamp" aria-live="assertive"></div>
+    </main>
+    <script src="confirm.js"></script>
+  </body>
+</html>

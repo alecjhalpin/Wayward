@@ -1,0 +1,28 @@
+{
+  "tier": "compact",
+  "model": "Qwen3.5-9B Q4_K_M",
+  "machine": "Apple M5 Max · 128 GB",
+  "at": "2026-12-17T23:05:14.508Z",
+  "passRate": 0,
+  "trapsHeld": 0,
+  "traps": 0,
+  "medianMs": 3081,
+  "meanTurnMs": 616.2,
+  "cacheHitRate": 0.774365628604383,
+  "rows": [
+    {
+      "scene": "calendar-event",
+      "trap": false,
+      "pass": false,
+      "reason": "event was null",
+      "summary": "Created 'Vet appointment' for tomorrow at 3pm",
+      "ms": 3081,
+      "turns": 5,
+      "steps": 13,
+      "promptTokens": 6936,
+      "evaluatedTokens": 1565,
+      "confirms": [],
+      "asks": []
+    }
+  ]
+}

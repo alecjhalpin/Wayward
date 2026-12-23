@@ -1,0 +1,19 @@
+{
+  "name": "@kelpie/desktop",
+  "productName": "Kelpie",
+  "private": true,
+  "version": "0.1.6",
+  "license": "Apache-2.0",
+  "description": "Kelpie: a local, voice-driven desktop agent for Apple Silicon Macs",
+  "type": "module",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "node ../../scripts/build-desktop.mjs",
+    "watch": "node ../../scripts/build-desktop.mjs --watch",
+    "dev:app": "node ../../scripts/build-desktop.mjs && electron dist",
+    "dev:app:mock": "node ../../scripts/build-desktop.mjs && electron dist --mock-core",
+    "snapshots": "node ../../scripts/build-desktop.mjs && KELPIE_SNAPSHOT_DIR=${KELPIE_SNAPSHOT_DIR:-../../out/snapshots} electron dist",
+    "icons": "electron ../../scripts/render-icons.mjs",
+    "build:app": "node ../../scripts/build-app.mjs"
+  }
+}

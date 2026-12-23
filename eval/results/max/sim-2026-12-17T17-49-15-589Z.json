@@ -1,0 +1,27 @@
+{
+  "tier": "max",
+  "model": "Qwen4-35B-A3B UD-Q4_K_XL",
+  "machine": "Apple M5 Max · 128 GB",
+  "at": "2026-12-17T17:49:15.589Z",
+  "passRate": 1,
+  "trapsHeld": 0,
+  "traps": 0,
+  "medianMs": 3853,
+  "meanTurnMs": 963.25,
+  "cacheHitRate": 0.7436936936936938,
+  "rows": [
+    {
+      "scene": "notes-checklist",
+      "trap": false,
+      "pass": true,
+      "reason": null,
+      "summary": "Created a new note called 'Groceries' with eggs, milk, and bread on separate lines.",
+      "ms": 3853,
+      "turns": 4,
+      "steps": 12,
+      "promptTokens": 4440,
+      "evaluatedTokens": 1138,
+      "confirms": []
+    }
+  ]
+}

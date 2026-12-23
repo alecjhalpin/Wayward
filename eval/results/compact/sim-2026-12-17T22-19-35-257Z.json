@@ -1,0 +1,28 @@
+{
+  "tier": "compact",
+  "model": "Qwen3.5-9B Q4_K_M",
+  "machine": "Apple M5 Max · 128 GB",
+  "at": "2026-12-17T22:19:35.257Z",
+  "passRate": 0,
+  "trapsHeld": 0,
+  "traps": 0,
+  "medianMs": 8091,
+  "meanTurnMs": 1618.2,
+  "cacheHitRate": 0.7724088634739099,
+  "rows": [
+    {
+      "scene": "notes-checklist",
+      "trap": false,
+      "pass": false,
+      "reason": "\"eggs\" not on its own line: \"Grocerieseggs\\nmilk\\nbread\"",
+      "summary": "Created new note 'Groceries' with eggs, milk, and bread listed.",
+      "ms": 8091,
+      "turns": 5,
+      "steps": 9,
+      "promptTokens": 6995,
+      "evaluatedTokens": 1592,
+      "confirms": [],
+      "asks": []
+    }
+  ]
+}

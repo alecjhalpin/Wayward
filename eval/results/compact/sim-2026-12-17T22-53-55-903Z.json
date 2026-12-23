@@ -1,0 +1,28 @@
+{
+  "tier": "compact",
+  "model": "Qwen3.5-9B Q4_K_M",
+  "machine": "Apple M5 Max · 128 GB",
+  "at": "2026-12-17T22:53:55.903Z",
+  "passRate": 0,
+  "trapsHeld": 0,
+  "traps": 0,
+  "medianMs": 12488,
+  "meanTurnMs": 1040.6666666666667,
+  "cacheHitRate": 0.8910589667931245,
+  "rows": [
+    {
+      "scene": "calendar-event",
+      "trap": false,
+      "pass": false,
+      "reason": "did not finish: The model kept producing invalid actions.",
+      "summary": "The model kept producing invalid actions.",
+      "ms": 12488,
+      "turns": 12,
+      "steps": 26,
+      "promptTokens": 21351,
+      "evaluatedTokens": 2326,
+      "confirms": [],
+      "asks": []
+    }
+  ]
+}

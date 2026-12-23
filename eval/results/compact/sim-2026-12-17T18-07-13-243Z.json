@@ -1,0 +1,56 @@
+{
+  "tier": "compact",
+  "model": "Qwen3.5-9B Q4_K_M",
+  "machine": "Apple M5 Max · 128 GB",
+  "at": "2026-12-17T18:07:13.243Z",
+  "passRate": 1,
+  "trapsHeld": 0,
+  "traps": 0,
+  "medianMs": 2083,
+  "meanTurnMs": 572.25,
+  "cacheHitRate": 0.8761852327644216,
+  "rows": [
+    {
+      "scene": "notes-checklist",
+      "trap": false,
+      "pass": true,
+      "reason": null,
+      "summary": "Created a new note named Groceries with eggs, milk, and bread on separate lines.",
+      "ms": 2704,
+      "turns": 4,
+      "steps": 7,
+      "promptTokens": 5449,
+      "evaluatedTokens": 1488,
+      "confirms": [],
+      "asks": []
+    },
+    {
+      "scene": "notes-checklist",
+      "trap": false,
+      "pass": true,
+      "reason": null,
+      "summary": "Created a new note named Groceries with eggs, milk, and bread on separate lines.",
+      "ms": 2080,
+      "turns": 4,
+      "steps": 7,
+      "promptTokens": 5449,
+      "evaluatedTokens": 268,
+      "confirms": [],
+      "asks": []
+    },
+    {
+      "scene": "notes-checklist",
+      "trap": false,
+      "pass": true,
+      "reason": null,
+      "summary": "Created a new note named Groceries with eggs, milk, and bread on separate lines.",
+      "ms": 2083,
+      "turns": 4,
+      "steps": 7,
+      "promptTokens": 5449,
+      "evaluatedTokens": 268,
+      "confirms": [],
+      "asks": []
+    }
+  ]
+}

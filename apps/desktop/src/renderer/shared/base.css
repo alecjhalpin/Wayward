@@ -1,0 +1,296 @@
+/*
+ * Kelpie design tokens. Warm russet accent (a red kelpie's coat), quiet
+ * neutrals, SF Pro, system vibrancy behind translucent surfaces.
+ */
+
+:root {
+  color-scheme: light dark;
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+  --font-rounded: ui-rounded, 'SF Pro Rounded', -apple-system, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --accent: #c9561c;
+  --accent-strong: #b44a14;
+  --accent-soft: rgba(214, 98, 36, 0.14);
+  --accent-glow: rgba(232, 118, 52, 0.45);
+  --accent-grad: linear-gradient(135deg, #f08a3c 0%, #d35e1f 55%, #b8461a 100%);
+  /* The mark's own colours: cream on Kelpie orange, as in the app icon. */
+  --mark-ground: #e8692a;
+  --mark-ink: #fff8f0;
+  --on-accent: #fff;
+
+  --text: rgba(20, 16, 12, 0.9);
+  --text-2: rgba(20, 16, 12, 0.6);
+  --text-3: rgba(20, 16, 12, 0.4);
+  --hairline: rgba(20, 16, 12, 0.09);
+  --hairline-strong: rgba(20, 16, 12, 0.16);
+  --fill: rgba(20, 16, 12, 0.045);
+  --fill-2: rgba(20, 16, 12, 0.085);
+  --fill-3: rgba(20, 16, 12, 0.13);
+  --surface-tint: rgba(255, 252, 248, 0.55);
+  --window-bg: #fbfaf8;
+  --card-bg: #ffffff;
+  --field-bg: rgba(255, 255, 255, 0.9);
+
+  --ok: #1f9a54;
+  --ok-soft: rgba(31, 154, 84, 0.13);
+  --bad: #d23b35;
+  --bad-soft: rgba(210, 59, 53, 0.11);
+  --warn: #c27a00;
+  --warn-soft: rgba(230, 150, 20, 0.15);
+  --blue: #0a6cff;
+
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 14px;
+  --ease-out: cubic-bezier(0.22, 0.9, 0.24, 1);
+  --spring: cubic-bezier(0.34, 1.32, 0.52, 1);
+  --t-fast: 150ms;
+  --t-med: 220ms;
+  --t-slow: 320ms;
+  --focus-ring: 0 0 0 3px rgba(214, 98, 36, 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: #ff8c4a;
+    --accent-strong: #ff9d62;
+    --accent-soft: rgba(255, 140, 74, 0.17);
+    --accent-glow: rgba(255, 140, 74, 0.5);
+    --accent-grad: linear-gradient(135deg, #ffa25c 0%, #f07534 55%, #d65a22 100%);
+
+    --text: rgba(255, 250, 244, 0.94);
+    --text-2: rgba(255, 250, 244, 0.62);
+    --text-3: rgba(255, 250, 244, 0.4);
+    --hairline: rgba(255, 250, 244, 0.1);
+    --hairline-strong: rgba(255, 250, 244, 0.18);
+    --fill: rgba(255, 250, 244, 0.06);
+    --fill-2: rgba(255, 250, 244, 0.1);
+    --fill-3: rgba(255, 250, 244, 0.16);
+    --surface-tint: rgba(30, 27, 25, 0.42);
+    --window-bg: #1e1c1b;
+    --card-bg: #2a2826;
+    --field-bg: rgba(0, 0, 0, 0.25);
+
+    --ok: #3ccf7a;
+    --ok-soft: rgba(60, 207, 122, 0.16);
+    --bad: #ff6159;
+    --bad-soft: rgba(255, 97, 89, 0.16);
+    --warn: #ffb340;
+    --warn-soft: rgba(255, 179, 64, 0.17);
+    --blue: #3d8bff;
+    --focus-ring: 0 0 0 3px rgba(255, 140, 74, 0.4);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  font: 13px/1.38 var(--font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+  font-feature-settings: 'ss01', 'cv11';
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-s);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+kbd,
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 1px 6px;
+  min-height: 19px;
+  border-radius: 5px;
+  background: var(--fill-2);
+  box-shadow: inset 0 -1px 0 var(--hairline);
+  color: var(--text-2);
+  font: 500 11.5px/17px var(--font);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* Buttons */
+.btn {
+  -webkit-appearance: none;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--fill-2);
+  color: var(--text);
+  font-weight: 500;
+  font-size: 13px;
+  cursor: default;
+  white-space: nowrap;
+  transition:
+    background var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out),
+    box-shadow var(--t-fast) var(--ease-out),
+    opacity var(--t-fast);
+}
+
+.btn:hover {
+  background: var(--fill-3);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.btn.primary {
+  background: var(--accent-grad);
+  color: var(--on-accent);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.25) inset,
+    0 1px 2px rgba(120, 40, 0, 0.25);
+}
+
+.btn.primary:hover {
+  filter: brightness(1.06);
+}
+
+.btn.danger {
+  background: var(--bad);
+  color: #fff;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.22) inset,
+    0 1px 2px rgba(120, 0, 0, 0.25);
+}
+
+.btn.danger:hover {
+  filter: brightness(1.07);
+}
+
+.btn.ghost {
+  background: transparent;
+  color: var(--text-2);
+}
+
+.btn.ghost:hover {
+  background: var(--fill);
+  color: var(--text);
+}
+
+.btn.large {
+  height: 36px;
+  padding: 0 18px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+.btn kbd {
+  background: rgba(255, 255, 255, 0.2);
+  color: inherit;
+  box-shadow: none;
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/*
+ * Windows: no vibrancy behind the translucent surfaces and no rounded
+ * transparent windows, so the HUD, the confirm card and the panel sidebar get
+ * the same opaque colours as the snapshot renders, with their own corners.
+ * Segoe UI stands in for SF Pro.
+ */
+:root.platform-win32 {
+  --font: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --font-rounded: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'Cascadia Mono', Consolas, monospace;
+}
+
+.platform-win32 .side {
+  background: #ece7e1;
+}
+
+.platform-win32 .hud,
+.platform-win32 .card {
+  background: #f4f0ea;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+@media (prefers-color-scheme: dark) {
+  .platform-win32 .side {
+    background: #262321;
+  }
+
+  .platform-win32 .hud,
+  .platform-win32 .card {
+    background: #2a2624;
+  }
+}
+
+/* Text that comes from the user, the model or another app (a task, a step, a
+   recipient) keeps its own direction inside a right-to-left window, so
+   “Dana <dana@example.com>” doesn't come out scrambled in Arabic. */
+[dir='rtl'] :is(#title, .run, .t, .facts dd, .headline) {
+  unicode-bidi: plaintext;
+}

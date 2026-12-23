@@ -1,0 +1,43 @@
+{
+  "name": "kelpie",
+  "private": true,
+  "version": "0.1.6",
+  "license": "Apache-2.0",
+  "description": "Local, open-source voice desktop agent for Apple Silicon Macs and Windows PCs",
+  "type": "module",
+  "workspaces": [
+    "packages/protocol",
+    "packages/driver-client",
+    "packages/voice",
+    "packages/core",
+    "apps/desktop"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test --test-reporter=spec \"packages/*/test/**/*.test.ts\" \"apps/*/test/**/*.test.ts\"",
+    "build:driver": "bash native/driver-macos/build.sh",
+    "build:app": "node scripts/build-app.mjs",
+    "build:app:win": "node scripts/build-app-windows.mjs",
+    "kelpie": "node packages/core/src/cli.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "electron": "^43.10.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "electron-updater": "^6.8.11",
+    "sherpa-onnx-node": "^2.0.4",
+    "zod": "^4.6.7"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "electron-winstaller": false
+  }
+}

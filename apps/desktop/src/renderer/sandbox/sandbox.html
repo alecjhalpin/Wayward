@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'" />
+    <title>Kelpie Practice</title>
+    <link rel="stylesheet" href="sandbox.css" />
+  </head>
+  <body>
+    <main class="pad" aria-labelledby="h">
+      <header>
+        <h1 id="h">Practice Pad</h1>
+        <p>A safe place to try Kelpie. Nothing here goes anywhere.</p>
+      </header>
+      <form id="form" autocomplete="off">
+        <label for="box">Message</label>
+        <input id="box" name="box" type="text" placeholder="Type here" spellcheck="false" />
+        <label class="check"><input id="loud" type="checkbox" /> Say it loudly</label>
+        <div class="buttons">
+          <button type="button" id="clear" class="gray">Clear</button>
+          <button type="button" id="shuffle" class="gray">Shuffle</button>
+          <span class="spacer"></span>
+          <button type="submit" id="go" class="blue" aria-label="Submit (the blue button)">Submit</button>
+        </div>
+      </form>
+      <div id="out" class="out" role="status" aria-live="polite"></div>
+    </main>
+    <script src="sandbox.js"></script>
+  </body>
+</html>
