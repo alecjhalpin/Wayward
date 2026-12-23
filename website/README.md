@@ -1,0 +1,11 @@
+# Wayward static website
+
+The product page, examples, copy and landscape illustration are original. The logo and favicon come from the [approved artwork](../docs/ARTWORK.md). There are no external scripts, fonts, analytics, APIs or build dependencies. The playback example is an illustration. It never accesses the microphone or desktop.
+
+## Preview and hosting
+
+Run `python3 -m http.server 3000 --bind 127.0.0.1 --directory website` from the repository root and open http://127.0.0.1:3000. To prepare a free static host, use the contents of this directory as the web root. All local paths are relative, including when mounted under a subdirectory. Keep the repository and private builds outside the web root.
+
+## Downloads
+
+The `urls` object in [site.js](site.js) controls the Windows installer, portable ZIP, macOS DMG and optional public GitHub link. Leave each value empty until a vetted, publicly accessible HTTPS URL is available. No private repository or artifact URLs belong here. An empty configuration hides download controls and displays the private-testing notice. Update the availability and signing guidance if distribution changes.

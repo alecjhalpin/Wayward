@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Wayward is a local desktop AI for Windows 11 and Apple silicon Macs. Use your voice to work in your own apps, review actions, and take over whenever you need.">
+  <title>Wayward — Your computer. Your AI. Your rules.</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap">
+    <a href="#top" aria-label="Wayward home"><img width="176" height="52" src="wayward-logo.png" alt="Wayward"></a>
+    <nav aria-label="Main">
+      <a href="#features">How it works</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#requirements">Requirements</a>
+    </nav>
+    <a class="button" href="#install">Installation <span aria-hidden="true">↓</span></a>
+  </header>
+  <main id="main">
+    <div class="hero wrap">
+      <div class="intro">
+        <h1>Your computer.<br>Your AI.<br>Your rules<span>.</span></h1>
+        <p>Tell Wayward what you need. It opens apps, clicks and types for you, with speech and AI running on your own Mac or PC.</p>
+        <div class="actions">
+          <a class="button" href="#requirements">Check requirements <span aria-hidden="true">↓</span></a>
+          <button hidden id="play" aria-controls="demo">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path fill="currentColor" d="M10 8.5 15 12 10 15.5Z"/></svg>
+            <span>Play example</span>
+          </button>
+        </div>
+      </div>
+      <figure id="demo" aria-label="Illustrative example of Wayward editing a hiking checklist">
+        <div class="note">
+          <div class="titlebar" aria-hidden="true"><i></i><i></i><i></i> <span>Notes</span></div>
+          <div class="paper">
+            <h2>Weekend hike</h2>
+            <ul>
+              <li>Trail map</li>
+              <li>Rain jacket</li>
+              <li>Water bottle</li>
+              <li id="addition">Sunscreen</li>
+            </ul>
+            <svg aria-hidden="true" class="cursor" viewBox="0 0 26 30">
+              <path d="M2 2 23 17 13 18 8 27Z" fill="#001439" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+        <figcaption>
+          <svg aria-hidden="true" viewBox="0 0 36 32"><path d="M2 13v6m6-11v16m6-22v28m6-20v12m6-17v22m6-15v8"/></svg>
+          <span aria-live="polite">“Wayward, add sunscreen to my hiking list.”</span>
+        </figcaption>
+      </figure>
+    </div>
+    <section id="features" class="wrap">
+      <h2>From a request to a result</h2>
+      <div class="steps">
+        <article>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg>
+          <h3>Say it or type it</h3>
+          <p>Say “Wayward” and describe a task. Pause to start, or use Control + Alt + K to type. On Mac, use Control + Option + K.</p>
+        </article>
+        <article>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v7M9 17v4m-3 0h6M13 10l9 6-5 1-2 5z"/></svg>
+          <h3>Follow each step</h3>
+          <p>Wayward reads buttons and fields through your operating system. A small panel shows its progress as it moves between apps.</p>
+        </article>
+        <article>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6"/></svg>
+          <h3>Take over anytime</h3>
+          <p>Speak up to change direction, move the mouse to pause or say “stop” to end a task. You can change shortcuts and the wake word in Settings.</p>
+        </article>
+      </div>
+    </section>
+    <section id="privacy">
+      <div class="wrap two">
+        <div>
+          <h2>Local by default.</h2>
+          <p>Wayward picks a model for your hardware. Once setup downloads the models, you can dictate, plan and work in offline apps without an account.</p>
+          <p>Speech recognition, screen reading and the default language model run on your computer. There’s no telemetry.</p>
+        </div>
+        <div>
+          <details open>
+            <summary>What needs approval?</summary>
+            <p>Fixed rules check every proposed action. In the default Auto mode, Wayward asks before sending a message, deleting a file or making a payment. Other changes may show a countdown.</p>
+            <p>Ask first requires approval for more changes. Full skips prompts, even for irreversible actions. Password managers and protected security settings remain blocked.</p>
+          </details>
+          <details>
+            <summary>When does it connect to the internet?</summary>
+            <p>Model downloads and update checks use the network. You can turn off automatic checks in Settings. Online tasks use the apps you open. A model server you configure separately receives the inputs sent to it.</p>
+          </details>
+          <details>
+            <summary>Can I review what happened?</summary>
+            <p>Wayward keeps an encrypted activity log locally. Use <code>wayward audit</code> to read it. You can also manage saved facts with <code>wayward memory</code>.</p>
+          </details>
+          <details>
+            <summary>Can other tools use Wayward?</summary>
+            <p>The command line and Model Context Protocol (MCP) server let compatible tools request desktop tasks. The same rules check their actions.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section id="requirements" class="wrap">
+      <h2>System requirements</h2>
+      <p>For local inference, check your system memory and graphics hardware before installation.</p>
+      <div class="two systems">
+        <article>
+          <h3>Windows 11</h3>
+          <p>64-bit x64 PC with at least 16 GB RAM and an NVIDIA, AMD or Intel graphics card with at least 8 GB of video memory.</p>
+          <div class="links">
+            <a hidden data-url="windows" class="button">Download installer ↓</a>
+            <a hidden data-url="portable">Portable ZIP ↓</a>
+          </div>
+        </article>
+        <article>
+          <h3>macOS 14 or later</h3>
+          <p>Apple silicon Mac with an M1 or newer chip and at least 16 GB of unified memory.</p>
+          <div class="links"><a hidden data-url="mac" class="button">Download DMG ↓</a></div>
+        </article>
+      </div>
+      <div id="install" class="two">
+        <div>
+          <h2>Installation</h2>
+          <p id="availability">Wayward v0.1.0 is in private testing. Public downloads are unavailable.</p>
+        </div>
+        <ol>
+          <li><strong>Verify your copy.</strong> Check the package source and checksum before opening it. Windows test builds are unsigned.</li>
+          <li><strong>Install Wayward.</strong> On Windows, run the installer or extract the portable ZIP and open Wayward.exe. For a signed Mac release, open the DMG and drag Wayward to Applications.</li>
+          <li><strong>Finish setup.</strong> Allow microphone access for voice. On macOS, also grant Accessibility and Screen Recording access. Stay connected for the initial speech and AI model downloads.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a href="#top"><img width="142" height="42" src="wayward-logo.png" alt="Wayward home"></a>
+      <p>Wayward is an independent adaptation of <a href="https://github.com/HenriGrimm/Kelpie">Kelpie on GitHub</a> under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>.</p>
+      <a hidden data-url="github">Wayward on GitHub ↗</a>
+    </div>
+  </footer>
+</body>
+</html>
