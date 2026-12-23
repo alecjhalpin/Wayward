@@ -214,6 +214,11 @@ async function afterPack(context) {
   const appPath = path.join(context.appOutDir, `${context.packager.appInfo.productFilename}.app`);
   const contents = path.join(appPath, 'Contents');
   const resources = path.join(contents, 'Resources');
+  // A custom, unpacked electronDist copies only Electron.app on macOS.
+  // Its sibling notices must travel inside the signed bundle, too.
+  const electronDist = path.join(ROOT, 'node_modules', 'electron', 'dist');
+  fs.copyFileSync(path.join(electronDist, 'LICENSE'), path.join(resources, 'LICENSE.electron.txt'));
+  fs.copyFileSync(path.join(electronDist, 'LICENSES.chromium.html'), path.join(resources, 'LICENSES.chromium.html'));
   for (const file of ['LICENSE', 'ATTRIBUTION.md', 'THIRD_PARTY_NOTICES.md']) {
     fs.copyFileSync(path.join(ROOT, file), path.join(resources, file));
   }
