@@ -30,7 +30,7 @@
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Wayward runs a small set of vetted automations (such as switching dark mode) by sending Apple Events to System Events. It never runs free-form scripts.</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>Kelpie contributors and Wayward contributors</string>
+	<string>Wayward contributors. Original credits in ATTRIBUTION.md.</string>
 	<key>NSSupportsAutomaticTermination</key>
 	<false/>
 	<key>NSSupportsSuddenTermination</key>

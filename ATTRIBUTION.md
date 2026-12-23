@@ -1,13 +1,15 @@
 # Wayward source and license notices
 
-Wayward v0.1.0 is an independent modification of [Kelpie](https://github.com/HenriGrimm/Kelpie) by Henri Grimm and the Kelpie contributors. The imported application is licensed under the [Apache License, Version 2.0](LICENSE). The same license applies to Wayward's changes to the application code. This license does not grant trademark rights or imply endorsement by upstream. Third-party code, models and artwork retain their own terms.
+Wayward v0.1.0 is an independent modification of software by Henri Grimm and contributors. The imported application and Wayward code are licensed under the [Apache License, Version 2.0](LICENSE). Third-party code, models and artwork retain their own terms. This license grants no trademark rights.
+
+Original copyright notice retained from the application and driver metadata — Copyright © 2026 Kelpie contributors.
 
 ## Source record
 
 | Item | Value |
 | --- | --- |
 | Upstream version | 0.1.6 on main |
-| Upstream commit | [`b3d320a436d4194f859de61ad0b2a2d8c3895cf1`](https://github.com/HenriGrimm/Kelpie/commit/b3d320a436d4194f859de61ad0b2a2d8c3895cf1) |
+| Upstream commit | `b3d320a436d4194f859de61ad0b2a2d8c3895cf1` |
 | Wayward import commit, with no parents | `e50b5252999bd2662cd9917d155155e3b95c10cf` |
 | Git tree at both commits | `617d4a6bed8273f0fd4fa7eadc67c507e56d56cd` |
 
@@ -17,7 +19,7 @@ The root commit preserves all 333 tracked files and their modes, including three
 
 ### Earlier ports
 
-Upstream credits [Minnow at 27dca8151](https://github.com/HenriGrimm/Minnow/tree/27dca81517f63eac9393a2097b8cec9ccd5b017d) for parts of the voice engine and other code. Minnow itself uses the AGPL. The [upstream licensing and reuse record, sections 4 and 6](https://github.com/HenriGrimm/Kelpie/blob/b3d320a436d4194f859de61ad0b2a2d8c3895cf1/docs/PLAN.md) documents relicensing of the ported code for Kelpie under Apache 2.0 and identifies the excluded outside contribution. This import uses the code as distributed in Kelpie. The Apache license here does not extend to the separate Minnow repository.
+The imported source credits the Minnow project at commit `27dca81517f63eac9393a2097b8cec9ccd5b017d` for earlier ports. [The licensing and reuse record](docs/PLAN.md) in sections 4 and 6 documents relicensing of the ported code under Apache 2.0 and the excluded outside contribution. The separate Minnow repository remains under the AGPL.
 
 ## Models and runtimes
 

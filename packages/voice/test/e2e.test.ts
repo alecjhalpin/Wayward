@@ -1,4 +1,4 @@
-// Modified for Wayward v0.1.0. See ATTRIBUTION.md. The spoken dog-breed fixture is unchanged.
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * End to end with the real models: macOS `say` speaks a command into a WAV,
  * the PCM streams through createVoiceEngine in 20 ms chunks (real time is not
@@ -87,14 +87,14 @@ after(async () => {
 });
 
 test('a spoken command transcribes with the real models', { skip }, async () => {
-  const pcm = padded(sayToPcm('open safari and search for kelpie dogs', 'command'));
-  const { text, stopMs, events } = await transcribe(pcm, ['Kelpie'], true);
+  const pcm = padded(sayToPcm('open safari and search for Wayward', 'command'));
+  const { text, stopMs, events } = await transcribe(pcm, ['Wayward'], true);
   const partials = events.filter((e) => e.type === 'partial').map((e) => (e as { text: string }).text);
   console.log(`# partials (real-time pacing): ${JSON.stringify(partials)}`);
   console.log(`# transcript: ${JSON.stringify(text)}; stop() -> transcript ${stopMs.toFixed(1)} ms`);
   console.log(`# events: ${events.filter((e) => e.type === 'partial').length} partials, ${events.filter((e) => e.type === 'final').length} finals, ${events.filter((e) => e.type === 'level').length} levels`);
   assert.match(text, /safari/i);
-  assert.match(text, /kelpie/i);
+  assert.match(text, /wayward/i);
   assert.ok(events.some((e) => e.type === 'level'));
   assert.ok(partials.length > 0, 'partials arrive while talking');
   assert.ok(!events.some((e) => e.type === 'error'), JSON.stringify(events.filter((e) => e.type === 'error')));
@@ -103,7 +103,7 @@ test('a spoken command transcribes with the real models', { skip }, async () => 
 test('without hotwords the plain transcript still has the command', { skip }, async () => {
   // Real-time, released 100 ms after the last word: the VAD has not closed the
   // utterance yet, so stop() pays for the flush and the final decode.
-  const pcm = padded(sayToPcm('open safari and search for kelpie dogs', 'command-plain'), 300, 100);
+  const pcm = padded(sayToPcm('open safari and search for Wayward', 'command-plain'), 300, 100);
   const { text, stopMs } = await transcribe(pcm, undefined, true);
   console.log(`# no hotwords, released right after speaking: ${JSON.stringify(text)}; stop() -> transcript ${stopMs.toFixed(1)} ms`);
   assert.match(text, /safari/i);

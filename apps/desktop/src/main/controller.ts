@@ -1452,7 +1452,6 @@ export class Controller {
         t('Everything runs on {0}. No account, no telemetry.', thisComputer()),
         '',
         t('Wayward is licensed under the Apache License 2.0.'),
-        'Based on Kelpie by the Kelpie contributors.',
         '',
         t('Speech recognition: NVIDIA Parakeet TDT 0.6B v2 and v3 (and 110M), CC-BY-4.0; Dolphin small (DataoceanAI) and Qwen3-ASR 0.6B, Apache-2.0; via sherpa-onnx.'),
         t('Voice match: NVIDIA TitaNet small, Apache-2.0, via sherpa-onnx.'),

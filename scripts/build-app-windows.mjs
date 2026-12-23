@@ -337,6 +337,40 @@ function copyLlama(dest) {
   note(`llama.cpp: ${files.join(', ')}`);
 }
 
+// Deploy the Microsoft redistributable CRT beside each native executable.
+// Windows searches the executable's own directory even on a fresh PC.
+function bundleRuntime(resources) {
+  const finder = path.join(process.env['ProgramFiles(x86)'], 'Microsoft Visual Studio', 'Installer', 'vswhere.exe');
+  const roots = [process.env.VCToolsRedistDir];
+  if (fs.existsSync(finder)) {
+    const vs = spawnSync(finder, ['-products', '*', '-requires', 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64', '-property', 'installationPath', '-utf8'], { encoding: 'utf8' });
+    for (const install of (vs.stdout ?? '').trim().split(/\r?\n/).filter(Boolean)) {
+      const base = path.join(install, 'VC', 'Redist', 'MSVC');
+      if (!fs.existsSync(base)) continue;
+      for (const v of fs.readdirSync(base).filter((v) => /^14\.\d+\.\d+$/.test(v)).sort((a, b) => b.localeCompare(a, 'en', { numeric: true }))) {
+        roots.push(path.join(base, v));
+      }
+    }
+  }
+  const files = ['vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll'];
+  for (const root of roots.filter(Boolean)) {
+    const x64 = path.join(root, 'x64');
+    if (!fs.existsSync(x64)) continue;
+    for (const name of fs.readdirSync(x64).filter((s) => /^Microsoft\.VC\d+\.CRT$/i.test(s))) {
+      const dir = path.join(x64, name);
+      if (!files.every((f) => fs.existsSync(path.join(dir, f)))) continue;
+      for (const sub of ['driver', 'llama']) {
+        const target = path.join(resources, sub);
+        if (!fs.existsSync(target)) continue;
+        for (const file of files) fs.copyFileSync(path.join(dir, file), path.join(target, file));
+      }
+      included.push('Microsoft Visual C++ x64 runtime ' + name);
+      return;
+    }
+  }
+  throw new Error('Install the Visual Studio C++ x64 redistributable build tools or set VCToolsRedistDir to their VC/Redist/MSVC/<version> folder.');
+}
+
 async function afterPack(context) {
   const resources = path.join(context.appOutDir, 'resources');
   for (const file of ['LICENSE', 'ATTRIBUTION.md', 'THIRD_PARTY_NOTICES.md']) {
@@ -360,6 +394,7 @@ async function afterPack(context) {
   included.push('resources/driver/wayward-driver.exe');
 
   copyLlama(path.join(resources, 'llama'));
+  bundleRuntime(resources);
 
   // electron-updater reads its cache folder name here (the feed itself is set in code).
   fs.writeFileSync(path.join(resources, 'app-update.yml'), appUpdateYml());
@@ -414,7 +449,7 @@ async function pack(version) {
   const config = {
     appId: 'com.wayward.app',
     productName: 'Wayward',
-    copyright: `Copyright © ${new Date().getFullYear()} Kelpie contributors and Wayward contributors`,
+    copyright: `Copyright © ${new Date().getFullYear()} Wayward contributors. Original credits in ATTRIBUTION.md.`,
     electronVersion: electronVersion(),
     electronDist: path.join(ROOT, 'node_modules', 'electron', 'dist'),
     directories: { output: RELEASE, buildResources: BUILD },

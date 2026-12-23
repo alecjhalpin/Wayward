@@ -23,7 +23,7 @@ You talk to Wayward the way you'd talk to a person sitting next to you:
 Then you pause. Wayward reads the screen, and clicks, types and moves between your apps until the job is done, showing every step as it goes. Speech recognition, the language model and screen understanding all run on your own machine. With local models, screen data stays on your device. An optional external model endpoint receives the input sent to it.
 
 > [!NOTE]
-> **Wayward is v0.1, an internal test build.** It already does real work in real apps, and it is careful about it, but expect rough edges. Bug reports are very welcome in [Issues](https://github.com/alecjhalpin/Wayward/issues).
+> **Wayward is v0.1, an early build.** It already does real work in real apps, and it is careful about it, but expect rough edges. Bug reports are very welcome in [Issues](https://github.com/alecjhalpin/Wayward/issues).
 
 ## Contents
 
@@ -87,7 +87,7 @@ A command line for scripting, and an MCP server so other AI apps can hand tasks 
 
 ## Install
 
-Internal builds only. Open [GitHub Actions](https://github.com/alecjhalpin/Wayward/actions) with repository access. Choose a successful Windows run and download the app artifact from its summary. There is no public update channel.
+See [Wayward releases](https://github.com/alecjhalpin/Wayward/releases) for published downloads and [GitHub Actions](https://github.com/alecjhalpin/Wayward/actions) for build results.
 
 <table>
 <tr>
@@ -111,7 +111,7 @@ CI produces an ad-hoc build for compilation checks only. Gatekeeper and driver p
 3. Setup downloads the right model for your PC.
 
 > [!WARNING]
-> The installer and portable build are unsigned internal builds. Verify the source and checksum before use. The portable zip does not self-update. The private repository cannot serve anonymous update checks.
+> The installer and portable build are unsigned. Verify the source and checksum before use. The portable zip does not self-update.
 
 </td>
 </tr>
@@ -329,4 +329,4 @@ Run `npm run typecheck` and `npm test` before you open a pull request (plus `swi
 
 ## License
 
-Wayward modifies [Kelpie](https://github.com/HenriGrimm/Kelpie) under the [Apache License 2.0](LICENSE). Keep the [attribution and modification notices](ATTRIBUTION.md) and [third-party notices](THIRD_PARTY_NOTICES.md) with copies. Model and artwork rights are separate. See [release instructions](docs/RELEASING.md) for the private build and signing limits.
+Wayward is licensed under the [Apache License 2.0](LICENSE). Keep the [copyright and modification notices](ATTRIBUTION.md) and [third-party notices](THIRD_PARTY_NOTICES.md) with copies. Models and artwork have separate terms.

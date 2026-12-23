@@ -18,4 +18,4 @@ The dark variant keeps the original emblem colors with a fine white edge and lig
 
 Run `npm run icons -w apps/desktop` after dependency installation on macOS to regenerate the checked-in application, tray and web graphics from the transparent PNGs. The Electron renderer uses the same SVG templates at each size. Windows packaging also derives its own multi-resolution ICO from `build/icon.png`. The macOS generator uses Apple's `iconutil`. The initial ICNS was assembled from PNG representations in Linux. Verify it on macOS before signing.
 
-The original upstream screenshots and icons are archived unchanged in [upstream-assets](upstream-assets/) for provenance. They are excluded from application and website assets.
+The desktop screenshots in `docs/assets/` were captured in Wayward demo mode.

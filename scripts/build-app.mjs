@@ -288,7 +288,7 @@ async function pack() {
   const config = {
     appId: 'com.wayward.app',
     productName: 'Wayward',
-    copyright: `Copyright © ${new Date().getFullYear()} Kelpie contributors and Wayward contributors`,
+    copyright: `Copyright © ${new Date().getFullYear()} Wayward contributors. Original credits in ATTRIBUTION.md.`,
     electronVersion: electronVersion(),
     electronDist: path.join(ROOT, 'node_modules', 'electron', 'dist'),
     directories: { output: RELEASE, buildResources: BUILD },

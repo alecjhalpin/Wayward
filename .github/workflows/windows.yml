@@ -1,4 +1,4 @@
-# Modified for Wayward. Internal test artifacts only.
+# Modified for Wayward. Build and verify the Windows downloads.
 # Builds wayward-driver.exe (the Windows driver) and drives a real Notepad with it on a
 # Windows runner's desktop session. Uploads the driver, the smoke-test results, the
 # snapshots and a screenshot. The `app` job builds the Windows app (unsigned NSIS
@@ -193,6 +193,13 @@ jobs:
             test -s "win-unpacked/$file" || { echo "::error::Missing $file"; exit 1; }
           done
           test -d win-unpacked/resources/app/node_modules/sherpa-onnx-win-x64
+          for dir in driver llama; do
+            for dll in vcruntime140.dll vcruntime140_1.dll msvcp140.dll; do
+              test -s "win-unpacked/resources/$dir/$dll"
+            done
+          done
+          ./win-unpacked/resources/llama/llama-server.exe --version
+          test -s latest.yml
           sha256sum "$installer" "$zip" > SHA256SUMS.txt
 
       # Install for this user (no admin), launch, and check that the app runs and its
@@ -226,5 +233,6 @@ jobs:
             release/Wayward-Setup-*-x64.exe
             release/Wayward-*-win-x64.zip
             release/SHA256SUMS.txt
+            release/latest.yml
           if-no-files-found: error
           retention-days: 14

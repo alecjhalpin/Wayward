@@ -1,10 +1,10 @@
 # Wayward v0.1.0 · Internal build report
 
-[Private source](https://github.com/alecjhalpin/Wayward) · [Installation](../README.md#install) · [Rebuilding and signing](RELEASING.md) · [Notices](../ATTRIBUTION.md)
+[Source](https://github.com/alecjhalpin/Wayward) · [Installation](../README.md#install) · [Rebuilding and signing](RELEASING.md) · [Notices](../ATTRIBUTION.md)
 
 ## Provenance and scope
 
-- Imported [HenriGrimm/Kelpie b3d320a436d4194f859de61ad0b2a2d8c3895cf1](https://github.com/HenriGrimm/Kelpie/commit/b3d320a436d4194f859de61ad0b2a2d8c3895cf1) as [e50b5252999bd2662cd9917d155155e3b95c10cf](https://github.com/alecjhalpin/Wayward/commit/e50b5252999bd2662cd9917d155155e3b95c10cf) with no parent. Identical tree ID `617d4a6bed8273f0fd4fa7eadc67c507e56d56cd` covers all 333 files, modes, hidden configuration, binaries, three executables and three workflows. No submodules or Git LFS pointers were found. The destination is independent, private, on main.
+- Imported source tree from commit `b3d320a436d4194f859de61ad0b2a2d8c3895cf1` as [e50b5252999bd2662cd9917d155155e3b95c10cf](https://github.com/alecjhalpin/Wayward/commit/e50b5252999bd2662cd9917d155155e3b95c10cf) with no parent. Identical tree ID `617d4a6bed8273f0fd4fa7eadc67c507e56d56cd` covers all 333 files, modes, hidden configuration, binaries, three executables and three workflows. No submodules or Git LFS pointers were found. The destination is independent and public on main.
 - [128770690ad5397d44ca1b12e5c5e9f8c57c1626](https://github.com/alecjhalpin/Wayward/commit/128770690ad5397d44ca1b12e5c5e9f8c57c1626) contains the rebrand and Windows package source. [32ce744](https://github.com/alecjhalpin/Wayward/commit/32ce74432a0504a57856d4ccf8ef8445b7397d35) adds the static website and artwork guide. [d52739ff60ced5901eac66b4e84018b286d9e10c](https://github.com/alecjhalpin/Wayward/commit/d52739ff60ced5901eac66b4e84018b286d9e10c) corrects macOS license packaging only. Report and screenshot changes do not change either binary.
 - Kept the Electron shell, protocol, core, voice engine, Swift and Rust drivers, build tools and model profiles. All 398 external npm lock entries and 24 Rust dependency entries match upstream. Compact-tier model selection, memory budgets, prompts apart from naming, action classification and approval policy are unchanged.
 - The product uses `com.wayward.app`, `com.wayward.driver`, `com.wayward.bridge`, `@wayward/*`, `WAYWARD_*` and the Wayward wake word. Storage, logs, keystore, update cache, app self-protection rules, event tags, installer and shortcuts are independent. Existing integrations should use `wayward_do`, `wayward_observe` and `wayward_stop`. No existing user data was migrated.
@@ -26,7 +26,7 @@
 
 ## Windows x64
 
-[Windows workflow 51369736880](https://github.com/alecjhalpin/Wayward/actions/runs/51369736880) passed on windows-2025. [Download installer, portable ZIP and checksums](https://github.com/alecjhalpin/Wayward/actions/runs/51369736880/artifacts/17678582483) with private repository access. The artifact expires on January 6, 2027. Both packages are unsigned.
+[Windows workflow 51369736880](https://github.com/alecjhalpin/Wayward/actions/runs/51369736880) passed on windows-2025. [Download installer, portable ZIP and checksums](https://github.com/alecjhalpin/Wayward/actions/runs/51369736880/artifacts/17678582483) while signed into GitHub. The artifact expires on January 6, 2027. Both packages are unsigned.
 
 - All 12 native Rust tests passed, including AppxFactory. Core tests on Windows passed 178, skipped three platform-specific checks and failed none. Type checking passed.
 - [Driver results](https://github.com/alecjhalpin/Wayward/actions/runs/51369736880/artifacts/17679310125) show 28 successful checks including real Notepad launch, typing and readback, accessibility, screen capture, stale-element rejection, hotkey registration, dialog handling, restricted URL checks and blocking the Registry Editor.
