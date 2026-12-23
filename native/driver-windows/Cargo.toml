@@ -1,12 +1,13 @@
+# Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 [package]
-name = "kelpie-driver"
+name = "wayward-driver"
 version = "0.1.0"
 edition = "2021"
-description = "KelpieDriver for Windows: UI Automation, input and screen capture over Kelpie's JSON-lines protocol"
+description = "WaywardDriver for Windows: UI Automation, input and screen capture over Wayward's JSON-lines protocol"
 publish = false
 
 [[bin]]
-name = "kelpie-driver"
+name = "wayward-driver"
 path = "src/main.rs"
 
 [dependencies]

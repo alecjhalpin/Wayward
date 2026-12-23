@@ -1,13 +1,14 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * The HUD: a small non-activating panel just under the menu bar, top centre
  * of the display with the mouse. It never takes focus except in text-entry
  * and asking modes, and even then, as a non-activating panel, it becomes key
- * without activating Kelpie, so the user's app stays frontmost (the Spotlight
+ * without activating Wayward, so the user's app stays frontmost (the Spotlight
  * model).
  *
  * It stays out of the way: unless the user can type or click an action in
  * it, clicks pass through to the app underneath, except over its own buttons
- * (the renderer reports that with `hud.hover`'s `control`). While Kelpie
+ * (the renderer reports that with `hud.hover`'s `control`). While Wayward
  * works it rests slightly translucent and comes up to full on hover.
  */
 
@@ -25,7 +26,7 @@ const MIN_HEIGHT = 44;
 const MAX_HEIGHT = 360;
 /** Gap between the top of the work area (the menu bar's bottom edge; on Windows the screen top or a top taskbar) and the HUD. */
 const TOP_GAP = 6;
-/** Window opacity at rest while Kelpie works and the pointer isn't on the HUD. */
+/** Window opacity at rest while Wayward works and the pointer isn't on the HUD. */
 const REST_OPACITY = 0.86;
 const FADE_IN_MS = 140;
 const FADE_OUT_MS = 160;
@@ -86,7 +87,7 @@ export class Hud {
       focusable: false,
       alwaysOnTop: true,
       roundedCorners: true,
-      title: 'Kelpie',
+      title: 'Wayward',
       acceptFirstMouse: true,
     });
     win.setAlwaysOnTop(true, 'screen-saver', 1);

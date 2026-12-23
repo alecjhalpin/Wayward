@@ -1,7 +1,8 @@
 {
-  "name": "@kelpie/voice",
+  "_comment": "Modified for Wayward v0.1.0. See ATTRIBUTION.md.",
+  "name": "@wayward/voice",
   "private": true,
-  "version": "0.1.6",
+  "version": "0.1.0",
   "license": "Apache-2.0",
   "type": "module",
   "exports": { ".": "./src/index.ts", "./*": "./src/*" }

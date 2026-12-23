@@ -1,13 +1,14 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md. The spoken dog-breed fixture is unchanged.
 /**
  * End to end with the real models: macOS `say` speaks a command into a WAV,
  * the PCM streams through createVoiceEngine in 20 ms chunks (real time is not
  * simulated), and the transcript must contain what was said.
  *
  * Needs a dictation model (the 0.6B or 110M installed in the app's data
- * folder, KELPIE_DATA_DIR or ~/Library/Application Support/Kelpie, or
+ * folder, WAYWARD_DATA_DIR or ~/Library/Application Support/Wayward, or
  * Minnow's 110M at ~/.minnow/models/speech/dictation-en) and the bundled VAD;
  * skipped without.
- * Writes its audio to KELPIE_TEST_TMP, else the OS temp folder.
+ * Writes its audio to WAYWARD_TEST_TMP, else the OS temp folder.
  */
 
 import assert from 'node:assert/strict';
@@ -22,7 +23,7 @@ import type { VoiceEngineHost } from '../src/engine-host.ts';
 import { resolveVoiceModels } from '../src/models.ts';
 import { parseWav } from '../src/pcm.ts';
 
-const resolved = resolveVoiceModels({ dataDir: process.env.KELPIE_DATA_DIR ?? path.join(os.homedir(), 'Library', 'Application Support', 'Kelpie') });
+const resolved = resolveVoiceModels({ dataDir: process.env.WAYWARD_DATA_DIR ?? path.join(os.homedir(), 'Library', 'Application Support', 'Wayward') });
 // The test audio is synthesized with macOS `say`, so this suite runs on macOS only.
 const skip =
   process.platform !== 'darwin'
@@ -30,7 +31,7 @@ const skip =
     : resolved.status !== 'ready'
       ? `speech models not installed: ${resolved.status === 'missing' ? resolved.message : ''}`
       : false;
-const tmp = fs.mkdtempSync(path.join(process.env.KELPIE_TEST_TMP ?? os.tmpdir(), 'kelpie-voice-e2e-'));
+const tmp = fs.mkdtempSync(path.join(process.env.WAYWARD_TEST_TMP ?? os.tmpdir(), 'wayward-voice-e2e-'));
 let engine: VoiceEngineHost;
 const logs: string[] = [];
 

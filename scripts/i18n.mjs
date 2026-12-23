@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * The app's translatable text (apps/desktop/src/shared/i18n.ts):
  *
@@ -8,7 +9,7 @@
  *
  * Strings are the first argument of t(), m() and the 2nd and 3rd of tn() in
  * apps/desktop/src, the text of the renderer HTML pages, and the provider
- * blurbs from @kelpie/protocol.
+ * blurbs from @wayward/protocol.
  */
 
 import fs from 'node:fs';

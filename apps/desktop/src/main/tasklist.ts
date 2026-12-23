@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Windows: parses `tasklist /v /fo csv /nh` into the apps that have a window,
  * for the deny-list picker. Pure (no Electron), so it is tested in Node.
@@ -38,10 +39,10 @@ export function parseCsvLine(line: string): string[] {
   return out;
 }
 
-/** Processes Kelpie never offers: itself, its helpers and the Windows shell plumbing. */
+/** Processes Wayward never offers: itself, its helpers and the Windows shell plumbing. */
 const SKIP = new Set([
-  'kelpie.exe',
-  'kelpie-driver.exe',
+  'wayward.exe',
+  'wayward-driver.exe',
   'electron.exe',
   'llama-server.exe',
   'applicationframehost.exe',

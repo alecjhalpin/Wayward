@@ -1,13 +1,14 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 // These tests check the macOS behaviour; they run the same on any OS (see windows.test.ts for Windows).
-process.env.KELPIE_PLATFORM ??= 'darwin';
+process.env.WAYWARD_PLATFORM ??= 'darwin';
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { AXNode, Snapshot } from '@kelpie/protocol';
-import { spokenAnswer, voiceApproval } from '../src/kelpie.ts';
+import type { AXNode, Snapshot } from '@wayward/protocol';
+import { spokenAnswer, voiceApproval } from '../src/wayward.ts';
 import { compactObservation, diffObservation, estimateTokens } from '../src/observe/observe.ts';
 import { MemoryStore, SettingsStore } from '../src/store.ts';
 import { detectTier } from '../src/models/profiles.ts';
@@ -65,7 +66,7 @@ test('diffs are small and append-only', () => {
 });
 
 test('settings sanitize unsafe values; memory snippets stay small', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kelpie-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wayward-'));
   const s = new SettingsStore(dir);
   const v = s.set({ allowedUrlSchemes: ['slack', 'javascript', 'file', 'zoommtg:'], autonomy: 'yolo' as never });
   assert.deepEqual(v.allowedUrlSchemes, ['slack', 'zoommtg']);
@@ -90,7 +91,7 @@ test('spoken approval only counts when listening started after the card', () => 
   assert.equal(spokenAnswer('yeah', req, 2000, 1000), null);
   assert.equal(spokenAnswer('yes, send it', req, 2000, 1000), true);
   assert.equal(spokenAnswer('yeah', { verb: 'save', risk: 'notable' }, 2000, 1000), true);
-  // Kelpie asked out loud: a plain yes answers even an irreversible card; a yes inside chatter does not.
+  // Wayward asked out loud: a plain yes answers even an irreversible card; a yes inside chatter does not.
   assert.equal(spokenAnswer('Yes.', req, 2000, 1000, true), true);
   assert.equal(spokenAnswer('yeah go ahead', req, 2000, 1000, true), true);
   assert.equal(spokenAnswer('yes I think the weather is nice', req, 2000, 1000, true), null);

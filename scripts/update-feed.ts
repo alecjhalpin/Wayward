@@ -1,5 +1,6 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * The small YAML files Kelpie's self-update needs, written by
+ * The small YAML files Wayward's self-update needs, written by
  * scripts/build-app.mjs (macOS) and scripts/build-app-windows.mjs (Windows):
  *
  * - `app-update.yml`, inside the app (Contents/Resources; resources\ on
@@ -9,7 +10,7 @@
  *   release. electron-updater reads the version from it, downloads the zip it
  *   names and checks the download against its sha512.
  * - `latest.yml`, the same for Windows, naming the NSIS installer
- *   (Kelpie-Setup-<version>-x64.exe), which the app runs silently to update.
+ *   (Wayward-Setup-<version>-x64.exe), which the app runs silently to update.
  *
  * Kept in TypeScript (Node runs it directly) so the tests can check the
  * output with electron-updater's own parser.
@@ -19,10 +20,10 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const UPDATE_OWNER = 'HenriGrimm';
-export const UPDATE_REPO = 'Kelpie';
+export const UPDATE_OWNER = 'alecjhalpin';
+export const UPDATE_REPO = 'Wayward';
 /** ~/Library/Caches/<this> (%LOCALAPPDATA%\<this> on Windows): where electron-updater keeps a downloaded update. */
-export const UPDATER_CACHE_DIR = 'kelpie-updater';
+export const UPDATER_CACHE_DIR = 'wayward-updater';
 
 /** Single-quoted YAML scalar. */
 function q(value: string): string {

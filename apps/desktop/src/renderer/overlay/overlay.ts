@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Agent cursor overlay for one display. Positions arrive as global points;
  * this window subtracts its display's origin, so a glide that crosses
@@ -11,7 +12,7 @@
 import './overlay.css';
 
 import type { OverlayMsg } from '../../shared/ipc.ts';
-import { $, h, kelpie, prefersReducedMotion } from '../shared/bridge.ts';
+import { $, h, wayward, prefersReducedMotion } from '../shared/bridge.ts';
 
 const cursor = $('#cursor');
 const label = $('#label');
@@ -189,6 +190,6 @@ function handle(msg: OverlayMsg): void {
   }
 }
 
-kelpie.on((push) => {
+wayward.on((push) => {
   if (push.kind === 'overlay') handle(push.msg);
 });

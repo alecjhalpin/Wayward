@@ -1,10 +1,11 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * The app's language: Settings › Voice › Language, "Automatic" following the
  * computer's preferred languages. Main translates with it (tray, dialogs, HUD
  * text) and hands it to every window through the preload (`CH_LANGUAGE`).
  */
 
-import { resolveLanguage } from '@kelpie/protocol';
+import { resolveLanguage } from '@wayward/protocol';
 import { app, BrowserWindow, ipcMain } from 'electron';
 
 import { directionOf, setUiLanguage, uiLanguage, type UiLanguage } from '../shared/i18n.ts';
@@ -34,8 +35,8 @@ export function uiLanguageFor(setting: string | undefined, system: readonly stri
 
 /** Sets the app's language; true when it changed. Open windows get a 'language' push. */
 export function applyLanguage(setting: string | undefined): boolean {
-  // KELPIE_UI_LANGUAGE pins it (screenshots, testing a translation).
-  const next = uiLanguageFor(process.env.KELPIE_UI_LANGUAGE || setting);
+  // WAYWARD_UI_LANGUAGE pins it (screenshots, testing a translation).
+  const next = uiLanguageFor(process.env.WAYWARD_UI_LANGUAGE || setting);
   if (next.lang === uiLanguage().lang) return false;
   setUiLanguage(next);
   log.info(`app language: ${next.lang}`);

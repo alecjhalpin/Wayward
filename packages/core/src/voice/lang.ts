@@ -1,5 +1,6 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * Spoken words Kelpie acts on without the pilot, by language: stop, pause,
+ * Spoken words Wayward acts on without the pilot, by language: stop, pause,
  * resume, "that's all", yes and no, and the small words that shape when a
  * command is finished. English is always understood too (people say "stop"
  * and "okay" in every language, and wake.ts keeps its English rules); the
@@ -13,7 +14,7 @@
  * and without the pilot, so a phrase here must never also be a normal command.
  */
 
-import { languageInfo, type LanguageInfo } from '@kelpie/protocol';
+import { languageInfo, type LanguageInfo } from '@wayward/protocol';
 
 export interface SpokenVocab {
   /** Stops the task now ("stop", "cancel"). */
@@ -40,12 +41,12 @@ export interface SpokenVocab {
   shallI: string;
 }
 
-/** English words live in wake.ts and kelpie.ts as they always have; this adds only the question. */
+/** English words live in wake.ts and wayward.ts as they always have; this adds only the question. */
 const EN_SHALL_I = 'Shall I?';
 
 /**
  * Other languages. `stop` and `yes`/`no` matter most: stop acts at once, and
- * a plain yes answers a confirm Kelpie asked out loud.
+ * a plain yes answers a confirm Wayward asked out loud.
  */
 const VOCAB: Record<string, SpokenVocab> = {
   zh: {
@@ -527,7 +528,7 @@ function build(code: string): Active {
 
 let active: Active = build('en');
 
-/** The language spoken to Kelpie (a LANGUAGES code); English when unknown. */
+/** The language spoken to Wayward (a LANGUAGES code); English when unknown. */
 export function setSpokenLanguage(code: string): void {
   if (code !== active.info.code) active = build(code);
 }
@@ -536,7 +537,7 @@ export function spokenLanguage(): LanguageInfo {
   return active.info;
 }
 
-/** The chosen language's own words; English is understood as well, by wake.ts's and kelpie.ts's own lists. */
+/** The chosen language's own words; English is understood as well, by wake.ts's and wayward.ts's own lists. */
 export function spoken(): Active {
   return active;
 }
@@ -551,10 +552,10 @@ export const VOCAB_CODES: readonly string[] = Object.keys(VOCAB);
 
 /**
  * The words that may stand for the wake word: the name itself, and for the
- * default "Kelpie" how the chosen language may write it ("ケルピー").
+ * default "Wayward" how the chosen language may write it ("ウェイワード").
  */
 export function nameVariants(wakeWord: string): string[] {
   const out = [wakeWord];
-  if (normalize(wakeWord) === 'kelpie' || /^(hey|hi|ok|okay) kelpie$/i.test(wakeWord.trim())) out.push(...(active.info.kelpie ?? []));
+  if (normalize(wakeWord) === 'wayward' || /^(hey|hi|ok|okay) wayward$/i.test(wakeWord.trim())) out.push(...(active.info.wayward ?? []));
   return out;
 }

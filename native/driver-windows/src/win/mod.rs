@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 //! The Windows runtime: stdio loop, dispatch and shared helpers.
 
 mod apps;
@@ -208,7 +209,7 @@ pub fn run() {
     let uia = match uia::Uia::new() {
         Ok(u) => u,
         Err(e) => {
-            eprintln!("kelpie-driver: UI Automation is unavailable: {}", e.message);
+            eprintln!("wayward-driver: UI Automation is unavailable: {}", e.message);
             std::process::exit(3);
         }
     };
@@ -220,7 +221,7 @@ pub fn run() {
             continue;
         }
         let Ok(req) = serde_json::from_str::<Value>(&line) else {
-            eprintln!("kelpie-driver: ignoring non-JSON line");
+            eprintln!("wayward-driver: ignoring non-JSON line");
             continue;
         };
         let id = req.get("id").cloned().unwrap_or(Value::Null);

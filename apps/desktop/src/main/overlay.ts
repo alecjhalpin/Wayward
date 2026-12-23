@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * The agent cursor overlay: one transparent, click-through, non-focusable
  * window per display, above everything. Every window gets every cursor and
@@ -7,7 +8,7 @@
  *
  * The windows are only shown while a task draws something, and they are
  * excluded from capture (setContentProtection; the driver also filters
- * Kelpie's windows out of ScreenCaptureKit).
+ * Wayward's windows out of ScreenCaptureKit).
  *
  * Coordinates: Electron places windows in DIPs (points). macOS AX frames are
  * points already, but the Windows driver is per-monitor DPI aware and reports
@@ -23,7 +24,7 @@
 
 import { BrowserWindow, screen, type Display } from 'electron';
 
-import type { Rect } from '@kelpie/protocol';
+import type { Rect } from '@wayward/protocol';
 
 import type { OverlayMsg } from '../shared/ipc.ts';
 import { scoped } from './log.ts';
@@ -107,7 +108,7 @@ export class Overlay {
       alwaysOnTop: true,
       enableLargerThanScreen: true,
       roundedCorners: false,
-      title: t('Kelpie Cursor'),
+      title: t('Wayward Cursor'),
     });
     win.setIgnoreMouseEvents(true);
     win.setAlwaysOnTop(true, 'screen-saver', 2);
@@ -199,7 +200,7 @@ export class Overlay {
     if (!this.enabled || !Number.isFinite(rawX) || !Number.isFinite(rawY)) return;
     const { x, y } = this.toDipPoint(rawX, rawY);
     this.show();
-    // The first point of a task starts at the real pointer, so the glide reads as "Kelpie took a cursor".
+    // The first point of a task starts at the real pointer, so the glide reads as "Wayward took a cursor".
     if (!this.last) {
       const p = screen.getCursorScreenPoint();
       this.broadcast({ kind: 'cursor', x: p.x, y: p.y });

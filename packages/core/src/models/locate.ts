@@ -1,6 +1,7 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Finds model artifacts already on disk before downloading anything
- * (PLAN §5.7 "reuse before load"): Kelpie's own store, Minnow, LM Studio,
+ * (PLAN §5.7 "reuse before load"): Wayward's own store, Minnow, LM Studio,
  * the Hugging Face cache and an admin-shared folder.
  */
 
@@ -11,18 +12,18 @@ import path from 'node:path';
 import type { ModelSpec } from './profiles.ts';
 
 /**
- * Where to look for weights: Kelpie's own store, then folders other apps share.
- * KELPIE_MODEL_ROOTS replaces the shared folders (paths joined with the OS path
+ * Where to look for weights: Wayward's own store, then folders other apps share.
+ * WAYWARD_MODEL_ROOTS replaces the shared folders (paths joined with the OS path
  * delimiter; empty for none), as the tests do so models on the machine don't count.
  */
 export function searchRoots(dataDir: string): string[] {
   const own = path.join(dataDir, 'models');
-  const env = process.env.KELPIE_MODEL_ROOTS;
+  const env = process.env.WAYWARD_MODEL_ROOTS;
   if (env !== undefined) return [own, ...env.split(path.delimiter).filter(Boolean)];
   const home = os.homedir();
   return [
     own,
-    '/Users/Shared/Kelpie/models',
+    '/Users/Shared/Wayward/models',
     path.join(home, '.minnow/models/artifacts'),
     path.join(home, '.lmstudio/models'),
     path.join(home, '.cache/lm-studio/models'),
@@ -120,7 +121,7 @@ export function locateModel(candidates: ModelSpec[], roots: string[]): LocatedMo
   return null;
 }
 
-/** Looks for `name` under a Hugging Face cache or Kelpie store directory for `repo`. */
+/** Looks for `name` under a Hugging Face cache or Wayward store directory for `repo`. */
 function findRepoFile(repo: string, name: string, roots: string[]): string | null {
   const hfDir = `models--${repo.replace('/', '--')}`;
   for (const root of roots) {
@@ -137,7 +138,7 @@ function findRepoFile(repo: string, name: string, roots: string[]): string | nul
 export function llamaRuntimeCandidates(resourcesDir: string | null): string[] {
   const home = os.homedir();
   return [
-    process.env.KELPIE_LLAMA_DIR ?? '',
+    process.env.WAYWARD_LLAMA_DIR ?? '',
     resourcesDir ? path.join(resourcesDir, 'llama') : '',
     path.join(home, '.unsloth/llama.cpp/build/bin'),
     path.join(home, '.minnow/models-runtime/llama-cpp'),
@@ -154,7 +155,7 @@ export function llamaBuildNumber(binary: string): number {
 }
 
 /**
- * The llama-server to use. An explicit KELPIE_LLAMA_DIR or the bundled copy
+ * The llama-server to use. An explicit WAYWARD_LLAMA_DIR or the bundled copy
  * wins; otherwise the newest build found (new model architectures need new builds).
  */
 export function findLlamaServer(resourcesDir: string | null): string | null {
@@ -166,7 +167,7 @@ export function findLlamaServer(resourcesDir: string | null): string | null {
     } catch {
       continue;
     }
-    const preferred = i === 0 && !!process.env.KELPIE_LLAMA_DIR;
+    const preferred = i === 0 && !!process.env.WAYWARD_LLAMA_DIR;
     const bundled = !!resourcesDir && dir === path.join(resourcesDir, 'llama');
     if (preferred || bundled) return bin;
     found.push({ bin, build: llamaBuildNumber(bin), preferred });

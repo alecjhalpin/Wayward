@@ -1,8 +1,9 @@
-//! UI Automation: snapshots in Kelpie's AX vocabulary, element registry and actions.
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
+//! UI Automation: snapshots in Wayward's AX vocabulary, element registry and actions.
 #![allow(non_upper_case_globals)]
 //!
 //! The pilot and core speak macOS AX roles (AXButton, AXTextField, …), so UIA control
-//! types are mapped onto them here and the rest of Kelpie runs unchanged
+//! types are mapped onto them here and the rest of Wayward runs unchanged
 //! (docs/research/windows-port.md §1.4). Fingerprints use the same hash as the macOS driver.
 
 use super::apps;

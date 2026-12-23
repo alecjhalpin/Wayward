@@ -1,9 +1,10 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 // macOS behaviour (Accessibility and Screen Recording exist); Windows has neither.
-(globalThis as { kelpie?: { platform?: string } }).kelpie = { platform: 'darwin' };
+(globalThis as { wayward?: { platform?: string } }).wayward = { platform: 'darwin' };
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_SETTINGS, type CoreStatus } from '@kelpie/protocol';
+import { DEFAULT_SETTINGS, type CoreStatus } from '@wayward/protocol';
 
 import type { AppState } from '../src/shared/ipc.ts';
 import { blockingProblem, firstProblem, problems } from '../src/shared/problems.ts';

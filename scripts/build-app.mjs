@@ -1,13 +1,14 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * Builds, signs and (optionally) notarizes Kelpie.app.
+ * Builds, signs and (optionally) notarizes Wayward.app.
  *
  *   npm run build:app
  *
- * Output: release/mac-arm64/Kelpie.app, release/Kelpie-<version>-arm64.zip and
+ * Output: release/mac-arm64/Wayward.app, release/Wayward-<version>-arm64.zip and
  * release/latest-mac.yml (the self-update feed entry for that zip; see docs/RELEASING.md)
  *
  * Environment:
- *   KELPIE_SIGN_IDENTITY    codesign identity (default: Developer ID Application: Henri Grimm (9JX6P6RFB6));
+ *   WAYWARD_SIGN_IDENTITY    codesign identity (default: ad-hoc);
  *                           "-" builds an ad-hoc signed app (no Developer ID, not notarizable) for
  *                           local testing and CI.
  *   APPLE_KEYCHAIN_PROFILE  notarytool keychain profile; when set, the app is notarized and stapled.
@@ -17,9 +18,9 @@
  *                           alternatively, an App Store Connect API key (.p8 path, key ID, issuer ID)
  *                           for notarytool, as used by the release workflow. Takes precedence over
  *                           APPLE_KEYCHAIN_PROFILE when all three are set.
- *   KELPIE_LLAMA_DIR        llama.cpp build to bundle (default ~/.unsloth/llama.cpp/build/bin,
+ *   WAYWARD_LLAMA_DIR        llama.cpp build to bundle (default ~/.unsloth/llama.cpp/build/bin,
  *                           then ~/.minnow/models-runtime/llama-cpp).
- *   KELPIE_SKIP_ZIP=1       skip the zip.
+ *   WAYWARD_SKIP_ZIP=1       skip the zip.
  *
  * Decisions:
  * - asar is off. The core runs as an ESM utilityProcess entry, the voice child is
@@ -30,8 +31,8 @@
  *   dependency-free package.json, so electron-builder never runs npm or touches the
  *   workspace. Electron comes from node_modules/electron/dist. Electron downloads that
  *   lazily, so a fresh checkout (CI) fetches it once through electron's own install.js.
- * - Native pieces that arrive already signed with our Developer ID (KelpieDriver.app
- *   and kelpie-bridge, which carry their own entitlements) are left as they are and
+ * - Native pieces that arrive already signed with our Developer ID (WaywardDriver.app
+ *   and wayward-bridge, which carry their own entitlements) are left as they are and
  *   excluded from electron-builder's signing pass; anything unsigned or signed by
  *   someone else is re-signed here with --preserve-metadata=entitlements first.
  *   Everything else (Electron, sherpa-onnx, llama.cpp) is signed inside-out by
@@ -60,8 +61,8 @@ const RELEASE = path.join(ROOT, 'release');
 const DRIVER = path.join(ROOT, 'native', 'driver-macos');
 const HOME = os.homedir();
 
-const DEFAULT_IDENTITY = 'Developer ID Application: Henri Grimm (9JX6P6RFB6)';
-const IDENTITY = process.env.KELPIE_SIGN_IDENTITY ?? DEFAULT_IDENTITY;
+const DEFAULT_IDENTITY = '-';
+const IDENTITY = process.env.WAYWARD_SIGN_IDENTITY ?? DEFAULT_IDENTITY;
 /** True for a Developer ID (or other real) identity; false for an ad-hoc build. */
 const SIGN = IDENTITY !== '-' && IDENTITY !== '';
 const TEAM = IDENTITY.match(/\(([A-Z0-9]{10})\)\s*$/)?.[1] ?? null;
@@ -109,11 +110,11 @@ async function stage() {
   fs.mkdirSync(STAGE, { recursive: true });
   const pkg = JSON.parse(fs.readFileSync(path.join(APP_DIR, 'package.json'), 'utf8'));
   const manifest = {
-    name: 'kelpie',
-    productName: 'Kelpie',
+    name: 'wayward',
+    productName: 'Wayward',
     version: pkg.version,
     description: pkg.description,
-    author: 'Kelpie contributors',
+    author: 'Wayward contributors',
     main: 'dist/main.js',
     type: 'module',
     private: true,
@@ -136,7 +137,7 @@ async function stage() {
 // 2. Extras copied into the bundle after electron-builder lays it out
 
 function llamaSourceDir() {
-  const candidates = process.env.KELPIE_LLAMA_DIR ? [process.env.KELPIE_LLAMA_DIR] : LLAMA_DIRS;
+  const candidates = process.env.WAYWARD_LLAMA_DIR ? [process.env.WAYWARD_LLAMA_DIR] : LLAMA_DIRS;
   return candidates.find((dir) => fs.existsSync(path.join(dir, 'llama-server'))) ?? null;
 }
 
@@ -213,6 +214,9 @@ async function afterPack(context) {
   const appPath = path.join(context.appOutDir, `${context.packager.appInfo.productFilename}.app`);
   const contents = path.join(appPath, 'Contents');
   const resources = path.join(contents, 'Resources');
+  for (const file of ['LICENSE', 'ATTRIBUTION.md', 'THIRD_PARTY_NOTICES.md']) {
+    fs.copyFileSync(path.join(ROOT, file), path.join(resources, file));
+  }
   step(`Adding native pieces to ${path.relative(ROOT, appPath)}`);
 
   // sherpa-onnx (speech): JS wrapper + the darwin-arm64 binaries it loads.
@@ -225,15 +229,15 @@ async function afterPack(context) {
     } else warn(`node_modules/${name} missing; speech recognition won't load`);
   }
 
-  // KelpieDriver: login item app + its launchd plist, and the bridge next to the main binary.
-  copyDriverPiece(path.join(DRIVER, 'build', 'KelpieDriver.app'), path.join(contents, 'Library', 'LoginItems', 'KelpieDriver.app'), 'KelpieDriver.app');
-  const plist = [path.join(DRIVER, 'Resources', 'com.kelpie.driver.plist'), path.join(DRIVER, 'build', 'com.kelpie.driver.plist')].find((f) => fs.existsSync(f));
+  // WaywardDriver: login item app + its launchd plist, and the bridge next to the main binary.
+  copyDriverPiece(path.join(DRIVER, 'build', 'WaywardDriver.app'), path.join(contents, 'Library', 'LoginItems', 'WaywardDriver.app'), 'WaywardDriver.app');
+  const plist = [path.join(DRIVER, 'Resources', 'com.wayward.driver.plist'), path.join(DRIVER, 'build', 'com.wayward.driver.plist')].find((f) => fs.existsSync(f));
   if (plist) {
     fs.mkdirSync(path.join(contents, 'Library', 'LaunchAgents'), { recursive: true });
-    fs.copyFileSync(plist, path.join(contents, 'Library', 'LaunchAgents', 'com.kelpie.driver.plist'));
-    included.push('LaunchAgents/com.kelpie.driver.plist');
-  } else warn('com.kelpie.driver.plist not found; the driver cannot be registered with launchd');
-  copyDriverPiece(path.join(DRIVER, 'build', 'kelpie-bridge'), path.join(contents, 'MacOS', 'kelpie-bridge'), 'kelpie-bridge');
+    fs.copyFileSync(plist, path.join(contents, 'Library', 'LaunchAgents', 'com.wayward.driver.plist'));
+    included.push('LaunchAgents/com.wayward.driver.plist');
+  } else warn('com.wayward.driver.plist not found; the driver cannot be registered with launchd');
+  copyDriverPiece(path.join(DRIVER, 'build', 'wayward-bridge'), path.join(contents, 'MacOS', 'wayward-bridge'), 'wayward-bridge');
 
   copyLlama(path.join(resources, 'llama'));
 
@@ -277,9 +281,9 @@ async function pack() {
   step(`Packaging with electron-builder (Electron ${electronVersion()}, ${SIGN ? `signing as ${IDENTITY}` : 'ad-hoc signed'})`);
   /** @type {import('electron-builder').Configuration} */
   const config = {
-    appId: 'com.kelpie.app',
-    productName: 'Kelpie',
-    copyright: `Copyright © ${new Date().getFullYear()} Kelpie contributors`,
+    appId: 'com.wayward.app',
+    productName: 'Wayward',
+    copyright: `Copyright © ${new Date().getFullYear()} Kelpie contributors and Wayward contributors`,
     electronVersion: electronVersion(),
     electronDist: path.join(ROOT, 'node_modules', 'electron', 'dist'),
     directories: { output: RELEASE, buildResources: BUILD },
@@ -308,8 +312,8 @@ async function pack() {
       notarize: false,
       signIgnore: [
         // Already signed with their own entitlements (checked in afterPack).
-        '/Contents/Library/LoginItems/KelpieDriver\\.app',
-        '/Contents/MacOS/kelpie-bridge$',
+        '/Contents/Library/LoginItems/WaywardDriver\\.app',
+        '/Contents/MacOS/wayward-bridge$',
         // Data, not code: keep signatures off non-Mach-O files.
         '/Contents/Resources/(voice|profiles)/',
         '/Contents/Resources/app/dist/.*\\.(png|html|css|js|cjs|json)$',
@@ -318,13 +322,13 @@ async function pack() {
       ],
       extendInfo: {
         LSUIElement: true,
-        NSMicrophoneUsageDescription: 'Kelpie listens only while you hold the talk shortcut, and the audio never leaves this Mac.',
-        NSHumanReadableCopyright: 'Kelpie runs locally. Parakeet (CC-BY-4.0), Qwen (Apache-2.0), llama.cpp (MIT), sherpa-onnx (Apache-2.0).',
+        NSMicrophoneUsageDescription: 'Wayward listens only while you hold the talk shortcut, and the audio never leaves this Mac.',
+        NSHumanReadableCopyright: 'Wayward runs locally. Parakeet (CC-BY-4.0), Qwen (Apache-2.0), llama.cpp (MIT), sherpa-onnx (Apache-2.0).',
       },
     },
   };
   await build({ projectDir: STAGE, targets: Platform.MAC.createTarget('dir', Arch.arm64), config, publish: 'never' });
-  const appPath = path.join(RELEASE, 'mac-arm64', 'Kelpie.app');
+  const appPath = path.join(RELEASE, 'mac-arm64', 'Wayward.app');
   if (!fs.existsSync(appPath)) throw new Error(`expected ${appPath} after packaging`);
   return appPath;
 }
@@ -339,8 +343,8 @@ function verify(appPath) {
   if (SIGN) {
     run('/usr/bin/codesign', ['-dv', '--verbose=2', appPath], { allowFail: true });
     const nested = [
-      'Contents/Library/LoginItems/KelpieDriver.app',
-      'Contents/MacOS/kelpie-bridge',
+      'Contents/Library/LoginItems/WaywardDriver.app',
+      'Contents/MacOS/wayward-bridge',
       'Contents/Resources/llama/llama-server',
       'Contents/Resources/app/node_modules/sherpa-onnx-darwin-arm64/sherpa-onnx.node',
     ];
@@ -381,7 +385,7 @@ function notarize(appPath) {
   const auth = notaryAuth();
   if (!auth || !SIGN) return false;
   step(`Notarizing with ${auth.label}`);
-  const zip = path.join(RELEASE, 'Kelpie-notarize.zip');
+  const zip = path.join(RELEASE, 'Wayward-notarize.zip');
   fs.rmSync(zip, { force: true });
   execFileSync('/usr/bin/ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', appPath, zip]);
   const submitted = spawnSync('/usr/bin/xcrun', ['notarytool', 'submit', zip, ...auth.args, '--wait', '--output-format', 'json'], { encoding: 'utf8' });
@@ -404,9 +408,9 @@ function notarize(appPath) {
 }
 
 function zip(appPath, version) {
-  if (process.env.KELPIE_SKIP_ZIP === '1') return null;
+  if (process.env.WAYWARD_SKIP_ZIP === '1') return null;
   step('Zipping');
-  const out = path.join(RELEASE, `Kelpie-${version}-arm64.zip`);
+  const out = path.join(RELEASE, `Wayward-${version}-arm64.zip`);
   fs.rmSync(out, { force: true });
   execFileSync('/usr/bin/ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', appPath, out]);
   note(`${path.relative(ROOT, out)} (${(fs.statSync(out).size / 1e6).toFixed(1)} MB)`);
@@ -422,7 +426,7 @@ function size(dir) {
 }
 
 async function main() {
-  if (process.platform !== 'darwin' || process.arch !== 'arm64') throw new Error('Kelpie.app builds on Apple Silicon macOS only');
+  if (process.platform !== 'darwin' || process.arch !== 'arm64') throw new Error('Wayward.app builds on Apple Silicon macOS only');
   const started = Date.now();
   const version = await stage();
   const appPath = await pack();

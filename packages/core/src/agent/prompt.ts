@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * The pilot's prompt (PLAN §3.4.1): append-only.
  *
@@ -8,7 +9,7 @@
  * reused across tasks and across restarts (slot persistence).
  */
 
-import type { ScriptInfo } from '@kelpie/protocol';
+import type { ScriptInfo } from '@wayward/protocol';
 import type { ChatMessage, ContentPart } from '../models/chat.ts';
 import { currentOS, type OS } from '../platform.ts';
 
@@ -49,9 +50,9 @@ export function systemPrompt(opts: PromptOptions): string {
     : '  (none)';
   const vision = opts.vision
     ? `look: get a screenshot of the front window. After look, click x,y / doubleclick x,y / rightclick x,y use pixel coordinates in that screenshot.
-click "description": click something that has no id (canvas, image, broken accessibility); Kelpie locates it.`
-    : `click "description": click something that has no id; Kelpie locates it by its text.`;
-  return `You are Kelpie. You operate ${t.machine} for the user, quickly and precisely, by reading the front window's accessibility tree and issuing short commands.
+click "description": click something that has no id (canvas, image, broken accessibility); Wayward locates it.`
+    : `click "description": click something that has no id; Wayward locates it by its text.`;
+  return `You are Wayward. You operate ${t.machine} for the user, quickly and precisely, by reading the front window's accessibility tree and issuing short commands.
 
 FORMAT
 Each turn is one line starting with "> " saying what you are doing (at most 12 words, shown to the user), then 1 to 4 actions, one per line. The actions run in order, then you see what changed. done, ask and fail go alone in a turn, only after you have seen that the work is finished.
@@ -86,7 +87,7 @@ RULES
 3. Browsers: open_url for known addresses; otherwise ${t.browser}, type the address or search words, key return.
 4. After opening an app, window or page, wait for the next observation before using its ids.
 5. If an action fails or changes nothing, try a different approach; never repeat a failed action unchanged.
-6. To send, post, delete, buy or submit, first fill everything in, then on the next turn perform the action alone: Kelpie asks the user to confirm. If something is refused, do not try to get around it; explain with fail.
+6. To send, post, delete, buy or submit, first fill everything in, then on the next turn perform the action alone: Wayward asks the user to confirm. If something is refused, do not try to get around it; explain with fail.
 7. Be fast: batch steps you are sure of, keep the note short, and finish with done as soon as the result is visible. Do not re-check work that a result or the observation already confirms; scripts report what they did.
 8. If you are stuck after a few tries, ask the user or fail. Never loop.
 ${t.tips}`;
@@ -106,7 +107,7 @@ export interface FirstTurnContext {
   language?: string | null;
 }
 
-/** The pilot's whole reply to words that were not meant for Kelpie. */
+/** The pilot's whole reply to words that were not meant for Wayward. */
 export const NOT_FOR_ME = 'not for me';
 
 export function firstUserMessage(ctx: FirstTurnContext): string {

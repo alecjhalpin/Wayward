@@ -1,9 +1,10 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * HUD renderer: draws a HudView from main. Main owns the state machine; this
  * file only renders, animates, measures its height and forwards the few
  * things the user can do here (type a task, answer, stop, click an action).
  *
- * Two shapes: a one-row pill while Kelpie listens and before its first step,
+ * Two shapes: a one-row pill while Wayward listens and before its first step,
  * and a taller card when there is something to read or answer (entry,
  * asking, paused, done, error) or steps to follow: once a task has taken a
  * step, the card lists the recent ones and the one under way.
@@ -12,7 +13,7 @@
 import './hud.css';
 
 import type { HudMode, HudStep, HudView } from '../../shared/ipc.ts';
-import { $, announce, h, kelpie, onLanguage, prefersReducedMotion } from '../shared/bridge.ts';
+import { $, announce, h, wayward, onLanguage, prefersReducedMotion } from '../shared/bridge.ts';
 import { ALERT_SVG, CHECK_SVG, CROSS_SVG, markSvg, PAUSE_SVG } from '../shared/mark.ts';
 import { t, tn } from '../../shared/i18n.ts';
 
@@ -85,7 +86,7 @@ function stepsShown(v: HudView): number {
 
 /**
  * The step under way in the working card, after the finished ones. Always
- * a line, so the card keeps its height as Kelpie switches between thinking
+ * a line, so the card keeps its height as Wayward switches between thinking
  * and acting several times a step (issue #21): between actions, the next
  * step is being worked out.
  */
@@ -129,7 +130,7 @@ function eyebrowFor(v: HudView): { text: string; live?: boolean; count?: string 
     case 'paused':
       return { text: t('Paused') };
     case 'asking':
-      return { text: t('Kelpie asks') };
+      return { text: t('Wayward asks') };
     case 'done':
       return { text: v.ok ? t('Done') : t('Couldn’t finish'), count: v.meta || undefined };
     case 'error':
@@ -229,7 +230,7 @@ function renderSub(v: HudView): void {
 function stopButton(v: HudView): HTMLElement {
   return h(
     'button.btn.ghost.stop',
-    { type: 'button', 'aria-label': t('Stop, {0}', v.hotkeys.stop), onclick: () => kelpie.send({ type: 'hud.stop' }) },
+    { type: 'button', 'aria-label': t('Stop, {0}', v.hotkeys.stop), onclick: () => wayward.send({ type: 'hud.stop' }) },
     t('Stop'),
     kbd(v.hotkeys.stop),
   );
@@ -251,8 +252,8 @@ function renderTrail(v: HudView): void {
     trail.append(stopButton(v));
   } else if (v.mode === 'update' && v.update?.phase === 'ready') {
     trail.append(
-      h('button.btn.ghost.act', { type: 'button', onclick: () => kelpie.send({ type: 'hud.action', id: 'update-later' }) }, t('Later')),
-      h('button.btn.primary.act', { type: 'button', onclick: () => kelpie.send({ type: 'hud.action', id: 'update-restart' }) }, t('Restart')),
+      h('button.btn.ghost.act', { type: 'button', onclick: () => wayward.send({ type: 'hud.action', id: 'update-later' }) }, t('Later')),
+      h('button.btn.primary.act', { type: 'button', onclick: () => wayward.send({ type: 'hud.action', id: 'update-restart' }) }, t('Restart')),
     );
   }
 }
@@ -306,11 +307,11 @@ function renderFooter(v: HudView): void {
     // A problem with a fix stays until it's fixed or dismissed.
     const id = v.action.id;
     footer.append(
-      h('button.btn.primary.act', { type: 'button', onclick: () => kelpie.send({ type: 'hud.action', id }) }, v.action.label),
-      h('button.btn.ghost.act', { type: 'button', onclick: () => kelpie.send({ type: 'hud.close' }) }, t('Dismiss')),
+      h('button.btn.primary.act', { type: 'button', onclick: () => wayward.send({ type: 'hud.action', id }) }, v.action.label),
+      h('button.btn.ghost.act', { type: 'button', onclick: () => wayward.send({ type: 'hud.close' }) }, t('Dismiss')),
     );
   } else if (isWorking(v)) {
-    // Taking over only works while Kelpie acts, but the line keeps its place
+    // Taking over only works while Wayward acts, but the line keeps its place
     // (hidden) the rest of the time so the card doesn't change height.
     const idle = v.mode !== 'acting';
     footer.append(h('span', { class: idle ? 'idle' : '', 'aria-hidden': idle ? 'true' : null }, t('Move the mouse or type to take over')));
@@ -340,8 +341,8 @@ function renderFooter(v: HudView): void {
     );
   } else if (v.mode === 'update' && v.update) {
     footer.append(
-      h('button.linkish', { type: 'button', onclick: () => kelpie.send({ type: 'hud.action', id: 'update-notes' }) }, t('What’s new')),
-      h('span', null, v.update.phase === 'ready' ? t('Or it installs when Kelpie quits') : t('Downloading in the background')),
+      h('button.linkish', { type: 'button', onclick: () => wayward.send({ type: 'hud.action', id: 'update-notes' }) }, t('What’s new')),
+      h('span', null, v.update.phase === 'ready' ? t('Or it installs when Wayward quits') : t('Downloading in the background')),
     );
   }
 }
@@ -368,17 +369,17 @@ function accessibleSummary(v: HudView): { text: string; assertive: boolean } {
     case 'acting':
       return { text: v.headline, assertive: false };
     case 'confirming':
-      return { text: t('Kelpie needs your OK: {0}. Approve with {1}, or decline with {2}.', v.headline, v.hotkeys.approve, v.hotkeys.stop), assertive: true };
+      return { text: t('Wayward needs your OK: {0}. Approve with {1}, or decline with {2}.', v.headline, v.hotkeys.approve, v.hotkeys.stop), assertive: true };
     case 'paused':
       return { text: v.ambient ? t('Paused. Say “{0}, resume” or press {1}.', v.wakeWord, v.hotkeys.ptt) : t('Paused. Press {0} to resume.', v.hotkeys.ptt), assertive: true };
     case 'asking':
-      return { text: t('Kelpie asks: {0}', v.headline), assertive: true };
+      return { text: t('Wayward asks: {0}', v.headline), assertive: true };
     case 'done':
       return { text: `${v.ok ? t('Done') : t('Couldn’t finish')}: ${v.headline}`, assertive: false };
     case 'error':
       return { text: `${v.headline}. ${v.detail}`, assertive: true };
     case 'update':
-      return { text: v.update?.phase === 'ready' ? t('{0}. Restart now, or it installs when Kelpie quits.', v.headline) : v.headline, assertive: false };
+      return { text: v.update?.phase === 'ready' ? t('{0}. Restart now, or it installs when Wayward quits.', v.headline) : v.headline, assertive: false };
     default:
       return { text: '', assertive: false };
   }
@@ -410,7 +411,7 @@ function render(next: HudView): void {
   const compact = isCompact(next);
   hud.classList.toggle('compact', compact);
   hud.classList.toggle('failed', next.mode === 'done' && !next.ok);
-  // The waveform shows whenever Kelpie can hear without its name, on any pill.
+  // The waveform shows whenever Wayward can hear without its name, on any pill.
   const waving = next.mode === 'listening' || (!!next.hearing && next.mode !== 'entry');
   hud.classList.toggle('hearing', waving);
 
@@ -425,8 +426,8 @@ function render(next: HudView): void {
   if (next.mode === 'listening' || next.mode === 'transcribing') fitTail();
 
   if (next.mode === 'entry' || next.mode === 'asking') {
-    entry.placeholder = next.mode === 'entry' ? t('What should Kelpie do?') : t('Type your answer…');
-    $('#entryLabel').textContent = next.mode === 'entry' ? t('Task for Kelpie') : t('Answer: {0}', next.headline);
+    entry.placeholder = next.mode === 'entry' ? t('What should Wayward do?') : t('Type your answer…');
+    $('#entryLabel').textContent = next.mode === 'entry' ? t('Task for Wayward') : t('Answer: {0}', next.headline);
     if (modeChanged) {
       entry.value = '';
       window.setTimeout(() => entry.focus(), 30);
@@ -450,7 +451,7 @@ function render(next: HudView): void {
     lastAnnounce = a.text;
     announce(a.assertive ? alertRegion : live, a.text);
     // This window never takes focus, and VoiceOver skips live regions outside the focused app.
-    kelpie.send({ type: 'hud.announce', text: a.text, assertive: a.assertive });
+    wayward.send({ type: 'hud.announce', text: a.text, assertive: a.assertive });
   }
   if (waving) startWave();
   else stopWave();
@@ -467,7 +468,7 @@ function measure(): void {
   const height = Math.ceil(hud.getBoundingClientRect().height);
   if (height && height !== lastHeight) {
     lastHeight = height;
-    kelpie.send({ type: 'hud.resize', height });
+    wayward.send({ type: 'hud.resize', height });
   }
 }
 new ResizeObserver(() => {
@@ -556,15 +557,15 @@ entryForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const text = entry.value.trim();
   if (!text || !view) return;
-  if (view.mode === 'entry') kelpie.send({ type: 'hud.submit', text });
-  else if (view.mode === 'asking') kelpie.send({ type: 'hud.answer', text });
+  if (view.mode === 'entry') wayward.send({ type: 'hud.submit', text });
+  else if (view.mode === 'asking') wayward.send({ type: 'hud.answer', text });
   entry.value = '';
 });
 
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     e.preventDefault();
-    kelpie.send({ type: 'hud.close' });
+    wayward.send({ type: 'hud.close' });
   }
 });
 
@@ -582,7 +583,7 @@ function syncPointer(target?: EventTarget | null): void {
   const key = `${hovering}:${control}`;
   if (key === sentPointer) return;
   sentPointer = key;
-  kelpie.send({ type: 'hud.hover', on: hovering, control });
+  wayward.send({ type: 'hud.hover', on: hovering, control });
 }
 
 hud.addEventListener('mouseenter', () => {
@@ -601,7 +602,7 @@ onLanguage(() => {
   if (view) render(view);
 });
 
-kelpie.on((push) => {
+wayward.on((push) => {
   if (push.kind === 'hud') render(push.view);
   else if (push.kind === 'level') onLevel(push.level);
   else if (push.kind === 'snapshot') document.body.classList.toggle('snapshot', push.on);

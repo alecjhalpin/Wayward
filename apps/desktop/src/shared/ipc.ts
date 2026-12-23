@@ -1,10 +1,11 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * Kelpie.app's own IPC between the main process and its renderers.
+ * Wayward.app's own IPC between the main process and its renderers.
  *
  * Three channels, all set up by the single preload:
- *   kelpie:push    main → renderer   Push
- *   kelpie:send    renderer → main   UiCommand (fire and forget)
- *   kelpie:invoke  renderer → main   UiRequest → response
+ *   wayward:push    main → renderer   Push
+ *   wayward:send    renderer → main   UiCommand (fire and forget)
+ *   wayward:invoke  renderer → main   UiRequest → response
  *
  * Main checks every UiCommand's shape and which window sent it.
  */
@@ -18,17 +19,17 @@ import type {
   Settings,
   StepReport,
   TierId,
-} from '@kelpie/protocol';
+} from '@wayward/protocol';
 
 import { m, type UiLanguage } from './i18n.ts';
 import type { PracticeView } from './practice.ts';
 import { isWindows } from './platform.ts';
 
-export const CH_PUSH = 'kelpie:push';
-export const CH_SEND = 'kelpie:send';
-export const CH_INVOKE = 'kelpie:invoke';
+export const CH_PUSH = 'wayward:push';
+export const CH_SEND = 'wayward:send';
+export const CH_INVOKE = 'wayward:invoke';
 /** Sync, at preload time: the app's language and its catalog (UiLanguage). */
-export const CH_LANGUAGE = 'kelpie:language';
+export const CH_LANGUAGE = 'wayward:language';
 
 export type WindowRole = 'hud' | 'overlay' | 'confirm' | 'onboarding' | 'settings' | 'mic' | 'sandbox';
 
@@ -46,7 +47,7 @@ export type HudMode =
   | 'asking'
   | 'done'
   | 'error'
-  /** A quiet note that a Kelpie update is downloading or ready to install. */
+  /** A quiet note that a Wayward update is downloading or ready to install. */
   | 'update';
 
 export interface HudStep {
@@ -60,7 +61,7 @@ export interface HudStep {
 
 export interface HudHotkeys {
   ptt: string;
-  /** The wake word while always-listening is on (spoken approval: "Kelpie, send it"). */
+  /** The wake word while always-listening is on (spoken approval: "Wayward, send it"). */
   wake?: string;
   stop: string;
   approve: string;
@@ -83,15 +84,15 @@ export interface HudView {
   meta: string;
   /** Listening until the next press of the talk hotkey (always true: talk is a toggle). */
   toggled: boolean;
-  /** The mic is always on and Kelpie answers to its wake word; a pause sends. */
+  /** The mic is always on and Wayward answers to its wake word; a pause sends. */
   ambient: boolean;
   /** Listening between commands of a conversation: no name needed, "stop listening" ends it. */
   conversation?: boolean;
-  /** Kelpie hears the user right now without the name (conversation, a question, a card, mid-command): show the waveform on any pill. */
+  /** Wayward hears the user right now without the name (conversation, a question, a card, mid-command): show the waveform on any pill. */
   hearing?: boolean;
   /** The user is talking over the running task (to steer it): their words so far; null when not. */
   steering?: string | null;
-  /** The name Kelpie answers to ("Kelpie"), for copy like "Say “Kelpie, …”". */
+  /** The name Wayward answers to ("Wayward"), for copy like "Say “Wayward, …”". */
   wakeWord: string;
   hotkeys: HudHotkeys;
   /** For 'error': an action button. */
@@ -126,7 +127,7 @@ export type OverlayMsg =
 export interface AppPrefs {
   /** Text entry shortcut, handled by Electron globalShortcut. */
   entryHotkey: string;
-  /** Check GitHub for new Kelpie releases at launch and every few hours. */
+  /** Check GitHub for new Wayward releases at launch and every few hours. */
   autoUpdate: boolean;
 }
 
@@ -135,8 +136,8 @@ export interface AppPrefs {
 export type UpdateState = 'unsupported' | 'idle' | 'checking' | 'downloading' | 'ready' | 'error';
 
 /**
- * Why this copy of Kelpie can't update itself: a development run, a build
- * not signed with Kelpie's Developer ID (Squirrel.Mac would refuse the new
+ * Why this copy of Wayward can't update itself: a development run, a build
+ * not signed with Wayward's Developer ID (Squirrel.Mac would refuse the new
  * one), an app run from the DMG or a translocated folder (on Windows: a copy
  * the installer didn't put in place, such as the portable zip), or neither macOS nor Windows.
  */
@@ -160,7 +161,7 @@ export interface UpdateStatus {
   nextCheckAt: number | null;
   /** Why the last check or download failed, in plain words. */
   error: string | null;
-  /** The user chose Restart to Update while Kelpie was busy: install once it's idle. */
+  /** The user chose Restart to Update while Wayward was busy: install once it's idle. */
   installQueued: boolean;
 }
 
@@ -215,7 +216,7 @@ export type Push =
   | { kind: 'state'; state: AppState }
   | { kind: 'mic'; command: 'start' | 'stop' | 'release' }
   | { kind: 'sandbox-result'; ok: boolean }
-  /** Onboarding's practice step: what Kelpie hears and whether the practice task runs. */
+  /** Onboarding's practice step: what Wayward hears and whether the practice task runs. */
   | { kind: 'practice'; view: PracticeView }
   | { kind: 'onboarding-step'; step: number }
   | { kind: 'settings-section'; section: string }
@@ -292,8 +293,8 @@ export type UiResponse<R extends UiRequest> = R extends { type: 'state.get' }
         ? ModelList
         : never;
 
-/** What the preload exposes as `window.kelpie`. */
-export interface KelpieBridge {
+/** What the preload exposes as `window.wayward`. */
+export interface WaywardBridge {
   send(cmd: UiCommand): void;
   invoke<R extends UiRequest>(req: R): Promise<UiResponse<R>>;
   on(listener: (push: Push) => void): () => void;

@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Turns driver snapshots into compact text observations (PLAN §3.4.3) and
  * append-only diffs between steps (≈ 50–150 tokens each).
@@ -9,7 +10,7 @@
  *    #10 text "Subject"
  */
 
-import type { AXNode, Snapshot } from '@kelpie/protocol';
+import type { AXNode, Snapshot } from '@wayward/protocol';
 
 const ROLE_NAMES: Record<string, string> = {
   AXButton: 'button',

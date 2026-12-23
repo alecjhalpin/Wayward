@@ -1,10 +1,11 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * The app's brain: turns core events into HUD, overlay, card and tray state,
  * turns hotkeys and UI into core commands, and owns push-to-talk.
  *
  * Voice: with always-listening on, the mic stays on and core answers to the
- * wake word ("Kelpie, …"); a natural pause sends. The talk hotkey addresses
- * Kelpie without the name (or sends at once if already addressed); with
+ * wake word ("Wayward, …"); a natural pause sends. The talk hotkey addresses
+ * Wayward without the name (or sends at once if already addressed); with
  * always-listening off it opens the mic for one command. Core owns the
  * listening logic and reports `voice.state`; this side owns the mic and the
  * HUD. While a task is paused, the hotkey resumes it instead.
@@ -14,8 +15,8 @@ import os from 'node:os';
 
 import { app, clipboard, dialog, nativeTheme, powerMonitor, screen, shell } from 'electron';
 
-import type { CoreCommand, CoreEvent, Settings, StepReport, TaskPhase } from '@kelpie/protocol';
-import { DEFAULT_SETTINGS, providerById, validKeyRef } from '@kelpie/protocol';
+import type { CoreCommand, CoreEvent, Settings, StepReport, TaskPhase } from '@wayward/protocol';
+import { DEFAULT_SETTINGS, providerById, validKeyRef } from '@wayward/protocol';
 
 import { formatCombo, speakCombo, validateCombo } from '../shared/hotkeys.ts';
 import { idleCloses, stopEffect } from '../shared/hud-task.ts';
@@ -36,7 +37,7 @@ import { Overlay } from './overlay.ts';
 import { ScreenReaderWatch } from './screen-reader.ts';
 import { Panels } from './panels.ts';
 import { PrefsStore, sanitizePrefsPatch } from './prefs.ts';
-import { KelpieTray, type TrayMode } from './tray.ts';
+import { WaywardTray, type TrayMode } from './tray.ts';
 import { Updater, type ManualResult } from './updater.ts';
 import { PROMPT_VISIBLE_MS, notesExcerpt, nextUpdateStep, restartRequest, runningFromTemporaryCopy, unsupportedReasonText } from './updater-core.ts';
 import { push } from './windows.ts';
@@ -108,7 +109,7 @@ export class Controller {
   readonly mic = new Mic();
   readonly panels = new Panels();
   readonly hotkeys = new Hotkeys();
-  readonly tray: KelpieTray;
+  readonly tray: WaywardTray;
   readonly updater: Updater;
   readonly link: CoreLink;
   private readonly prefs: PrefsStore;
@@ -158,7 +159,7 @@ export class Controller {
           this.scheduleUpdateStep(0);
         },
         onManualResult: (result) => this.onManualUpdateResult(result),
-        onInstallFailed: (message) => this.toast('error', t('Kelpie couldn’t install the update'), message, { id: 'update-check', label: t('Try Again') }),
+        onInstallFailed: (message) => this.toast('error', t('Wayward couldn’t install the update'), message, { id: 'update-check', label: t('Try Again') }),
       },
     });
     this.state = {
@@ -183,7 +184,7 @@ export class Controller {
     };
     new ScreenReaderWatch((on) => this.setScreenReader(on));
     this.view = this.blankView('hidden');
-    this.tray = new KelpieTray({
+    this.tray = new WaywardTray({
       entry: () => this.openEntry(),
       talk: () => this.pttDown(),
       stop: () => this.stop(),
@@ -319,7 +320,7 @@ export class Controller {
       meta: '',
       toggled: false,
       ambient: this.state?.settings?.alwaysListening ?? false,
-      wakeWord: this.state?.settings?.wakeWord ?? 'Kelpie',
+      wakeWord: this.state?.settings?.wakeWord ?? 'Wayward',
       hotkeys: this.state ? this.hotkeyLabels() : { ptt: formatCombo('ctrl+alt+space'), stop: formatCombo('ctrl+alt+escape'), approve: formatCombo('ctrl+alt+return'), entry: formatCombo('ctrl+alt+k') },
       taskKey: '',
     };
@@ -342,11 +343,11 @@ export class Controller {
     }
     this.hud.setView(next);
     this.refreshTray();
-    // Kelpie just went quiet: a ready update may be offered (or a queued restart done) now.
+    // Wayward just went quiet: a ready update may be offered (or a queued restart done) now.
     if (next.mode === 'hidden' && this.state.update.state === 'ready') this.scheduleUpdateStep(1500);
   }
 
-  /** Speech reaches Kelpie right now without saying the name. */
+  /** Speech reaches Wayward right now without saying the name. */
   private hearingNow(): boolean {
     if (this.voice.mode === 'off') return false;
     return this.voice.addressed || !!this.voice.conversation || !!this.asking || !!this.card.request;
@@ -392,11 +393,11 @@ export class Controller {
     this.schedulePushState();
     this.syncListening();
     if (status.state === 'restarting' && prev !== 'restarting') {
-      this.abandonTask(t('Kelpie’s engine stopped while working. Restarting it…'));
+      this.abandonTask(t('Wayward’s engine stopped while working. Restarting it…'));
     } else if (status.state === 'failed') {
       this.render({
         ...this.blankView('error'),
-        headline: t('Kelpie’s engine keeps crashing'),
+        headline: t('Wayward’s engine keeps crashing'),
         detail: status.detail ?? t('Open the logs for details.'),
         action: { id: 'restart-core', label: t('Restart Engine') },
       });
@@ -404,7 +405,7 @@ export class Controller {
     } else if (status.state === 'missing' && !this.snapshot) {
       this.render({
         ...this.blankView('error'),
-        headline: t('Kelpie’s engine isn’t built yet'),
+        headline: t('Wayward’s engine isn’t built yet'),
         detail: status.detail ?? '',
       });
       this.scheduleHide(6000);
@@ -428,7 +429,7 @@ export class Controller {
     this.asking = null;
     if (this.task || this.view.mode !== 'hidden') {
       this.task = null;
-      this.render({ ...this.blankView('error'), headline: t('Kelpie hit a snag'), detail: message, taskKey: this.view.taskKey });
+      this.render({ ...this.blankView('error'), headline: t('Wayward hit a snag'), detail: message, taskKey: this.view.taskKey });
       this.scheduleHide(FAIL_HIDE_MS);
     }
   }
@@ -494,7 +495,7 @@ export class Controller {
         }
         if (this.task && !this.asking) this.task.request = event.text;
         if (this.asking) {
-          // Answered by voice: the question is done; show the answer while Kelpie carries on.
+          // Answered by voice: the question is done; show the answer while Wayward carries on.
           this.asking = null;
           this.render({ mode: 'thinking', request: event.text, partial: '', headline: '', detail: '' });
         } else if (this.card.request) this.render({ partial: '' });
@@ -692,7 +693,7 @@ export class Controller {
     this.asking = null;
     this.overlay.clear();
     const meta = [steps > 0 ? tn(steps, '{0} step', '{0} steps') : '', elapsedMs > 0 ? formatDuration(elapsedMs) : ''].filter(Boolean).join(' · ');
-    // It failed and Kelpie is missing a permission or its screen helper: say that, with the fix, until it's dealt with.
+    // It failed and Wayward is missing a permission or its screen helper: say that, with the fix, until it's dealt with.
     const blocked = ok ? null : blockingProblem(this.state);
     if (blocked) {
       this.render({ ...this.blankView('error'), headline: blocked.title, detail: blocked.detail, meta: steps > 0 ? t('stopped after step {0}', steps) : t('stopped before the first step'), action: { id: 'open-permissions', label: t('Fix in Settings') }, taskKey: this.view.taskKey });
@@ -814,7 +815,7 @@ export class Controller {
     }
     const access = Mic.access();
     if (access === 'denied' || access === 'restricted') {
-      this.micFailed(t('Kelpie isn’t allowed to use the microphone.'), 'NotAllowedError');
+      this.micFailed(t('Wayward isn’t allowed to use the microphone.'), 'NotAllowedError');
       return;
     }
     if (this.view.mode === 'entry') this.closeEntry();
@@ -857,7 +858,7 @@ export class Controller {
       this.voice.mode = 'off';
       void this.mic.stop().then(() => this.syncListening());
     }
-    // Keep the waveform in step with whether Kelpie can hear without the name.
+    // Keep the waveform in step with whether Wayward can hear without the name.
     if (this.view.mode !== 'hidden' && !!this.view.hearing !== this.hearingNow()) this.render({});
     this.applyHotkeys();
     this.refreshTray();
@@ -886,7 +887,7 @@ export class Controller {
     this.state.microphone = Mic.access();
     this.render({
       ...this.blankView('error'),
-      headline: denied ? t('Kelpie can’t hear you') : t('The microphone didn’t start'),
+      headline: denied ? t('Wayward can’t hear you') : t('The microphone didn’t start'),
       detail: denied ? micDeniedHint() + formatCombo(this.state.prefs.entryHotkey) + '.' : message,
       ...(denied ? { action: { id: 'open-mic-settings' as const, label: t('Open Microphone Settings') } } : {}),
       taskKey: this.view.taskKey,
@@ -1008,8 +1009,8 @@ export class Controller {
       case 'hud.announce': {
         if (!from('hud') || !this.state.screenReader) return;
         this.send({ type: 'a11y.announce', text: cmd.text, assertive: cmd.assertive });
-        // macOS doesn't speak announcements from a background app, and Kelpie's windows never
-        // take focus: say the moments that need the user out loud, in Kelpie's own voice.
+        // macOS doesn't speak announcements from a background app, and Wayward's windows never
+        // take focus: say the moments that need the user out loud, in Wayward's own voice.
         const line = this.spokenLine();
         if (line) this.send({ type: 'a11y.announce', text: line, speak: true });
         return;
@@ -1034,7 +1035,7 @@ export class Controller {
           this.openReleaseNotes();
           return;
         } else if (cmd.id === 'update-restart') {
-          // Offered only while Kelpie is idle; restartRequest still checks.
+          // Offered only while Wayward is idle; restartRequest still checks.
           if (this.restartToUpdate()) return;
         }
         this.hideHud();
@@ -1129,8 +1130,8 @@ export class Controller {
         this.link.restart();
         return;
       case 'practice':
-        // The practice run acts in TextEdit, a real app: Kelpie never acts on its own
-        // windows (safety floor), so a practice window drawn by Kelpie can't be used.
+        // The practice run acts in TextEdit, a real app: Wayward never acts on its own
+        // windows (safety floor), so a practice window drawn by Wayward can't be used.
         if (from('onboarding')) this.onPractice(cmd.action);
         return;
       case 'onboarding.finish':
@@ -1219,7 +1220,7 @@ export class Controller {
       return;
     }
     if (!this.keys.set(ref, key)) {
-      this.toast('error', t('Kelpie couldn’t store the key'), process.platform === 'darwin' ? t('Kelpie keeps API keys encrypted with your Keychain, and it isn’t available.') : t('Kelpie keeps API keys encrypted for your Windows account, and that isn’t available.'));
+      this.toast('error', t('Wayward couldn’t store the key'), process.platform === 'darwin' ? t('Wayward keeps API keys encrypted with your Keychain, and it isn’t available.') : t('Wayward keeps API keys encrypted for your Windows account, and that isn’t available.'));
       return;
     }
     log.info(key ? `stored API key ${ref}` : `removed API key ${ref}`);
@@ -1253,9 +1254,9 @@ export class Controller {
     const s = this.state.settings;
     switch (v.mode) {
       case 'confirming':
-        return `Kelpie needs your OK: ${v.headline}. Press ${speakCombo(s.approveHotkey)} to approve, or ${speakCombo(s.stopHotkey)} to decline.`;
+        return `Wayward needs your OK: ${v.headline}. Press ${speakCombo(s.approveHotkey)} to approve, or ${speakCombo(s.stopHotkey)} to decline.`;
       case 'asking':
-        return `Kelpie asks: ${v.headline} Press ${speakCombo(s.pushToTalk)}, then answer.`;
+        return `Wayward asks: ${v.headline} Press ${speakCombo(s.pushToTalk)}, then answer.`;
       case 'paused':
         return `Paused. Press ${speakCombo(s.pushToTalk)} to resume.`;
       case 'done':
@@ -1297,7 +1298,7 @@ export class Controller {
   // ── Updates ───────────────────────────────────────────────────────────────
 
   /**
-   * Kelpie is doing or showing something that an update prompt or a restart
+   * Wayward is doing or showing something that an update prompt or a restart
    * must not interrupt: a task (any phase), a card, a question, the entry
    * box, or the user talking to it.
    */
@@ -1314,12 +1315,12 @@ export class Controller {
     }, ms);
   }
 
-  /** Offer a ready update, or do the restart the user queued, once Kelpie is idle and the HUD is hidden. */
+  /** Offer a ready update, or do the restart the user queued, once Wayward is idle and the HUD is hidden. */
   private updateStep(): void {
     const status = this.state.update;
     const step = nextUpdateStep({ status, promptedVersion: this.updatePrompted, busy: this.busy(), hudHidden: this.view.mode === 'hidden' });
     if (step === 'install') {
-      log.info('Kelpie is idle: restarting for the update now');
+      log.info('Wayward is idle: restarting for the update now');
       void this.updater.install();
     } else if (step === 'prompt' && status.version) {
       this.updatePrompted = status.version;
@@ -1332,8 +1333,8 @@ export class Controller {
     const notes = notesExcerpt(this.state.update.notes);
     this.render({
       ...this.blankView('update'),
-      headline: phase === 'ready' ? t('Kelpie {0} is ready to install', version) : t('Downloading Kelpie {0}…', version),
-      detail: phase === 'ready' ? t('Restart Kelpie now, or it installs the next time Kelpie quits.') : t('Kelpie will offer to restart when it’s ready. Keep working meanwhile.'),
+      headline: phase === 'ready' ? t('Wayward {0} is ready to install', version) : t('Downloading Wayward {0}…', version),
+      detail: phase === 'ready' ? t('Restart Wayward now, or it installs the next time Wayward quits.') : t('Wayward will offer to restart when it’s ready. Keep working meanwhile.'),
       update: { version, phase, notes },
       taskKey: `update:${phase}:${version}`,
     }, true);
@@ -1350,7 +1351,7 @@ export class Controller {
   private onManualUpdateResult(result: ManualResult): void {
     switch (result.kind) {
       case 'up-to-date':
-        this.toast('done', t('Kelpie {0} is up to date', this.state.version), '');
+        this.toast('done', t('Wayward {0} is up to date', this.state.version), '');
         return;
       case 'downloading':
         if (!this.busy() && ['hidden', 'done', 'error', 'update'].includes(this.view.mode)) this.showUpdate('downloading', result.version);
@@ -1364,21 +1365,21 @@ export class Controller {
         this.toast('error', t('Couldn’t check for updates'), result.message, { id: 'update-check', label: t('Try Again') });
         return;
       case 'unsupported':
-        this.toast('error', t('Kelpie can’t update itself here'), this.state.update.unsupported ? unsupportedReasonText(this.state.update.unsupported) : result.message);
+        this.toast('error', t('Wayward can’t update itself here'), this.state.update.unsupported ? unsupportedReasonText(this.state.update.unsupported) : result.message);
         return;
     }
   }
 
   /**
-   * KelpieDriver registered from the DMG or a translocated copy runs from a path that goes
+   * WaywardDriver registered from the DMG or a translocated copy runs from a path that goes
    * away, and macOS then won't let its Accessibility and Screen Recording switches turn on.
    */
   private async offerMoveToApplications(): Promise<void> {
     log.warn(`driver setup refused: running from ${process.execPath}`);
     const r = await dialog.showMessageBox({
       type: 'warning',
-      message: t('Move Kelpie to Applications first'),
-      detail: t('Kelpie is running from its disk image or a temporary copy. KelpieDriver set up from here stops working once that goes away, and macOS won’t let you turn its permissions on. Kelpie moves itself to Applications and opens again.'),
+      message: t('Move Wayward to Applications first'),
+      detail: t('Wayward is running from its disk image or a temporary copy. WaywardDriver set up from here stops working once that goes away, and macOS won’t let you turn its permissions on. Wayward moves itself to Applications and opens again.'),
       buttons: [t('Move to Applications'), t('Cancel')],
       defaultId: 0,
       cancelId: 1,
@@ -1388,11 +1389,11 @@ export class Controller {
       app.moveToApplicationsFolder();
     } catch (error) {
       log.warn(`moveToApplicationsFolder: ${(error as Error).message}`);
-      dialog.showErrorBox(t('Couldn’t move Kelpie'), t('Drag Kelpie into your Applications folder, open it from there, and run setup again.'));
+      dialog.showErrorBox(t('Couldn’t move Wayward'), t('Drag Wayward into your Applications folder, open it from there, and run setup again.'));
     }
   }
 
-  /** Restart to Update: now if Kelpie is idle, otherwise once the task is over. True if it is quitting. */
+  /** Restart to Update: now if Wayward is idle, otherwise once the task is over. True if it is quitting. */
   private restartToUpdate(): boolean {
     const status = this.state.update;
     const what = restartRequest({ status, busy: this.busy() });
@@ -1403,15 +1404,15 @@ export class Controller {
     if (what === 'queue') {
       // Clicking again while queued takes it back.
       this.updater.queueInstall(!status.installQueued);
-      log.info(status.installQueued ? 'update restart no longer queued' : 'update restart queued until Kelpie is idle');
+      log.info(status.installQueued ? 'update restart no longer queued' : 'update restart queued until Wayward is idle');
     }
     return false;
   }
 
   private openReleaseNotes(): void {
     const url = this.state.update.releaseUrl;
-    // Only the release page the updater built (github.com/HenriGrimm/Kelpie/releases/…).
-    if (url && /^https:\/\/github\.com\/HenriGrimm\/Kelpie\/releases(\/tag\/v[0-9A-Za-z.+-]+)?$/.test(url)) void shell.openExternal(url);
+    // Only the release page the updater built (github.com/alecjhalpin/Wayward/releases/…).
+    if (url && /^https:\/\/github\.com\/alecjhalpin\/Wayward\/releases(\/tag\/v[0-9A-Za-z.+-]+)?$/.test(url)) void shell.openExternal(url);
   }
 
   private setLogin(on: boolean): void {
@@ -1442,14 +1443,16 @@ export class Controller {
 
   private about(): void {
     app.setAboutPanelOptions({
-      applicationName: t('Kelpie'),
+      applicationName: t('Wayward'),
       applicationVersion: app.getVersion(),
       version: this.link.mock ? t('demo mode') : '',
-      copyright: t('Local, open-source, voice-driven desktop agent.'),
+      copyright: 'Your computer. Your AI. Your rules.',
       credits: [
+        t('Local, open-source, voice-driven desktop agent.'),
         t('Everything runs on {0}. No account, no telemetry.', thisComputer()),
         '',
-        t('Kelpie is licensed under the Apache License 2.0.'),
+        t('Wayward is licensed under the Apache License 2.0.'),
+        'Based on Kelpie by the Kelpie contributors.',
         '',
         t('Speech recognition: NVIDIA Parakeet TDT 0.6B v2 and v3 (and 110M), CC-BY-4.0; Dolphin small (DataoceanAI) and Qwen3-ASR 0.6B, Apache-2.0; via sherpa-onnx.'),
         t('Voice match: NVIDIA TitaNet small, Apache-2.0, via sherpa-onnx.'),
@@ -1473,7 +1476,7 @@ export class Controller {
       .split('\n')
       .map((line) => line.replace(/\/Users\/[^/\s]+/g, '/Users/<me>').replace(/([A-Za-z]:\\Users\\)[^\\\s]+/g, '$1<me>'))
       .join('\n');
-    return `Kelpie diagnostics\n\n${JSON.stringify(redacted, null, 2)}\n\n--- app.log (tail) ---\n${tail}`;
+    return `Wayward diagnostics\n\n${JSON.stringify(redacted, null, 2)}\n\n--- app.log (tail) ---\n${tail}`;
   }
 
   // ── Debug hooks for the snapshot tour ─────────────────────────────────────
@@ -1504,7 +1507,7 @@ export class Controller {
   }
 
   debugPermissionError(): void {
-    this.render({ ...this.blankView('error'), headline: t('Screen Recording is off'), detail: t('Kelpie can’t see the window it’s working in.'), meta: t('stopped before the first step'), action: { id: 'open-permissions', label: t('Fix in Settings') } });
+    this.render({ ...this.blankView('error'), headline: t('Screen Recording is off'), detail: t('Wayward can’t see the window it’s working in.'), meta: t('stopped before the first step'), action: { id: 'open-permissions', label: t('Fix in Settings') } });
   }
 
   debugError(headline: string, detail: string): void {
@@ -1515,7 +1518,7 @@ export class Controller {
 function micDeniedHint(): string {
   return process.platform === 'win32'
     ? t('Turn on “Let desktop apps access your microphone” in Settings › Privacy & security › Microphone, or type with ')
-    : t('Allow Kelpie in System Settings › Privacy & Security › Microphone, or type with ');
+    : t('Allow Wayward in System Settings › Privacy & Security › Microphone, or type with ');
 }
 
 function safeLoginItem(): boolean {

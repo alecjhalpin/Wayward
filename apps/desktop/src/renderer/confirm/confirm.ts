@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Confirm card renderer. Approve is a click or the approve hotkey (main
  * registers it only while this card is up). Plain Return is never bound: this
@@ -12,10 +13,10 @@
 
 import './confirm.css';
 
-import type { ConfirmRequest } from '@kelpie/protocol';
+import type { ConfirmRequest } from '@wayward/protocol';
 
 import type { HudHotkeys } from '../../shared/ipc.ts';
-import { $, h, kelpie, prefersReducedMotion } from '../shared/bridge.ts';
+import { $, h, wayward, prefersReducedMotion } from '../shared/bridge.ts';
 import { m, t, uiLanguage } from '../../shared/i18n.ts';
 
 /** Fact labels core puts on a card (safety/classify.ts), for translation. */
@@ -42,7 +43,7 @@ let hovering = false;
 
 const SHIELD = '<svg viewBox="0 0 16 16"><path d="M8 1.8 L13.2 3.8 V7.6 C13.2 10.8 11 13.2 8 14.3 C5 13.2 2.8 10.8 2.8 7.6 V3.8 Z"/><path d="M8 5.2 V8.6"/><circle cx="8" cy="10.9" r="0.4" fill="currentColor"/></svg>';
 const DOT = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6"/><path d="M8 5 V8.4 L10.2 9.8"/></svg>';
-/** Kelpie never goes ahead sooner than this after the pointer leaves a held card (core keeps the same floor). */
+/** Wayward never goes ahead sooner than this after the pointer leaves a held card (core keeps the same floor). */
 const MIN_RESUME_MS = 1500;
 
 function cap(s: string): string {
@@ -67,7 +68,7 @@ function show(c: ConfirmRequest, hk: HudHotkeys): void {
   appEl.textContent = c.app?.name ? t('in {0}', c.app.name) : '';
   title.textContent = c.title;
   // VoiceOver names the card by its window title: say what it's for.
-  document.title = t('Kelpie needs your OK: {0}', c.title);
+  document.title = t('Wayward needs your OK: {0}', c.title);
   facts.replaceChildren(...c.facts.flatMap((f) => [h('dt', null, t(f.label)), h('dd', null, f.value)]), h('dt', null, t('You asked')), h('dd.asked', null, `“${c.request}”`));
 
   // The action's verb ("Send", "Don't send") is English; another language says Approve and Cancel.
@@ -129,7 +130,7 @@ function hold(on: boolean): void {
   } else {
     return;
   }
-  kelpie.send({ type: 'confirm.hold', confirmId: current.confirmId, on });
+  wayward.send({ type: 'confirm.hold', confirmId: current.confirmId, on });
   drawCountdown();
 }
 
@@ -154,18 +155,18 @@ function closed(confirmId: string, approved: boolean, reason: string): void {
 }
 
 approve.addEventListener('click', () => {
-  if (current) kelpie.send({ type: 'confirm.reply', confirmId: current.confirmId, approve: true });
+  if (current) wayward.send({ type: 'confirm.reply', confirmId: current.confirmId, approve: true });
 });
 cancel.addEventListener('click', () => {
-  if (current) kelpie.send({ type: 'confirm.reply', confirmId: current.confirmId, approve: false });
+  if (current) wayward.send({ type: 'confirm.reply', confirmId: current.confirmId, approve: false });
 });
 
 function measure(): void {
-  requestAnimationFrame(() => kelpie.send({ type: 'confirm.resize', height: Math.ceil(card.getBoundingClientRect().height) }));
+  requestAnimationFrame(() => wayward.send({ type: 'confirm.resize', height: Math.ceil(card.getBoundingClientRect().height) }));
 }
 new ResizeObserver(() => measure()).observe(card);
 
-kelpie.on((push) => {
+wayward.on((push) => {
   if (push.kind === 'confirm') show(push.confirm, push.hotkeys);
   else if (push.kind === 'confirm-closed') closed(push.confirmId, push.approved, push.reason);
   else if (push.kind === 'snapshot') document.body.classList.toggle('snapshot', push.on);

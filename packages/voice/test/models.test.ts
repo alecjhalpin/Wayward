@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Model resolution and install, against a tiny local fixture archive served
  * over HTTP (never a real model download).
@@ -25,14 +26,14 @@ import {
   bundledVadPath,
   hashFile,
   installDictationModel,
-  kelpieDictationDir,
+  waywardDictationDir,
   resolveVoiceModels,
   systemTar,
   VAD_SHA256,
 } from '../src/models.ts';
 import type { ArchiveSpec, DictationModel, InstallProgress } from '../src/models.ts';
 
-const tmp = fs.mkdtempSync(path.join(process.env.KELPIE_TEST_TMP ?? os.tmpdir(), 'kelpie-voice-models-'));
+const tmp = fs.mkdtempSync(path.join(process.env.WAYWARD_TEST_TMP ?? os.tmpdir(), 'wayward-voice-models-'));
 const ROOT = 'fixture-model';
 const FILES = [
   { name: 'encoder.int8.onnx', body: crypto.randomBytes(40_000) },
@@ -96,7 +97,7 @@ test('install downloads, verifies, extracts only the model files and swaps into 
   const dataDir = path.join(tmp, 'data-1');
   const phases: InstallProgress['phase'][] = [];
   const dir = await installDictationModel({ dataDir, archive: spec(), freeBytes: plenty, onProgress: (p) => phases.push(p.phase) });
-  assert.equal(dir, kelpieDictationDir(dataDir));
+  assert.equal(dir, waywardDictationDir(dataDir));
   for (const f of FILES) assert.deepEqual(fs.readFileSync(path.join(dir, f.name)), f.body);
   assert.equal(fs.existsSync(path.join(dir, 'README.md')), false, 'only listed members are extracted');
   assert.ok(fs.existsSync(path.join(dir, '.installed.json')));
@@ -118,7 +119,7 @@ test('a partial download resumes with an HTTP range', async () => {
   requests.length = 0;
   await installDictationModel({ dataDir, archive: spec(), freeBytes: plenty });
   assert.equal(requests[0]?.range, 'bytes=1000-');
-  assert.deepEqual(fs.readFileSync(path.join(kelpieDictationDir(dataDir), 'tokens.txt')), FILES[3].body);
+  assert.deepEqual(fs.readFileSync(path.join(waywardDictationDir(dataDir), 'tokens.txt')), FILES[3].body);
 });
 
 test('a checksum mismatch fails and installs nothing', async () => {
@@ -127,7 +128,7 @@ test('a checksum mismatch fails and installs nothing', async () => {
     installDictationModel({ dataDir, archive: spec({ sha256: '0'.repeat(64) }), freeBytes: plenty }),
     (error: unknown) => error instanceof InstallError && error.code === 'checksum_mismatch',
   );
-  assert.equal(fs.existsSync(kelpieDictationDir(dataDir)), false);
+  assert.equal(fs.existsSync(waywardDictationDir(dataDir)), false);
 });
 
 test('not enough disk space fails before downloading', async () => {
@@ -206,12 +207,12 @@ function fakeInstall(dir: string, model: DictationModel = DICTATION_EN) {
   }
 }
 
-test('resolve prefers the 0.6B, then the Kelpie 110M, then Minnow, else reports what is missing', () => {
+test('resolve prefers the 0.6B, then the Wayward 110M, then Minnow, else reports what is missing', () => {
   const vadPath = path.join(tmp, 'vad.onnx');
   fs.writeFileSync(vadPath, 'vad');
   const dataDir = path.join(tmp, 'resolve-data');
   const minnowDir = path.join(tmp, 'minnow', 'dictation-en');
-  const upgrade = { model: 'dictation-en-0.6b', installDir: kelpieDictationDir(dataDir), downloadBytes: DICTATION_EN_06B.archive.bytes };
+  const upgrade = { model: 'dictation-en-0.6b', installDir: waywardDictationDir(dataDir), downloadBytes: DICTATION_EN_06B.archive.bytes };
 
   const none = resolveVoiceModels({ dataDir, minnowDir, vadPath });
   assert.equal(none.status, 'missing');
@@ -223,18 +224,18 @@ test('resolve prefers the 0.6B, then the Kelpie 110M, then Minnow, else reports 
   const minnow = resolveVoiceModels({ dataDir, minnowDir, vadPath });
   assert.deepEqual(minnow, { status: 'ready', source: 'minnow', model: 'dictation-en', models: { dictationDir: minnowDir, vadPath }, upgrade });
 
-  const small = kelpieDictationDir(dataDir, DICTATION_EN_110M);
+  const small = waywardDictationDir(dataDir, DICTATION_EN_110M);
   fakeInstall(small, DICTATION_EN_110M);
-  const kelpieSmall = resolveVoiceModels({ dataDir, minnowDir, vadPath });
-  assert.deepEqual(kelpieSmall, { status: 'ready', source: 'kelpie', model: 'dictation-en', models: { dictationDir: small, vadPath }, upgrade });
+  const waywardSmall = resolveVoiceModels({ dataDir, minnowDir, vadPath });
+  assert.deepEqual(waywardSmall, { status: 'ready', source: 'wayward', model: 'dictation-en', models: { dictationDir: small, vadPath }, upgrade });
 
-  fakeInstall(kelpieDictationDir(dataDir));
-  const kelpie = resolveVoiceModels({ dataDir, minnowDir, vadPath });
-  assert.deepEqual(kelpie, { status: 'ready', source: 'kelpie', model: 'dictation-en-0.6b', models: { dictationDir: kelpieDictationDir(dataDir), vadPath } });
+  fakeInstall(waywardDictationDir(dataDir));
+  const wayward = resolveVoiceModels({ dataDir, minnowDir, vadPath });
+  assert.deepEqual(wayward, { status: 'ready', source: 'wayward', model: 'dictation-en-0.6b', models: { dictationDir: waywardDictationDir(dataDir), vadPath } });
 
   // 110M files in the 0.6B's folder do not count as the 0.6B.
   const mixed = path.join(tmp, 'resolve-mixed');
-  fakeInstall(kelpieDictationDir(mixed), DICTATION_EN_110M);
+  fakeInstall(waywardDictationDir(mixed), DICTATION_EN_110M);
   assert.equal(resolveVoiceModels({ dataDir: mixed, minnowDir: null, vadPath }).status, 'missing');
 
   const noVad = resolveVoiceModels({ dataDir, minnowDir, vadPath: path.join(tmp, 'nope.onnx') });
@@ -251,38 +252,38 @@ test('each language family has its model; another language runs on English until
   const dataDir = path.join(tmp, 'resolve-lang');
   const none = resolveVoiceModels({ dataDir, minnowDir: null, vadPath, model: DICTATION_MULTI });
   assert.ok(none.status === 'missing' && none.downloadBytes === DICTATION_MULTI.archive.bytes && none.installDir.endsWith('dictation-multi'));
-  fakeInstall(kelpieDictationDir(dataDir));
+  fakeInstall(waywardDictationDir(dataDir));
   const fallback = resolveVoiceModels({ dataDir, minnowDir: null, vadPath, model: DICTATION_MULTI });
   assert.ok(fallback.status === 'ready' && fallback.model === 'dictation-en-0.6b' && fallback.upgrade?.model === 'dictation-multi');
   assert.equal(fallback.status === 'ready' && fallback.models.dictationKind, undefined);
-  fakeInstall(kelpieDictationDir(dataDir, DICTATION_MULTI), DICTATION_MULTI);
+  fakeInstall(waywardDictationDir(dataDir, DICTATION_MULTI), DICTATION_MULTI);
   const multi = resolveVoiceModels({ dataDir, minnowDir: null, vadPath, model: DICTATION_MULTI });
   assert.ok(multi.status === 'ready' && multi.model === 'dictation-multi' && !multi.upgrade && multi.models.dictationKind === 'qwen3');
-  fakeInstall(kelpieDictationDir(dataDir, DICTATION_EU), DICTATION_EU);
+  fakeInstall(waywardDictationDir(dataDir, DICTATION_EU), DICTATION_EU);
   const eu = resolveVoiceModels({ dataDir, minnowDir: null, vadPath, model: DICTATION_EU });
   assert.ok(eu.status === 'ready' && eu.model === 'dictation-eu' && eu.models.dictationKind === undefined);
-  fakeInstall(kelpieDictationDir(dataDir, DICTATION_ASIA), DICTATION_ASIA);
+  fakeInstall(waywardDictationDir(dataDir, DICTATION_ASIA), DICTATION_ASIA);
   const asia = resolveVoiceModels({ dataDir, minnowDir: null, vadPath, model: DICTATION_ASIA });
   assert.ok(asia.status === 'ready' && asia.model === 'dictation-asia' && asia.models.dictationKind === 'dolphin');
 });
 
 test('a truncated model file does not count as installed', () => {
   const dataDir = path.join(tmp, 'resolve-truncated');
-  const dir = kelpieDictationDir(dataDir);
+  const dir = waywardDictationDir(dataDir);
   fakeInstall(dir);
   fs.truncateSync(path.join(dir, 'encoder.int8.onnx'), 10);
   const result = resolveVoiceModels({ dataDir, minnowDir: null, vadPath: bundledVadPath() });
   assert.equal(result.status, 'missing');
 });
 
-test('the bundled VAD is the pinned Silero file, and KELPIE_VAD_PATH overrides it', async () => {
+test('the bundled VAD is the pinned Silero file, and WAYWARD_VAD_PATH overrides it', async () => {
   const vad = bundledVadPath();
   assert.ok(vad.endsWith(path.join('packages', 'voice', 'resources', 'silero_vad.onnx')));
   assert.equal(await hashFile(vad), VAD_SHA256);
-  process.env.KELPIE_VAD_PATH = '/opt/kelpie/silero_vad.onnx';
+  process.env.WAYWARD_VAD_PATH = '/opt/wayward/silero_vad.onnx';
   try {
-    assert.equal(bundledVadPath(), '/opt/kelpie/silero_vad.onnx');
+    assert.equal(bundledVadPath(), '/opt/wayward/silero_vad.onnx');
   } finally {
-    delete process.env.KELPIE_VAD_PATH;
+    delete process.env.WAYWARD_VAD_PATH;
   }
 });

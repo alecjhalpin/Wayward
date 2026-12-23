@@ -1,5 +1,6 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * App log at ~/Library/Logs/Kelpie/app.log (Windows: %LOCALAPPDATA%\Kelpie\Logs,
+ * App log at ~/Library/Logs/Wayward/app.log (Windows: %LOCALAPPDATA%\Wayward\Logs,
  * non-roaming; main.ts points app.getPath('logs') there too), rotated at 5 MB
  * (app.1.log … app.3.log). Synchronous appends: the volume is low and a crash
  * must not lose the last lines.
@@ -16,12 +17,12 @@ const KEEP = 3;
 
 export const LOG_DIR =
   process.platform === 'win32'
-    ? path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'Kelpie', 'Logs')
-    : path.join(os.homedir(), 'Library', 'Logs', 'Kelpie');
+    ? path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'Wayward', 'Logs')
+    : path.join(os.homedir(), 'Library', 'Logs', 'Wayward');
 export const LOG_PATH = path.join(LOG_DIR, 'app.log');
 
 let size = -1;
-let echo = !!process.env.KELPIE_LOG_STDERR || !process.env.KELPIE_PACKAGED;
+let echo = !!process.env.WAYWARD_LOG_STDERR || !process.env.WAYWARD_PACKAGED;
 
 function ensure(): void {
   if (size >= 0) return;

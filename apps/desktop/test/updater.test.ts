@@ -1,7 +1,8 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Self-update logic that runs without Electron or the network: versions,
  * the status reducer, when to check, prompt and install, notes and errors,
- * prefs sanitizing, the KelpieDriver refresh plan and the update feed files.
+ * prefs sanitizing, the WaywardDriver refresh plan and the update feed files.
  */
 
 import assert from 'node:assert/strict';
@@ -67,36 +68,37 @@ describe('versions', () => {
   });
 
   it('links to the release page on github.com only', () => {
-    assert.equal(releasePageUrl('0.2.0'), 'https://github.com/HenriGrimm/Kelpie/releases/tag/v0.2.0');
-    assert.equal(releasePageUrl('v0.2.0'), 'https://github.com/HenriGrimm/Kelpie/releases/tag/v0.2.0');
-    assert.equal(releasePageUrl('../../evil'), 'https://github.com/HenriGrimm/Kelpie/releases');
-    assert.equal(releasePageUrl(null), 'https://github.com/HenriGrimm/Kelpie/releases');
+    assert.equal(releasePageUrl('0.2.0'), 'https://github.com/alecjhalpin/Wayward/releases/tag/v0.2.0');
+    assert.equal(releasePageUrl('v0.2.0'), 'https://github.com/alecjhalpin/Wayward/releases/tag/v0.2.0');
+    assert.equal(releasePageUrl('../../evil'), 'https://github.com/alecjhalpin/Wayward/releases');
+    assert.equal(releasePageUrl(null), 'https://github.com/alecjhalpin/Wayward/releases');
   });
 });
 
 describe('support', () => {
-  const signed = 'Executable=/Applications/Kelpie.app/Contents/MacOS/Kelpie\nAuthority=Developer ID Application: Henri Grimm (9JX6P6RFB6)\nAuthority=Developer ID Certification Authority\nTeamIdentifier=9JX6P6RFB6';
-  const opts = { packaged: true, platform: 'darwin', execPath: '/Applications/Kelpie.app/Contents/MacOS/Kelpie', codesignOutput: () => signed };
+  const signed = 'Executable=/Applications/Wayward.app/Contents/MacOS/Wayward\nAuthority=Developer ID Application: Test Fixture (TEST123456)\nAuthority=Developer ID Certification Authority\nTeamIdentifier=TEST123456';
+  const opts = { packaged: true, platform: 'darwin', execPath: '/Applications/Wayward.app/Contents/MacOS/Wayward', codesignOutput: () => signed };
 
   it('needs a packaged, Developer ID signed app outside the DMG', () => {
-    assert.equal(updateSupport(opts), null);
+    assert.equal(updateSupport(opts), 'unsigned');
     assert.equal(updateSupport({ ...opts, packaged: false }), 'dev');
     assert.equal(updateSupport({ ...opts, platform: 'linux' }), 'platform');
-    assert.equal(updateSupport({ ...opts, execPath: '/Volumes/Kelpie/Kelpie.app/Contents/MacOS/Kelpie' }), 'not-installed');
-    assert.equal(updateSupport({ ...opts, execPath: '/private/var/folders/x/AppTranslocation/ABC/d/Kelpie.app/Contents/MacOS/Kelpie' }), 'not-installed');
+    assert.equal(updateSupport({ ...opts, execPath: '/Volumes/Wayward/Wayward.app/Contents/MacOS/Wayward' }), 'not-installed');
+    assert.equal(updateSupport({ ...opts, execPath: '/private/var/folders/x/AppTranslocation/ABC/d/Wayward.app/Contents/MacOS/Wayward' }), 'not-installed');
     assert.equal(updateSupport({ ...opts, codesignOutput: () => 'Signature=adhoc\nTeamIdentifier=not set' }), 'unsigned');
   });
 
   it('reads codesign output: a Developer ID from the release team', () => {
-    assert.equal(isReleaseSigned(signed), true);
+    assert.equal(isReleaseSigned(signed, ''), false);
+    assert.equal(isReleaseSigned(signed, 'TEST123456'), true);
     assert.equal(isReleaseSigned('Signature=adhoc'), false);
-    assert.equal(isReleaseSigned('Authority=Apple Development: someone\nTeamIdentifier=9JX6P6RFB6'), false);
+    assert.equal(isReleaseSigned('Authority=Apple Development: someone\nTeamIdentifier=TEST123456', 'TEST123456'), false);
     // A fork signed by another team could never install our updates.
-    assert.equal(isReleaseSigned('Authority=Developer ID Application: Someone Else (ABCDE12345)\nTeamIdentifier=ABCDE12345'), false);
+    assert.equal(isReleaseSigned('Authority=Developer ID Application: Someone Else (ABCDE12345)\nTeamIdentifier=ABCDE12345', 'TEST123456'), false);
   });
 
   it('on Windows, needs a copy the installer put in place (not the portable zip)', () => {
-    const win = { packaged: true, platform: 'win32', execPath: 'C:\\Users\\a\\AppData\\Local\\Programs\\Kelpie\\Kelpie.exe', codesignOutput: () => assert.fail('no codesign on Windows') };
+    const win = { packaged: true, platform: 'win32', execPath: 'C:\\Users\\a\\AppData\\Local\\Programs\\Wayward\\Wayward.exe', codesignOutput: () => assert.fail('no codesign on Windows') };
     assert.equal(updateSupport({ ...win, windowsInstalled: () => true }), null);
     assert.equal(updateSupport({ ...win, windowsInstalled: () => false }), 'not-installed');
     assert.equal(updateSupport(win), 'not-installed');
@@ -122,7 +124,7 @@ describe('status reducer', () => {
     assert.equal(s.state, 'downloading');
     assert.equal(s.version, '0.2.0');
     assert.equal(s.percent, 42);
-    assert.equal(s.releaseUrl, 'https://github.com/HenriGrimm/Kelpie/releases/tag/v0.2.0');
+    assert.equal(s.releaseUrl, 'https://github.com/alecjhalpin/Wayward/releases/tag/v0.2.0');
     const ready = reduceUpdateStatus(s, { kind: 'downloaded', version: '0.2.0', notes: null, at: 3 });
     assert.equal(ready.state, 'ready');
     assert.equal(ready.notes, 'Faster.');
@@ -204,7 +206,7 @@ describe('when to check', () => {
 describe('when to prompt and install', () => {
   const ready = base({ state: 'ready', version: '0.2.0' });
 
-  it('prompts once, only while Kelpie is idle and the HUD is hidden', () => {
+  it('prompts once, only while Wayward is idle and the HUD is hidden', () => {
     assert.equal(nextUpdateStep({ status: ready, promptedVersion: null, busy: false, hudHidden: true }), 'prompt');
     assert.equal(nextUpdateStep({ status: ready, promptedVersion: null, busy: true, hudHidden: true }), 'wait');
     assert.equal(nextUpdateStep({ status: ready, promptedVersion: null, busy: false, hudHidden: false }), 'wait');
@@ -229,7 +231,7 @@ describe('when to prompt and install', () => {
 
 describe('release notes', () => {
   const feedHtml =
-    '<h2>What&#39;s Changed</h2><ul><li>Faster wake word by <a href="https://github.com/x">@henri</a> in <a href="https://github.com/HenriGrimm/Kelpie/pull/12">https://github.com/HenriGrimm/Kelpie/pull/12</a></li><li>Fix the &amp; key in Safari</li></ul><p><strong>Full Changelog</strong>: <a href="https://github.com/HenriGrimm/Kelpie/compare/v0.1.0...v0.2.0">https://github.com/HenriGrimm/Kelpie/compare/v0.1.0...v0.2.0</a></p>';
+    '<h2>What&#39;s Changed</h2><ul><li>Faster wake word by <a href="https://github.com/x">@henri</a> in <a href="https://github.com/alecjhalpin/Wayward/pull/12">https://github.com/alecjhalpin/Wayward/pull/12</a></li><li>Fix the &amp; key in Safari</li></ul><p><strong>Full Changelog</strong>: <a href="https://github.com/alecjhalpin/Wayward/compare/v0.1.0...v0.2.0">https://github.com/alecjhalpin/Wayward/compare/v0.1.0...v0.2.0</a></p>';
 
   it('turns GitHub’s HTML notes into text', () => {
     const text = releaseNotesToText(feedHtml)!;
@@ -255,9 +257,9 @@ describe('errors', () => {
     assert.match(friendlyUpdateError(new Error('net::ERR_INTERNET_DISCONNECTED')), /reach GitHub/);
     assert.match(friendlyUpdateError(Object.assign(new Error('getaddrinfo ENOTFOUND github.com'), { code: 'ENOTFOUND' })), /reach GitHub/);
     assert.match(friendlyUpdateError(Object.assign(new Error('Cannot find latest-mac.yml in the latest release artifacts'), { code: 'ERR_UPDATER_CHANNEL_FILE_NOT_FOUND' })), /no Mac update files/);
-    assert.match(friendlyUpdateError(Object.assign(new Error('No published versions on GitHub'), { code: 'ERR_UPDATER_NO_PUBLISHED_VERSIONS' })), /No Kelpie release/);
+    assert.match(friendlyUpdateError(Object.assign(new Error('No published versions on GitHub'), { code: 'ERR_UPDATER_NO_PUBLISHED_VERSIONS' })), /No Wayward release/);
     assert.match(friendlyUpdateError(new Error('sha512 checksum mismatch, expected abc, got def')), /damaged/);
-    assert.match(friendlyUpdateError(new Error('Code signature at URL file:///… did not pass validation: code failed to satisfy specified code requirement(s)')), /isn’t signed by Kelpie’s developer/);
+    assert.match(friendlyUpdateError(new Error('Code signature at URL file:///… did not pass validation: code failed to satisfy specified code requirement(s)')), /isn’t signed by Wayward’s developer/);
     assert.match(friendlyUpdateError(new Error('Cannot update while running on a read-only volume'), 'darwin'), /Applications/);
     assert.match(friendlyUpdateError(Object.assign(new Error('Cannot find latest.yml in the latest release artifacts'), { code: 'ERR_UPDATER_CHANNEL_FILE_NOT_FOUND' }), 'win32'), /no Windows update files/);
     assert.match(friendlyUpdateError(Object.assign(new Error('spawn EACCES'), { code: 'EACCES' }), 'win32'), /installer/);
@@ -292,7 +294,7 @@ describe('prefs', () => {
 
   it('checks for updates by default and remembers the choice and the last version', () => {
     assert.equal(DEFAULT_PREFS.autoUpdate, true);
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kelpie-prefs-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wayward-prefs-'));
     try {
       const store = new PrefsStore(dir);
       assert.equal(store.prefs.autoUpdate, true);
@@ -313,7 +315,7 @@ describe('prefs', () => {
   });
 });
 
-describe('KelpieDriver after an update', () => {
+describe('WaywardDriver after an update', () => {
   const h1 = 'a'.repeat(64);
   const h2 = 'b'.repeat(64);
 
@@ -335,16 +337,16 @@ describe('KelpieDriver after an update', () => {
 
 describe('update feed files', () => {
   it('writes a latest-mac.yml that electron-updater reads back', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kelpie-feed-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wayward-feed-'));
     try {
-      const zip = path.join(dir, 'Kelpie-0.2.0-arm64.zip');
+      const zip = path.join(dir, 'Wayward-0.2.0-arm64.zip');
       fs.writeFileSync(zip, crypto.randomBytes(4096));
       const yml = writeLatestMacYml(zip, '0.2.0', new Date('2026-12-17T10:00:00Z'));
       assert.equal(path.basename(yml), 'latest-mac.yml');
-      const info = parseUpdateInfo(fs.readFileSync(yml, 'utf8'), 'latest-mac.yml', new URL('https://github.com/HenriGrimm/Kelpie/releases/download/v0.2.0/latest-mac.yml'));
+      const info = parseUpdateInfo(fs.readFileSync(yml, 'utf8'), 'latest-mac.yml', new URL('https://github.com/alecjhalpin/Wayward/releases/download/v0.2.0/latest-mac.yml'));
       assert.equal(info.version, '0.2.0');
       assert.equal(info.files.length, 1);
-      assert.equal(info.files[0]!.url, 'Kelpie-0.2.0-arm64.zip');
+      assert.equal(info.files[0]!.url, 'Wayward-0.2.0-arm64.zip');
       assert.equal(info.files[0]!.sha512, sha512Base64(zip));
       assert.equal(info.files[0]!.size, 4096);
       assert.equal(info.releaseDate, '2026-12-17T10:00:00.000Z');
@@ -357,31 +359,31 @@ describe('update feed files', () => {
 
   it('keeps version strings strings and refuses bad entries', () => {
     const sha = crypto.createHash('sha512').update('x').digest('base64');
-    const yml = latestMacYml({ version: '1.0.0', zipName: 'Kelpie-1.0.0-arm64.zip', sha512: sha, size: 1, releaseDate: '2026-12-17T10:00:00.000Z' });
+    const yml = latestMacYml({ version: '1.0.0', zipName: 'Wayward-1.0.0-arm64.zip', sha512: sha, size: 1, releaseDate: '2026-12-17T10:00:00.000Z' });
     assert.match(yml, /^version: '1\.0\.0'$/m);
-    assert.throws(() => latestMacYml({ version: '1.0', zipName: 'Kelpie.zip', sha512: sha, size: 1, releaseDate: '' }), /version/);
-    assert.throws(() => latestMacYml({ version: '1.0.0', zipName: 'dir/Kelpie.zip', sha512: sha, size: 1, releaseDate: '' }), /zip name/);
-    assert.throws(() => latestMacYml({ version: '1.0.0', zipName: 'Kelpie 1.zip', sha512: sha, size: 1, releaseDate: '' }), /zip name/);
-    assert.throws(() => latestMacYml({ version: '1.0.0', zipName: 'Kelpie.zip', sha512: 'abc', size: 1, releaseDate: '' }), /sha512/);
-    assert.throws(() => latestMacYml({ version: '1.0.0', zipName: 'Kelpie.zip', sha512: sha, size: 0, releaseDate: '' }), /size/);
+    assert.throws(() => latestMacYml({ version: '1.0', zipName: 'Wayward.zip', sha512: sha, size: 1, releaseDate: '' }), /version/);
+    assert.throws(() => latestMacYml({ version: '1.0.0', zipName: 'dir/Wayward.zip', sha512: sha, size: 1, releaseDate: '' }), /zip name/);
+    assert.throws(() => latestMacYml({ version: '1.0.0', zipName: 'Wayward 1.zip', sha512: sha, size: 1, releaseDate: '' }), /zip name/);
+    assert.throws(() => latestMacYml({ version: '1.0.0', zipName: 'Wayward.zip', sha512: 'abc', size: 1, releaseDate: '' }), /sha512/);
+    assert.throws(() => latestMacYml({ version: '1.0.0', zipName: 'Wayward.zip', sha512: sha, size: 0, releaseDate: '' }), /size/);
   });
 
   it('writes a Windows latest.yml naming the installer, that electron-updater reads back', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kelpie-feed-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wayward-feed-'));
     try {
-      const exe = path.join(dir, 'Kelpie-Setup-0.2.0-x64.exe');
+      const exe = path.join(dir, 'Wayward-Setup-0.2.0-x64.exe');
       fs.writeFileSync(exe, crypto.randomBytes(2048));
       const yml = writeLatestWindowsYml(exe, '0.2.0', new Date('2026-12-17T10:00:00Z'));
       assert.equal(path.basename(yml), 'latest.yml');
-      const info = parseUpdateInfo(fs.readFileSync(yml, 'utf8'), 'latest.yml', new URL('https://github.com/HenriGrimm/Kelpie/releases/download/v0.2.0/latest.yml'));
+      const info = parseUpdateInfo(fs.readFileSync(yml, 'utf8'), 'latest.yml', new URL('https://github.com/alecjhalpin/Wayward/releases/download/v0.2.0/latest.yml'));
       assert.equal(info.version, '0.2.0');
       assert.equal(info.files.length, 1);
-      assert.equal(info.files[0]!.url, 'Kelpie-Setup-0.2.0-x64.exe');
+      assert.equal(info.files[0]!.url, 'Wayward-Setup-0.2.0-x64.exe');
       assert.equal(info.files[0]!.sha512, sha512Base64(exe));
       assert.equal(info.files[0]!.size, 2048);
       const sha = sha512Base64(exe);
-      assert.throws(() => latestWindowsYml({ version: '0.2.0', installerName: 'Kelpie.zip', sha512: sha, size: 1, releaseDate: '' }), /installer name/);
-      assert.throws(() => latestWindowsYml({ version: '0.2.0', installerName: 'Kelpie Setup.exe', sha512: sha, size: 1, releaseDate: '' }), /installer name/);
+      assert.throws(() => latestWindowsYml({ version: '0.2.0', installerName: 'Wayward.zip', sha512: sha, size: 1, releaseDate: '' }), /installer name/);
+      assert.throws(() => latestWindowsYml({ version: '0.2.0', installerName: 'Wayward Setup.exe', sha512: sha, size: 1, releaseDate: '' }), /installer name/);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -389,8 +391,8 @@ describe('update feed files', () => {
 
   it('names the cache folder in app-update.yml', () => {
     const yml = appUpdateYml();
-    assert.match(yml, /^updaterCacheDirName: 'kelpie-updater'$/m);
-    assert.match(yml, /^owner: 'HenriGrimm'$/m);
-    assert.match(yml, /^repo: 'Kelpie'$/m);
+    assert.match(yml, /^updaterCacheDirName: 'wayward-updater'$/m);
+    assert.match(yml, /^owner: 'alecjhalpin'$/m);
+    assert.match(yml, /^repo: 'Wayward'$/m);
   });
 });

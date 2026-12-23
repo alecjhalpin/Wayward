@@ -1,15 +1,16 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Wake word matching on transcripts.
  *
- * Kelpie keeps the mic on and answers when an utterance starts with its name
- * ("Kelpie, open Safari", "Hey Kelpie … what's on my calendar"). There is no
+ * Wayward keeps the mic on and answers when an utterance starts with its name
+ * ("Wayward, open Safari", "Hey Wayward … what's on my calendar"). There is no
  * separate keyword-spotting model: the dictation model already transcribes
  * every utterance the VAD hears, and the name is a recognition hotword, so the
  * transcript is the signal. Matching is fuzzy because a made-up name comes back
- * in many spellings ("kelpy", "kelp e", "kelpi").
+ * in many spellings ("wayword", "way ward", "waywrd").
  *
  * The name must open the utterance (after at most a greeting and a filler), so
- * a sentence that merely mentions Kelpie in the middle never wakes it.
+ * a sentence that merely mentions Wayward in the middle never wakes it.
  */
 
 import { nameVariants, normalize as normalizeWord, spoken, spokenWords, type SpokenWord } from './lang.ts';
@@ -54,7 +55,7 @@ function allowance(len: number): number {
   return 2;
 }
 
-/** Rough sound-alike folding so "kelpy"/"kelpie"/"kelpi" and "c"/"k" meet. */
+/** Rough sound-alike folding so "wayword"/"wayward"/"waywrd" and "c"/"k" meet. */
 function fold(s: string): string {
   return s
     .replace(/ph/g, 'f')
@@ -64,7 +65,7 @@ function fold(s: string): string {
     .replace(/(.)\1+/g, '$1');
 }
 
-/** Han, kana and Hangul: each character carries a syllable, so one wrong one in three is a near miss ("泰尔皮"). */
+/** Han, kana and Hangul: each character carries a syllable, so one wrong one in three is a near miss ("泰沃德"). */
 const SYLLABIC = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 
 /** Edit distance after folding, or null when too far to count as the name. */
@@ -85,12 +86,12 @@ function distance(heard: string, want: string): number | null {
 export function wakeWords(wakeWord: string): string[] {
   const ws = words(wakeWord).map((w) => w.norm);
   while (ws.length > 1 && isGreeting(ws[0])) ws.shift();
-  // A name written without spaces ("凯尔皮") is one word, however the segmenter splits it.
+  // A name written without spaces ("威沃德") is one word, however the segmenter splits it.
   if (ws.length > 1 && ws.every((w) => SYLLABIC.test(w))) return [ws.join('')];
   return ws;
 }
 
-/** True when `w` is heard for a one-word name, or how the chosen language writes it ("ケルピー"). */
+/** True when `w` is heard for a one-word name, or how the chosen language writes it ("ウェイワード"). */
 function isNameWord(w: string, name?: string): boolean {
   if (!name) return false;
   return nameVariants(name).some((variant) => {
@@ -101,14 +102,14 @@ function isNameWord(w: string, name?: string): boolean {
 
 /**
  * Tries to match `name` (normalized words) at word index `i`, allowing one
- * name word to arrive split in two ("kelp e"). Returns the index after it.
+ * name word to arrive split in two ("way ward"). Returns the index after it.
  */
 function matchAt(ws: Word[], i: number, name: string[]): number | null {
   let k = i;
   for (const part of name) {
     if (k >= ws.length) return null;
     if (SYLLABIC.test(part)) {
-      // Written without spaces, the segmenter may split the name ("凯尔 皮"): join up to its length in words.
+      // Written without spaces, the segmenter may split the name ("威沃 德"): join up to its length in words.
       let joined = '';
       let end: number | null = null;
       for (let j = k; j < ws.length && joined.length < part.length + 1; j += 1) {
@@ -121,7 +122,7 @@ function matchAt(ws: Word[], i: number, name: string[]): number | null {
     }
     const one = distance(ws[k].norm, part);
     const two = k + 1 < ws.length ? distance(ws[k].norm + ws[k + 1].norm, part) : null;
-    // "kelp e": the joined pair is closer than "kelp" alone.
+    // "way ward": the joined pair is closer than "way" alone.
     const fragment = k + 1 < ws.length && ws[k + 1].norm.length <= 2;
     if (two !== null && (one === null || two < one || (two === one && fragment))) k += 2;
     else if (one !== null) k += 1;
@@ -132,7 +133,7 @@ function matchAt(ws: Word[], i: number, name: string[]): number | null {
 
 export function matchWake(text: string, wakeWord: string): WakeMatch | null {
   const ws = words(text);
-  // Skip at most one filler and one greeting before the name: "uh, hey Kelpie".
+  // Skip at most one filler and one greeting before the name: "uh, hey Wayward".
   const starts = [0];
   let i = 0;
   if (i < ws.length && isFiller(ws[i].norm)) starts.push(++i);
@@ -191,7 +192,7 @@ const STOP_TAIL = new Set(['it', 'that', 'now', 'please', 'right', 'there']);
 
 /**
  * Spoken control words: acted on at once, and allowed while a task is running.
- * `name` (the wake word) may open or close a stop ("Kelpie, stop", "stop Kelpie").
+ * `name` (the wake word) may open or close a stop ("Wayward, stop", "stop Wayward").
  */
 export function controlWord(text: string, name?: string): 'stop' | 'pause' | 'resume' | 'sleep' | null {
   const t = words(text).map((w) => w.norm).join(' ');
@@ -207,7 +208,7 @@ export function controlWord(text: string, name?: string): 'stop' | 'pause' | 're
 /**
  * The chosen language's control words: the whole utterance is one of its
  * phrases, perhaps with the name before or after it and said twice
- * ("stopp, stopp", "Kelpie, 停下来").
+ * ("stopp, stopp", "Wayward, 停下来").
  */
 function spokenControl(text: string, name?: string): 'stop' | 'pause' | 'resume' | 'sleep' | null {
   const { sets } = spoken();
@@ -242,7 +243,7 @@ export function hasStopWord(text: string): boolean {
 /**
  * "Stop" said the way people say it to a machine that keeps going: repeated
  * ("stop, stop"), with a lead-in ("no, stop", "okay stop it") or with the
- * name ("stop Kelpie"); or one word misheard for it ("Stock.").
+ * name ("stop Wayward"); or one word misheard for it ("Stock.").
  */
 function isStop(t: string, name?: string): boolean {
   let ws = t.split(' ').filter(Boolean);
@@ -260,7 +261,7 @@ const LIVE_STOP_EXTRA = new Set(['no', 'ok', 'okay', 'hey', 'oh', 'wait', 'pleas
 /**
  * "Stop" in the live words of an utterance (a partial), where acting early
  * must not misfire: only the word itself ("stop", "no, stop", "okay stop it",
- * "Kelpie, stop"), never a mishearing ("shop") or "cancel", which a partial
+ * "Wayward, stop"), never a mishearing ("shop") or "cancel", which a partial
  * often turns out to be the start of something else ("cancel my 3 pm").
  */
 export function liveStop(text: string, name?: string): boolean {
@@ -274,7 +275,7 @@ export function liveStop(text: string, name?: string): boolean {
 
 /**
  * A long utterance (often someone else talking, or a TV) with an unmistakable
- * stop in it: "stop, stop" or "Kelpie, stop" / "stop, Kelpie", anywhere, since
+ * stop in it: "stop, stop" or "Wayward, stop" / "stop, Wayward", anywhere, since
  * the other talker's words keep coming after it. One "stop" in a sentence
  * ("… at the next stop") doesn't count.
  */

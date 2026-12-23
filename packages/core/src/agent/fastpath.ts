@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Fast paths (PLAN §3.4.6): requests that map to actions with no LLM call.
  * Every fast-path action still goes through the safety classifier.
@@ -19,7 +20,7 @@ const REVERSE_DNS = /^(com|org|net|io|dev|app|us|co|ru|de|uk|company|md|notion)\
 const DOMAIN = /^(?:https?:\/\/)?((?:[a-z0-9-]+\.)+[a-z]{2,})(\/\S*)?$/i;
 
 export function matchFastPath(request: string): FastPath | null {
-  const text = strip(request).replace(/^(?:please|hey kelpie,?|kelpie,?)\s+/i, '');
+  const text = strip(request).replace(/^(?:please|hey wayward,?|wayward,?)\s+/i, '');
   let m: RegExpExecArray | null;
 
   if ((m = /^(?:go to|open|visit|browse to)\s+(\S+)$/i.exec(text)) && DOMAIN.test(m[1]) && !REVERSE_DNS.test(m[1])) {

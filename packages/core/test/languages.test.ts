@@ -1,4 +1,5 @@
-process.env.KELPIE_PLATFORM ??= 'darwin';
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
+process.env.WAYWARD_PLATFORM ??= 'darwin';
 
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,9 +7,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { LANGUAGES, languageInfo, resolveLanguage } from '@kelpie/protocol';
+import { LANGUAGES, languageInfo, resolveLanguage } from '@wayward/protocol';
 import { firstUserMessage } from '../src/agent/prompt.ts';
-import { plainYes, systemLocales, voiceApproval } from '../src/kelpie.ts';
+import { plainYes, systemLocales, voiceApproval } from '../src/wayward.ts';
 import { IRREVERSIBLE_WORDS, matchRiskWord, NOTABLE_WORDS } from '../src/safety/lists.ts';
 import { SettingsStore } from '../src/store.ts';
 import { compact, setSpokenLanguage, spokenWords, VOCAB_CODES, vocabFor } from '../src/voice/lang.ts';
@@ -18,7 +19,7 @@ afterEach(() => setSpokenLanguage('en'));
 
 // ── Choosing the language ───────────────────────────────────────────────────
 
-test('the language is the setting, else the first system language Kelpie speaks, else English', () => {
+test('the language is the setting, else the first system language Wayward speaks, else English', () => {
   assert.equal(resolveLanguage('de', ['fr-FR']).code, 'de');
   assert.equal(resolveLanguage('auto', ['nb-NO', 'pt-BR', 'en-US']).code, 'pt');
   assert.equal(resolveLanguage('auto', ['zh-Hans-CN']).code, 'zh');
@@ -42,17 +43,17 @@ test('every language has its own stop, yes and no words, and a model hint where 
   for (const code of VOCAB_CODES) assert.ok(languageInfo(code), `${code} is a listed language`);
 });
 
-test('system locales come from Kelpie.app first, then the environment', () => {
-  const locales = systemLocales({ KELPIE_LOCALES: 'de-DE,en-US', LANG: 'fr_FR.UTF-8' });
+test('system locales come from Wayward.app first, then the environment', () => {
+  const locales = systemLocales({ WAYWARD_LOCALES: 'de-DE,en-US', LANG: 'fr_FR.UTF-8' });
   assert.deepEqual(locales.slice(0, 3), ['de-DE', 'en-US', 'fr_FR']);
   assert.ok(!systemLocales({ LANG: 'C.UTF-8' }).includes('C'));
 });
 
 test('settings saved before languages existed keep English; new installs follow the system', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kelpie-lang-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wayward-lang-'));
   fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ onboarded: true }));
   assert.equal(new SettingsStore(dir).get().language, 'en');
-  const fresh = fs.mkdtempSync(path.join(os.tmpdir(), 'kelpie-lang-'));
+  const fresh = fs.mkdtempSync(path.join(os.tmpdir(), 'wayward-lang-'));
   assert.equal(new SettingsStore(fresh).get().language, 'auto');
   fs.writeFileSync(path.join(fresh, 'settings.json'), JSON.stringify({ onboarded: true, language: 'klingon' }));
   assert.equal(new SettingsStore(fresh).get().language, 'auto');
@@ -61,7 +62,7 @@ test('settings saved before languages existed keep English; new installs follow 
 // ── Words ───────────────────────────────────────────────────────────────────
 
 test('Chinese, Japanese and Thai are split into words; spaced scripts split on spaces', () => {
-  assert.deepEqual(spokenWords('Kelpie，打开微信').map((w) => w.norm)[0], 'kelpie');
+  assert.deepEqual(spokenWords('Wayward，打开微信').map((w) => w.norm)[0], 'wayward');
   assert.ok(spokenWords('打开微信').length >= 2);
   assert.deepEqual(spokenWords("don't stop").map((w) => w.norm), ['dont', 'stop']);
   assert.equal(compact('Hör auf!'), compact('hör auf'));
@@ -69,27 +70,27 @@ test('Chinese, Japanese and Thai are split into words; spaced scripts split on s
   assert.notEqual(compact('रुको'), compact('रका'));
 });
 
-test('the name wakes Kelpie in any language, written as that language writes it', () => {
+test('the name wakes Wayward in any language, written as that language writes it', () => {
   setSpokenLanguage('de');
-  assert.equal(matchWake('Hallo Kelpie, öffne Safari', 'Kelpie')?.rest, 'Öffne Safari');
+  assert.equal(matchWake('Hallo Wayward, öffne Safari', 'Wayward')?.rest, 'Öffne Safari');
   setSpokenLanguage('zh');
-  assert.equal(matchWake('Kelpie，打开微信。', 'Kelpie')?.rest, '打开微信。');
-  assert.equal(matchWake('凯尔皮，打开Safari', 'Kelpie')?.rest, '打开Safari');
-  assert.equal(matchWake('泰尔皮，打开Safari', 'Kelpie')?.rest, '打开Safari', 'one syllable off');
-  assert.equal(matchWake('我跟凯尔皮说了', 'Kelpie'), null, 'a mention mid-sentence does not wake');
+  assert.equal(matchWake('Wayward，打开微信。', 'Wayward')?.rest, '打开微信。');
+  assert.equal(matchWake('威沃德，打开Safari', 'Wayward')?.rest, '打开Safari');
+  assert.equal(matchWake('泰沃德，打开Safari', 'Wayward')?.rest, '打开Safari', 'one syllable off');
+  assert.equal(matchWake('我跟威沃德说了', 'Wayward'), null, 'a mention mid-sentence does not wake');
   setSpokenLanguage('ja');
-  assert.equal(matchWake('ケルピー、Safariを開いて', 'Kelpie')?.rest, 'Safariを開いて');
+  assert.equal(matchWake('ウェイワード、Safariを開いて', 'Wayward')?.rest, 'Safariを開いて');
   setSpokenLanguage('ru');
-  assert.equal(matchWake('Келпи, открой Сафари', 'Kelpie')?.rest, 'Открой Сафари');
-  // A custom name is never swapped for "Kelpie"'s spellings.
-  assert.equal(matchWake('ケルピー、開いて', 'Jarvis'), null);
+  assert.equal(matchWake('Вейворд, открой Сафари', 'Wayward')?.rest, 'Открой Сафари');
+  // A custom name is never swapped for "Wayward"'s spellings.
+  assert.equal(matchWake('ウェイワード、開いて', 'Jarvis'), null);
 });
 
 test('stop, pause, resume and goodbye in the chosen language', () => {
   const cases: Array<[string, string, ReturnType<typeof controlWord>]> = [
     ['de', 'Stopp!', 'stop'],
     ['de', 'Stopp, stopp.', 'stop'],
-    ['de', 'Kelpie, hör auf.', 'stop'],
+    ['de', 'Wayward, hör auf.', 'stop'],
     ['de', 'Mach weiter.', 'resume'],
     ['de', 'Das wars.', 'sleep'],
     ['es', '¡Para!', 'stop'],
@@ -107,27 +108,27 @@ test('stop, pause, resume and goodbye in the chosen language', () => {
   ];
   for (const [code, text, want] of cases) {
     setSpokenLanguage(code);
-    assert.equal(controlWord(text, 'Kelpie'), want, `${code}: ${text}`);
+    assert.equal(controlWord(text, 'Wayward'), want, `${code}: ${text}`);
   }
   // English still works in every language.
   setSpokenLanguage('ja');
-  assert.equal(controlWord('stop', 'Kelpie'), 'stop');
+  assert.equal(controlWord('stop', 'Wayward'), 'stop');
   // Another language's words don't count.
   setSpokenLanguage('en');
-  assert.equal(controlWord('停下来', 'Kelpie'), null);
+  assert.equal(controlWord('停下来', 'Wayward'), null);
 });
 
 test('stop on the live words and inside long talk, in the chosen language', () => {
   setSpokenLanguage('de');
-  assert.ok(liveStop('Stopp', 'Kelpie'));
-  assert.ok(liveStop('Kelpie, stopp', 'Kelpie'));
-  assert.ok(!liveStop('abbrechen', 'Kelpie'), 'cancel waits for the final');
-  assert.ok(stopPair('und dann hat er gesagt stopp stopp und ging weiter', 'Kelpie'));
-  assert.ok(!stopPair('an der nächsten Haltestelle halt', 'Kelpie'));
+  assert.ok(liveStop('Stopp', 'Wayward'));
+  assert.ok(liveStop('Wayward, stopp', 'Wayward'));
+  assert.ok(!liveStop('abbrechen', 'Wayward'), 'cancel waits for the final');
+  assert.ok(stopPair('und dann hat er gesagt stopp stopp und ging weiter', 'Wayward'));
+  assert.ok(!stopPair('an der nächsten Haltestelle halt', 'Wayward'));
   assert.ok(hasStopWord('nein, stopp'));
   setSpokenLanguage('zh');
-  assert.ok(liveStop('停下来', 'Kelpie'));
-  assert.ok(!liveStop('取消', 'Kelpie'));
+  assert.ok(liveStop('停下来', 'Wayward'));
+  assert.ok(!liveStop('取消', 'Wayward'));
 });
 
 test('unfinished commands and follow-ups in the chosen language', () => {
@@ -147,7 +148,7 @@ test('yes and no to a confirm in the chosen language', () => {
   assert.ok(!plainYes('Ja, aber erst morgen.'));
   assert.equal(voiceApproval('Nein, warte.', req), false);
   assert.equal(voiceApproval('Ja, senden.', req), true, 'the verb as the risk list knows it');
-  assert.equal(voiceApproval('Ja.', req), null, 'a plain yes needs Kelpie to have asked aloud');
+  assert.equal(voiceApproval('Ja.', req), null, 'a plain yes needs Wayward to have asked aloud');
   assert.equal(voiceApproval('Ja.', { verb: 'archive', risk: 'notable' }), true);
   setSpokenLanguage('zh');
   assert.ok(plainYes('好的。'));

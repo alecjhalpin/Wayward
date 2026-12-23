@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * App-local preferences (things core doesn't own) and a mirror of the last
  * settings core reported, so the app can decide about onboarding and
@@ -7,8 +8,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import type { Settings } from '@kelpie/protocol';
-import { DEFAULT_SETTINGS } from '@kelpie/protocol';
+import type { Settings } from '@wayward/protocol';
+import { DEFAULT_SETTINGS } from '@wayward/protocol';
 
 import { validateCombo } from '../shared/hotkeys.ts';
 import type { AppPrefs } from '../shared/ipc.ts';
@@ -20,9 +21,9 @@ export const DEFAULT_PREFS: AppPrefs = { entryHotkey: 'ctrl+alt+k', autoUpdate: 
 
 /** Bookkeeping the app keeps for itself (never sent to a renderer). */
 export interface AppMeta {
-  /** The app version that last ran, to notice an update (KelpieDriver is restarted then). */
+  /** The app version that last ran, to notice an update (WaywardDriver is restarted then). */
   lastRunVersion?: string;
-  /** sha256 of the bundled com.kelpie.driver.plist at that time. */
+  /** sha256 of the bundled com.wayward.driver.plist at that time. */
   driverPlistHash?: string;
 }
 

@@ -1,12 +1,13 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Always-listening end to end with the real speech models: macOS `say`
- * speaks a scene (chatter, then "Kelpie, …", pauses, more chatter) into
+ * speaks a scene (chatter, then "Wayward, …", pauses, more chatter) into
  * 16 kHz PCM, which streams in real time through the voice engine and core's
  * VoiceListener exactly as the app's mic would feed it. Reports which
  * commands were sent, how long after the last word each was sent, and how
  * early the wake word was heard.
  *
- *   node eval/voice/ambient.ts [--wake Kelpie] [--voice Samantha] [--fast]
+ *   node eval/voice/ambient.ts [--wake Wayward] [--voice Samantha] [--fast]
  *
  * --fast streams faster than real time (timers then run compressed, so
  * latencies are not meaningful).
@@ -27,14 +28,14 @@ const arg = (name: string, fallback: string): string => {
   const i = process.argv.indexOf(`--${name}`);
   return i > 0 ? process.argv[i + 1] : fallback;
 };
-const WAKE = arg('wake', 'Kelpie');
+const WAKE = arg('wake', 'Wayward');
 const VOICE = arg('voice', 'Samantha');
 const REALTIME = !process.argv.includes('--fast');
 const RATE = 16000;
 
 type Piece = { say: string; expect?: string } | { silence: number };
 
-/** Each scene: what is said, with the command we expect Kelpie to send (if any). */
+/** Each scene: what is said, with the command we expect Wayward to send (if any). */
 const SCENES: { name: string; pieces: Piece[] }[] = [
   { name: 'plain command', pieces: [{ silence: 800 }, { say: `${WAKE}, open Safari and search for flights to Lisbon.`, expect: 'open safari and search for flights to lisbon' }, { silence: 2500 }] },
   { name: 'chatter is ignored', pieces: [{ silence: 500 }, { say: 'So I told him the meeting moved to Thursday afternoon.' }, { silence: 1200 }, { say: 'Yeah, that works for me.' }, { silence: 2000 }] },
@@ -58,7 +59,7 @@ const SCENES: { name: string; pieces: Piece[] }[] = [
   { name: 'stop is immediate', pieces: [{ silence: 500 }, { say: `${WAKE}, stop.`, expect: 'stop' }, { silence: 1500 }] },
 ];
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kelpie-ambient-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wayward-ambient-'));
 
 function say(text: string, i: number): Int16Array {
   const file = path.join(tmp, `${i}.wav`);
@@ -68,7 +69,7 @@ function say(text: string, i: number): Int16Array {
 
 const norm = (s: string): string => s.toLowerCase().replace(/[^\p{L}\p{N}' ]/gu, '').replace(/\s+/g, ' ').trim();
 
-const resolved = resolveVoiceModels({ dataDir: path.join(os.homedir(), 'Library/Application Support/Kelpie') });
+const resolved = resolveVoiceModels({ dataDir: path.join(os.homedir(), 'Library/Application Support/Wayward') });
 if (resolved.status !== 'ready') {
   console.error('speech models are not installed');
   process.exit(1);

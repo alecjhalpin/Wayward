@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
@@ -16,6 +17,7 @@ import {
 import { minnowDictationDir } from '../src/models.ts';
 import path from 'node:path';
 
+// Keep the original token segmentation fixture independent of the default wake word.
 const vocab = parseTokens(['<unk> 0', '▁k 1', 'el 2', 'p 3', 'ie 4', '▁kel 5', 'e 6', 'i 7', 'l 8', '▁K 9', '▁ 10', 'k 11', '<blk> 12'].join('\n'));
 
 test('tokens.txt parses into piece -> id', () => {
@@ -63,7 +65,7 @@ test('near misses become the hotword, keeping punctuation', () => {
 });
 
 test('exact matches keep the transcript casing', () => {
-  assert.equal(correctHotwords('kelpie, open mail', ['Kelpie']), 'kelpie, open mail');
+  assert.equal(correctHotwords('wayward, open mail', ['Wayward']), 'wayward, open mail');
 });
 
 test('short hotwords, other first letters and common words are left alone', () => {
@@ -76,7 +78,7 @@ test('short hotwords, other first letters and common words are left alone', () =
 });
 
 test('Qwen3-ASR hotwords: plain words, comma-separated, deduplicated and capped', () => {
-  assert.equal(qwen3Hotwords(['Kelpie', 'Safari', 'kelpie', '  Visual  Studio Code ', 'A, B', '']), 'Kelpie,Safari,Visual Studio Code');
+  assert.equal(qwen3Hotwords(['Wayward', 'Safari', 'wayward', '  Visual  Studio Code ', 'A, B', '']), 'Wayward,Safari,Visual Studio Code');
   const many = Array.from({ length: 100 }, (_, i) => `App${i}`);
   assert.equal(qwen3Hotwords(many).split(',').length, QWEN3_MAX_HOTWORDS);
 });

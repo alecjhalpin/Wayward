@@ -1,4 +1,5 @@
 // swift-tools-version:5.10
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 import Foundation
 import PackageDescription
 
@@ -6,24 +7,24 @@ import PackageDescription
 let packageRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent().path
 
 let package = Package(
-    name: "KelpieDriver",
+    name: "WaywardDriver",
     platforms: [.macOS(.v14)],
     products: [
-        .executable(name: "KelpieDriver", targets: ["KelpieDriver"]),
-        .executable(name: "kelpie-bridge", targets: ["kelpie-bridge"]),
+        .executable(name: "WaywardDriver", targets: ["WaywardDriver"]),
+        .executable(name: "wayward-bridge", targets: ["wayward-bridge"]),
     ],
     targets: [
         // Pure logic (Foundation only): combo parsing, floor rules, fingerprints,
         // glob + rename planning, URL policy, text matching. Unit-tested.
-        .target(name: "KelpieLogic"),
+        .target(name: "WaywardLogic"),
 
         // Shared XPC protocols, identity constants and code-signing helpers.
-        .target(name: "KelpieXPC"),
+        .target(name: "WaywardXPC"),
 
         // Everything the driver does: AX, input, capture, hotkeys, scripts, transports.
         .target(
-            name: "KelpieDriverKit",
-            dependencies: ["KelpieLogic", "KelpieXPC"],
+            name: "WaywardDriverKit",
+            dependencies: ["WaywardLogic", "WaywardXPC"],
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("ApplicationServices"),
@@ -35,13 +36,13 @@ let package = Package(
         ),
 
         .executableTarget(
-            name: "KelpieDriver",
-            dependencies: ["KelpieDriverKit"]
+            name: "WaywardDriver",
+            dependencies: ["WaywardDriverKit"]
         ),
 
         .executableTarget(
-            name: "kelpie-bridge",
-            dependencies: ["KelpieXPC"],
+            name: "wayward-bridge",
+            dependencies: ["WaywardXPC"],
             linkerSettings: [
                 .linkedFramework("ServiceManagement"),
                 // Embed an Info.plist so the bare CLI carries an identifier and version.
@@ -49,14 +50,14 @@ let package = Package(
                     "-Xlinker", "-sectcreate",
                     "-Xlinker", "__TEXT",
                     "-Xlinker", "__info_plist",
-                    "-Xlinker", "\(packageRoot)/Resources/kelpie-bridge-Info.plist",
+                    "-Xlinker", "\(packageRoot)/Resources/wayward-bridge-Info.plist",
                 ]),
             ]
         ),
 
         .testTarget(
-            name: "KelpieLogicTests",
-            dependencies: ["KelpieLogic"]
+            name: "WaywardLogicTests",
+            dependencies: ["WaywardLogic"]
         ),
     ],
     swiftLanguageVersions: [.v5]

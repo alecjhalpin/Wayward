@@ -1,5 +1,6 @@
+/* Modified for Wayward v0.1.0. See ATTRIBUTION.md. */
 /*
- * Kelpie design tokens. Warm russet accent (a red kelpie's coat), quiet
+ * Wayward design tokens. Navy and cyan accents, quiet
  * neutrals, SF Pro, system vibrancy behind translucent surfaces.
  */
 
@@ -10,14 +11,14 @@
   --font-rounded: ui-rounded, 'SF Pro Rounded', -apple-system, sans-serif;
   --mono: ui-monospace, 'SF Mono', Menlo, monospace;
 
-  --accent: #c9561c;
-  --accent-strong: #b44a14;
-  --accent-soft: rgba(214, 98, 36, 0.14);
-  --accent-glow: rgba(232, 118, 52, 0.45);
-  --accent-grad: linear-gradient(135deg, #f08a3c 0%, #d35e1f 55%, #b8461a 100%);
-  /* The mark's own colours: cream on Kelpie orange, as in the app icon. */
-  --mark-ground: #e8692a;
-  --mark-ink: #fff8f0;
+  --accent: #006d80;
+  --accent-strong: #004b60;
+  --accent-soft: rgba(0, 143, 171, 0.14);
+  --accent-glow: rgba(7, 216, 242, 0.45);
+  --accent-grad: linear-gradient(135deg, #008095 0%, #006579 55%, #004459 100%);
+  /* The mark's own colours: white on midnight navy, as in the app icon. */
+  --mark-ground: #001439;
+  --mark-ink: #fefefe;
   --on-accent: #fff;
 
   --text: rgba(20, 16, 12, 0.9);
@@ -49,16 +50,16 @@
   --t-fast: 150ms;
   --t-med: 220ms;
   --t-slow: 320ms;
-  --focus-ring: 0 0 0 3px rgba(214, 98, 36, 0.35);
+  --focus-ring: 0 0 0 3px rgba(0, 143, 171, 0.35);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --accent: #ff8c4a;
-    --accent-strong: #ff9d62;
-    --accent-soft: rgba(255, 140, 74, 0.17);
-    --accent-glow: rgba(255, 140, 74, 0.5);
-    --accent-grad: linear-gradient(135deg, #ffa25c 0%, #f07534 55%, #d65a22 100%);
+    --accent: #07d8f2;
+    --accent-strong: #6de7f8;
+    --accent-soft: rgba(7, 216, 242, 0.17);
+    --accent-glow: rgba(7, 216, 242, 0.5);
+    --accent-grad: linear-gradient(135deg, #008095 0%, #006579 55%, #004459 100%);
 
     --text: rgba(255, 250, 244, 0.94);
     --text-2: rgba(255, 250, 244, 0.62);
@@ -80,7 +81,7 @@
     --warn: #ffb340;
     --warn-soft: rgba(255, 179, 64, 0.17);
     --blue: #3d8bff;
-    --focus-ring: 0 0 0 3px rgba(255, 140, 74, 0.4);
+    --focus-ring: 0 0 0 3px rgba(7, 216, 242, 0.4);
   }
 }
 

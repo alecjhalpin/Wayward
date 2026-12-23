@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * ModelManager (PLAN §5.7): resolves the tier's pilot to local weights,
  * runs it in llama-server, keeps the system prefix cached (and persisted),
@@ -8,7 +9,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { CoreEvent, CoreStatus, Settings } from '@kelpie/protocol';
+import type { CoreEvent, CoreStatus, Settings } from '@wayward/protocol';
 import type { Pilot, PilotCall } from '../agent/session.ts';
 import { chat, type ChatEndpoint, type ChatResponse } from './chat.ts';
 import { download, isGguf, remoteFileInfo, sha256File } from './download.ts';
@@ -26,11 +27,11 @@ export interface ModelManagerOptions {
   /** This Mac's RAM; defaults to os.totalmem(). */
   memBytes?: number;
   settings: () => Settings;
-  /** A stored API key by name (Kelpie.app sends them); else the environment variable of that name is used. */
+  /** A stored API key by name (Wayward.app sends them); else the environment variable of that name is used. */
   secret?: (ref: string) => string | undefined;
   emit: (event: CoreEvent) => void;
   log: Log;
-  /** Sent as `User-Agent` to a configured endpoint, e.g. `Kelpie/0.1.5`. */
+  /** Sent as `User-Agent` to a configured endpoint, e.g. `Wayward/0.1.0`. */
   userAgent?: string;
 }
 
@@ -123,7 +124,7 @@ export class ModelManager {
   }
 
   private profilesDir(): string {
-    return process.env.KELPIE_PROFILES_DIR ?? (this.opts.resourcesDir ? path.join(this.opts.resourcesDir, 'profiles') : path.resolve(import.meta.dirname, '../../../../profiles'));
+    return process.env.WAYWARD_PROFILES_DIR ?? (this.opts.resourcesDir ? path.join(this.opts.resourcesDir, 'profiles') : path.resolve(import.meta.dirname, '../../../../profiles'));
   }
 
   get model(): LocatedModel | null {
@@ -163,8 +164,8 @@ export class ModelManager {
     if (this.opts.settings().endpoint?.role === 'primary') return;
     if (this.damaged) {
       const { spec, files } = this.damaged;
-      // Only Kelpie's own copies are deleted; a damaged copy elsewhere (LM
-      // Studio, the HF cache) is left alone and Kelpie's store, searched
+      // Only Wayward's own copies are deleted; a damaged copy elsewhere (LM
+      // Studio, the HF cache) is left alone and Wayward's store, searched
       // first, gets a fresh one.
       for (const file of files) if (file.startsWith(this.storeDir(spec) + path.sep)) fs.rmSync(file, { force: true });
       this.opts.log('info', `re-downloading ${spec.name} ${spec.quant}: ${files.map((f) => path.basename(f)).join(', ')}`);
@@ -266,7 +267,7 @@ export class ModelManager {
     this.loading = (async () => {
       if (!this.located) this.relocate();
       const located = this.located;
-      if (!located) throw new Error(`no local weights for ${this.downloadChoice().spec.name}; run "kelpie models prepare"`);
+      if (!located) throw new Error(`no local weights for ${this.downloadChoice().spec.name}; run "wayward models prepare"`);
       const binary = findLlamaServer(this.opts.resourcesDir);
       if (!binary) throw new Error('llama-server not found');
       this.setState('loading', `Loading ${located.spec.name}`);

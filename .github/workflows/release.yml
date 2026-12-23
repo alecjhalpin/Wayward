@@ -1,25 +1,11 @@
-# Builds Kelpie for macOS and Windows and releases both together.
-#
-# When it runs:
-#   - A push to main whose apps/desktop/package.json version has no v<version> tag yet
-#     (that is, a version bump). The release creates the tag on that commit.
-#   - A pushed v* tag (it must match the version).
-#   - By hand (workflow_dispatch) on any branch: both builds, uploaded as workflow
-#     artifacts only. No tag, no release.
-# Any other push to main builds nothing here (CI still checks it).
-#
-# Jobs: `version` decides; `mac` builds a Developer ID signed, notarized and stapled
-# Kelpie.app (zip + DMG) with latest-mac.yml, the self-update feed entry; `windows`
-# builds the NSIS installer (not Authenticode signed yet) with latest.yml, its self-update
-# feed entry, and the portable zip, and installs and launches it once; `publish` waits for
-# both, attaches every file to the release and, with PUBLISH true, publishes it.
-# Publishing is what ships the Mac and Windows updates.
+# Modified for Wayward. Signed macOS builds and unsigned Windows builds.
+# Manual runs upload artifacts only. A matching pushed v* tag can create a
+# draft in the private repository after both builds pass. Never auto-publish.
 # See docs/RELEASING.md.
 name: Release
 
 on:
   push:
-    branches: [main]
     tags: ['v*']
   workflow_dispatch:
 
@@ -35,9 +21,6 @@ concurrency:
 
 env:
   NODE_VERSION: '24'
-  # true: publish the release once both platforms are attached (installed Macs and PCs
-  # then update within about 4 hours). false: leave a draft to review and publish by hand.
-  PUBLISH: 'true'
 
 jobs:
   version:
@@ -45,11 +28,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      contents: read # read the version and look up the tag
+      contents: read
     outputs:
       version: ${{ steps.decide.outputs.version }}
       tag: ${{ steps.decide.outputs.tag }}
-      build: ${{ steps.decide.outputs.build }}
       release: ${{ steps.decide.outputs.release }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -59,7 +41,6 @@ jobs:
       - name: Version, tag and whether to release
         id: decide
         env:
-          GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
@@ -71,7 +52,6 @@ jobs:
             echo "::error title=Version mismatch::package.json says ${root}, apps/desktop/package.json says ${version}. Bump both."
             exit 1
           fi
-          build=true
           release=false
           if [[ "$EVENT" == "push" && "$REF_TYPE" == "tag" ]]; then
             if [[ "$REF_NAME" != "$tag" ]]; then
@@ -79,28 +59,17 @@ jobs:
               exit 1
             fi
             release=true
-          elif [[ "$EVENT" == "push" ]]; then
-            # A push to main: release only a version that has no tag yet.
-            if gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${tag}" > /dev/null 2>&1; then
-              echo "${tag} already exists: no version bump, nothing to release."
-              build=false
-            else
-              echo "${tag} is new: building and releasing it from ${GITHUB_SHA}."
-              release=true
-            fi
           fi
           {
             echo "version=${version}"
             echo "tag=${tag}"
-            echo "build=${build}"
             echo "release=${release}"
           } >> "$GITHUB_OUTPUT"
-          echo "version ${version}, build ${build}, release ${release}" >> "$GITHUB_STEP_SUMMARY"
+          echo "version ${version}, draft ${release}" >> "$GITHUB_STEP_SUMMARY"
 
   mac:
     name: macOS (sign, notarize, DMG)
     needs: version
-    if: needs.version.outputs.build == 'true'
     runs-on: macos-26
     timeout-minutes: 90
     permissions:
@@ -164,7 +133,7 @@ jobs:
           MACOS_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
           MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
         run: |
-          keychain="$RUNNER_TEMP/kelpie-signing.keychain-db"
+          keychain="$RUNNER_TEMP/wayward-signing.keychain-db"
           password="$(openssl rand -hex 24)"
           echo "::add-mask::${password}"
           security create-keychain -p "$password" "$keychain"
@@ -194,9 +163,9 @@ jobs:
             exit 1
           fi
           team="$(sed -E -n 's/.*\(([A-Z0-9]{10})\)$/\1/p' <<< "$identity")"
-          pinned="$(sed -E -n 's/.*static let teamID = "([A-Z0-9]{10})".*/\1/p' native/driver-macos/Sources/KelpieXPC/KelpieXPC.swift | head -1)"
-          if [[ "$team" != "$pinned" ]]; then
-            echo "::error title=Team ID mismatch::The certificate's team (${team}) differs from the team KelpieDriver pins in KelpieXPC.swift (${pinned}); the driver would refuse the app."
+          pinned="$(sed -E -n 's/.*static let teamID = "([A-Z0-9]{10})".*/\1/p' native/driver-macos/Sources/WaywardXPC/WaywardXPC.swift | head -1)"
+          if [[ -z "$pinned" || "$team" != "$pinned" ]]; then
+            echo "::error title=Team ID mismatch::The certificate's team (${team}) differs from the team WaywardDriver pins in WaywardXPC.swift (${pinned}); the driver would refuse the app."
             exit 1
           fi
           echo "Signing as: ${identity}"
@@ -223,7 +192,7 @@ jobs:
           persist-credentials: false
 
       # Portable build: Apple Silicon baseline CPU flags, Metal shaders embedded, dylibs
-      # found next to the binary, macOS 14 minimum (as Kelpie.app), no Homebrew libraries.
+      # found next to the binary, macOS 14 minimum (as Wayward.app), no Homebrew libraries.
       - name: Build llama-server
         run: |
           cmake -S llama.cpp -B llama.cpp/build \
@@ -241,18 +210,18 @@ jobs:
           cp llama.cpp/LICENSE llama.cpp/build/bin/LICENSE
           llama.cpp/build/bin/llama-server --version
 
-      - name: Build and sign KelpieDriver
+      - name: Build and sign WaywardDriver
         env:
-          KELPIE_SIGN_IDENTITY: ${{ steps.signing.outputs.identity }}
-          KELPIE_TIMESTAMP: '1' # secure timestamp, required for notarization
+          WAYWARD_SIGN_IDENTITY: ${{ steps.signing.outputs.identity }}
+          WAYWARD_TIMESTAMP: '1' # secure timestamp, required for notarization
         run: npm run build:driver
 
       # Signs inside-out, notarizes with the API key, staples, then zips the stapled app
       # and writes release/latest-mac.yml (version, zip name, sha512 and size of that zip).
-      - name: Build, sign and notarize Kelpie.app
+      - name: Build, sign and notarize Wayward.app
         env:
-          KELPIE_SIGN_IDENTITY: ${{ steps.signing.outputs.identity }}
-          KELPIE_LLAMA_DIR: ${{ github.workspace }}/llama.cpp/build/bin
+          WAYWARD_SIGN_IDENTITY: ${{ steps.signing.outputs.identity }}
+          WAYWARD_LLAMA_DIR: ${{ github.workspace }}/llama.cpp/build/bin
           APPLE_API_KEY: ${{ steps.notary.outputs.key }}
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
@@ -265,14 +234,14 @@ jobs:
         env:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
-          zip="release/Kelpie-${VERSION}-arm64.zip"
+          zip="release/Wayward-${VERSION}-arm64.zip"
           feed="release/latest-mac.yml"
           [[ -f "$feed" ]] || { echo "::error title=Update feed missing::build:app did not write ${feed}"; exit 1; }
           cat "$feed"
           expected="$(openssl dgst -sha512 -binary "$zip" | base64 | tr -d '\n')"
           grep -qF "sha512: '${expected}'" "$feed" || { echo "::error title=Update feed mismatch::latest-mac.yml does not carry the sha512 of ${zip}"; exit 1; }
           grep -qF "version: '${VERSION}'" "$feed" || { echo "::error title=Update feed mismatch::latest-mac.yml does not say version ${VERSION}"; exit 1; }
-          grep -qF "path: 'Kelpie-${VERSION}-arm64.zip'" "$feed" || { echo "::error title=Update feed mismatch::latest-mac.yml names another file"; exit 1; }
+          grep -qF "path: 'Wayward-${VERSION}-arm64.zip'" "$feed" || { echo "::error title=Update feed mismatch::latest-mac.yml names another file"; exit 1; }
 
       - name: Make, sign, notarize and staple the DMG
         env:
@@ -290,16 +259,16 @@ jobs:
           else
             auth=(--apple-id "$APPLE_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" --team-id "$APPLE_TEAM_ID")
           fi
-          app="release/mac-arm64/Kelpie.app"
+          app="release/mac-arm64/Wayward.app"
           xcrun stapler validate "$app"
-          dmg="release/Kelpie-${VERSION}-arm64.dmg"
+          dmg="release/Wayward-${VERSION}-arm64.dmg"
           stage="$RUNNER_TEMP/dmg"
           rm -rf "$stage" && mkdir -p "$stage"
-          ditto "$app" "$stage/Kelpie.app"
+          ditto "$app" "$stage/Wayward.app"
           ln -s /Applications "$stage/Applications"
           # hdiutil sometimes fails with "Resource busy" on hosted runners; retry.
           for attempt in 1 2 3; do
-            hdiutil create -volname "Kelpie" -srcfolder "$stage" -fs HFS+ -format UDZO -ov "$dmg" && break
+            hdiutil create -volname "Wayward" -srcfolder "$stage" -fs HFS+ -format UDZO -ov "$dmg" && break
             [[ $attempt == 3 ]] && exit 1
             sleep 10
           done
@@ -322,10 +291,10 @@ jobs:
       - name: Upload the Mac files
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: kelpie-mac-${{ needs.version.outputs.version }}
+          name: wayward-mac-${{ needs.version.outputs.version }}
           path: |
-            release/Kelpie-*-arm64.dmg
-            release/Kelpie-*-arm64.zip
+            release/Wayward-*-arm64.dmg
+            release/Wayward-*-arm64.zip
             release/latest-mac.yml
           if-no-files-found: error
           retention-days: 14
@@ -342,7 +311,6 @@ jobs:
   windows:
     name: Windows (NSIS installer and zip)
     needs: version
-    if: needs.version.outputs.build == 'true'
     runs-on: windows-2025
     timeout-minutes: 60
     permissions:
@@ -407,7 +375,7 @@ jobs:
               exit 1
             fi
           fi
-          echo "KELPIE_LLAMA_DIR=$(cygpath -w "$bin")" >> "$GITHUB_ENV"
+          echo "WAYWARD_LLAMA_DIR=$(cygpath -w "$bin")" >> "$GITHUB_ENV"
 
       - name: Build the installer and zip
         run: npm run build:app:win
@@ -417,15 +385,15 @@ jobs:
       - name: Install and launch
         run: |
           set -euo pipefail
-          setup="release/Kelpie-Setup-${VERSION}-x64.exe"
+          setup="release/Wayward-Setup-${VERSION}-x64.exe"
           [ -f "$setup" ] || { echo "::error::$setup was not built"; ls release; exit 1; }
           "./$setup" //S
           sleep 5
-          "$LOCALAPPDATA/Programs/Kelpie/Kelpie.exe" > app-stdout.log 2>&1 &
+          "$LOCALAPPDATA/Programs/Wayward/Wayward.exe" > app-stdout.log 2>&1 &
           node scripts/smoke-windows-app.ts --out app-out
-          cp "$LOCALAPPDATA/Kelpie/Logs/"*.log app-out/ 2>/dev/null || true
+          cp "$LOCALAPPDATA/Wayward/Logs/"*.log app-out/ 2>/dev/null || true
           cp app-stdout.log app-out/ || true
-          taskkill //IM Kelpie.exe //F //T || true
+          taskkill //IM Wayward.exe //F //T || true
         env:
           VERSION: ${{ needs.version.outputs.version }}
 
@@ -436,20 +404,20 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           set -euo pipefail
-          setup="release/Kelpie-Setup-${VERSION}-x64.exe"
+          setup="release/Wayward-Setup-${VERSION}-x64.exe"
           feed="release/latest.yml"
           [ -f "$feed" ] || { echo "::error title=Update feed missing::$feed was not written"; ls release; exit 1; }
           expected="$(node -e "process.stdout.write(require('node:crypto').createHash('sha512').update(require('node:fs').readFileSync(process.argv[1])).digest('base64'))" "$setup")"
           grep -qF "sha512: '${expected}'" "$feed" || { echo "::error title=Update feed mismatch::latest.yml does not carry the sha512 of ${setup}"; exit 1; }
           grep -qF "version: '${VERSION}'" "$feed" || { echo "::error title=Update feed mismatch::latest.yml does not say version ${VERSION}"; exit 1; }
-          grep -qF "path: 'Kelpie-Setup-${VERSION}-x64.exe'" "$feed" || { echo "::error title=Update feed mismatch::latest.yml names another file"; exit 1; }
+          grep -qF "path: 'Wayward-Setup-${VERSION}-x64.exe'" "$feed" || { echo "::error title=Update feed mismatch::latest.yml names another file"; exit 1; }
           cat "$feed"
 
       - name: Upload the launch logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: kelpie-windows-launch-${{ needs.version.outputs.version }}
+          name: wayward-windows-launch-${{ needs.version.outputs.version }}
           path: app-out/
           if-no-files-found: warn
           retention-days: 14
@@ -457,22 +425,22 @@ jobs:
       - name: Upload the Windows files
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: kelpie-windows-${{ needs.version.outputs.version }}
+          name: wayward-windows-${{ needs.version.outputs.version }}
           path: |
-            release/Kelpie-Setup-*-x64.exe
-            release/Kelpie-*-win-x64.zip
+            release/Wayward-Setup-*-x64.exe
+            release/Wayward-*-win-x64.zip
             release/latest.yml
           if-no-files-found: error
           retention-days: 14
 
-  publish:
-    name: Release both platforms
+  draft:
+    name: Draft a private release for both platforms
     needs: [version, mac, windows]
-    if: needs.version.outputs.release == 'true'
+    if: github.event.repository.private && needs.version.outputs.release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: write # create the tag and release, upload files, publish
+      contents: write # create or update the draft and upload files
     concurrency:
       group: release-${{ needs.version.outputs.tag }}
       cancel-in-progress: false
@@ -480,13 +448,13 @@ jobs:
       - name: Download the Mac files
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
-          name: kelpie-mac-${{ needs.version.outputs.version }}
+          name: wayward-mac-${{ needs.version.outputs.version }}
           path: release
 
       - name: Download the Windows files
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
-          name: kelpie-windows-${{ needs.version.outputs.version }}
+          name: wayward-windows-${{ needs.version.outputs.version }}
           path: release
 
       - name: Check every file is there and write checksums
@@ -495,12 +463,12 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           files=(
-            "Kelpie-${VERSION}-arm64.dmg"
-            "Kelpie-${VERSION}-arm64.zip"
+            "Wayward-${VERSION}-arm64.dmg"
+            "Wayward-${VERSION}-arm64.zip"
             latest-mac.yml
-            "Kelpie-Setup-${VERSION}-x64.exe"
+            "Wayward-Setup-${VERSION}-x64.exe"
             latest.yml
-            "Kelpie-${VERSION}-win-x64.zip"
+            "Wayward-${VERSION}-win-x64.zip"
           )
           for f in "${files[@]}"; do
             [[ -f "$f" ]] || { echo "::error title=Missing file::${f}"; ls -la; exit 1; }
@@ -508,48 +476,28 @@ jobs:
           sha256sum "${files[@]}" > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
-      # The release is filled as a draft first and published last, so the Mac updater
-      # never sees a release without latest-mac.yml and the zip it describes (nor the
-      # Windows updater latest.yml and its installer).
-      - name: Create or update the release
-        id: release
+      - name: Create or update the draft
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.version.outputs.tag }}
           VERSION: ${{ needs.version.outputs.version }}
-          REF_TYPE: ${{ github.ref_type }}
         run: |
           cd release
           files=(
-            "Kelpie-${VERSION}-arm64.dmg"
-            "Kelpie-${VERSION}-arm64.zip"
+            "Wayward-${VERSION}-arm64.dmg"
+            "Wayward-${VERSION}-arm64.zip"
             latest-mac.yml
-            "Kelpie-Setup-${VERSION}-x64.exe"
+            "Wayward-Setup-${VERSION}-x64.exe"
             latest.yml
-            "Kelpie-${VERSION}-win-x64.zip"
+            "Wayward-${VERSION}-win-x64.zip"
             SHA256SUMS.txt
           )
           if draft="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2> /dev/null)"; then
             if [[ "$draft" != "true" ]]; then
-              # Already shipped (for example by the run for the tag and the main push of
-              # the same version): never swap files under installed copies.
               echo "::warning title=Already released::${TAG} is published; its files are left as they are."
-              echo "already-published=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             gh release upload "$TAG" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
-          elif [[ "$REF_TYPE" == "tag" ]]; then
-            gh release create "$TAG" "${files[@]}" --draft --verify-tag --generate-notes --title "Kelpie ${VERSION}" --repo "$GITHUB_REPOSITORY"
           else
-            # A version bump on main: the tag is made on this commit.
-            gh release create "$TAG" "${files[@]}" --draft --target "$GITHUB_SHA" --generate-notes --title "Kelpie ${VERSION}" --repo "$GITHUB_REPOSITORY"
+            gh release create "$TAG" "${files[@]}" --draft --verify-tag --generate-notes --title "Wayward ${VERSION}" --repo "$GITHUB_REPOSITORY"
           fi
-
-      - name: Publish
-        if: env.PUBLISH == 'true' && steps.release.outputs.already-published != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.version.outputs.tag }}
-        run: |
-          gh release edit "$TAG" --draft=false --latest --repo "$GITHUB_REPOSITORY"
-          echo "Published $(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url --jq .url)" >> "$GITHUB_STEP_SUMMARY"

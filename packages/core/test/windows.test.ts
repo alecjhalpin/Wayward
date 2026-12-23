@@ -1,17 +1,18 @@
-// The Windows path of core, exercised on any OS through KELPIE_PLATFORM.
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
+// The Windows path of core, exercised on any OS through WAYWARD_PLATFORM.
 // Node runs each test file in its own process, so setting it here touches nothing else.
-process.env.KELPIE_PLATFORM = 'win32';
+process.env.WAYWARD_PLATFORM = 'win32';
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { AXNode, Snapshot, AppInfo } from '@kelpie/protocol';
+import type { AXNode, Snapshot, AppInfo } from '@wayward/protocol';
 import { classify, classifyAndDecide, type SafetyContext } from '../src/safety/classify.ts';
 import { actionGrammar, normalizeCombo, parseAction } from '../src/dsl/actions.ts';
 import { systemPrompt } from '../src/agent/prompt.ts';
 import { AppSet, appKeys, onDenyList, windowsCombo } from '../src/platform.ts';
 import { FLOOR_APPS, SENSITIVE_APPS, TERMINAL_APPS } from '../src/safety/lists.ts';
-import { DriverError, MOCK_SCRIPTS, MockDriver } from '@kelpie/driver-client';
-import { DEFAULT_SETTINGS } from '@kelpie/protocol';
+import { DriverError, MOCK_SCRIPTS, MockDriver } from '@wayward/driver-client';
+import { DEFAULT_SETTINGS } from '@wayward/protocol';
 import { TaskSession, type Pilot } from '../src/agent/session.ts';
 import { matchFastPath } from '../src/agent/fastpath.ts';
 import { resolveApp } from '../src/agent/apps.ts';
@@ -35,7 +36,7 @@ function ctx(a: AppInfo, nodes: AXNode[], over: Partial<SafetyContext> & { focus
   const map = new Map(nodes.map((n) => [n.id, n]));
   return {
     request: 'do the thing', snapshot, frontmost: a, lookup: (id) => map.get(id), autonomy: 'auto',
-    denyApps: [], allowedUrlSchemes: [], scripts: MOCK_SCRIPTS, sensitiveSources: new Set(), protectedPaths: ['AppData\\Roaming\\Kelpie'],
+    denyApps: [], allowedUrlSchemes: [], scripts: MOCK_SCRIPTS, sensitiveSources: new Set(), protectedPaths: ['AppData\\Roaming\\Wayward'],
     ...over,
   };
 }
@@ -311,7 +312,7 @@ async function runDenied(front: AppInfo, replies: string[], installed: () => typ
 test('a task neither reads nor opens a denied app that has its own id', async (t) => {
   freshStartMenu(t);
   const reading = await runDenied(CHROME, ['> Look\npress #1', 'done "stopped"'], () => START_MENU);
-  assert.match(reading.seen, /Kelpie does not read or act in this app/);
+  assert.match(reading.seen, /Wayward does not read or act in this app/);
   assert.doesNotMatch(reading.seen, /Secret balance/);
   assert.ok(!reading.calls.includes('ax.snapshot') && !reading.calls.includes('ax.perform'));
 
@@ -326,7 +327,7 @@ test('a denied app is still not read when the Start menu could not say what it i
     throw new DriverError('failed', 'no Start menu', 'apps.installed');
   });
   assert.ok(r.calls.includes('apps.open'));
-  assert.match(r.seen, /Kelpie does not read or act in this app/);
+  assert.match(r.seen, /Wayward does not read or act in this app/);
   assert.doesNotMatch(r.seen, /Secret balance/);
 });
 
@@ -378,7 +379,7 @@ test('a PC downloads the Qwen4 its GPU holds, even with less RAM than a Mac woul
     const info = { memBytes: ram * GB, gpus: [{ name: 'GPU', vramBytes: vram * GB, sharedBytes: 0, vendorId: 0x10de }] };
     const tier = detectTier({ ...info, chip: 'x' }, 'win32').tier ?? 'compact';
     const profile = adjustForMachine(loadProfile(tier), info, 'win32');
-    const m = new ModelManager({ dataDir: fs.mkdtempSync(path.join(os.tmpdir(), 'kelpie-pc-')), resourcesDir: null, profile, memBytes: info.memBytes, settings: () => ({}) as never, emit: () => {}, log: () => {} });
+    const m = new ModelManager({ dataDir: fs.mkdtempSync(path.join(os.tmpdir(), 'wayward-pc-')), resourcesDir: null, profile, memBytes: info.memBytes, settings: () => ({}) as never, emit: () => {}, log: () => {} });
     const spec = m.downloadChoice().spec;
     assert.equal(`${spec.name} ${spec.quant}`, want, `${vram} GB / ${ram} GB`);
   }
@@ -400,14 +401,14 @@ test('llama-server fits layers to the GPU on Windows, offloads everything on a M
   assert.ok(!mac.includes('--fit'));
 });
 
-/** A desktop where Task Manager opens but Windows keeps Kelpie out of it, as it runs as administrator. */
+/** A desktop where Task Manager opens but Windows keeps Wayward out of it, as it runs as administrator. */
 function elevatedScene(): MockDriver {
   const d = new MockDriver();
   d.addApp({ info: { ...NOTEPAD }, window: { title: 'Untitled' }, nodes: [{ id: 1, role: 'AXButton', label: 'OK' }] });
   const call = d.call.bind(d);
   d.call = (async (method: string, params: any) => {
     if (method === 'apps.open' && /taskmgr/i.test(params.bundleId)) {
-      throw new DriverError('not_permitted', 'Taskmgr.exe runs as administrator, so Windows blocks Kelpie from controlling it', method);
+      throw new DriverError('not_permitted', 'Taskmgr.exe runs as administrator, so Windows blocks Wayward from controlling it', method);
     }
     return call(method as 'hello', params);
   }) as typeof d.call;
@@ -440,5 +441,5 @@ test('an app running as administrator does not end the task or ask for macOS per
 test('running into an administrator app twice stops with the Windows reason', async () => {
   const { outcome } = await runElevated(['> Look\nopen_app "taskmgr.exe"', '> Again\nopen_app "taskmgr.exe"', 'done "no"']);
   assert.equal(outcome.ok, false);
-  assert.equal(outcome.summary, 'Taskmgr.exe runs as administrator, so Windows blocks Kelpie from controlling it');
+  assert.equal(outcome.summary, 'Taskmgr.exe runs as administrator, so Windows blocks Wayward from controlling it');
 });

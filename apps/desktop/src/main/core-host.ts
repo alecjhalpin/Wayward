@@ -1,5 +1,6 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * Runs kelpie-core as an Electron utility process and keeps it running.
+ * Runs wayward-core as an Electron utility process and keeps it running.
  *
  * - `init` is always the first message after each spawn; commands sent while
  *   core is down are queued (except audio, which is dropped: stale speech is
@@ -13,7 +14,7 @@ import fs from 'node:fs';
 
 import { utilityProcess, type UtilityProcess } from 'electron';
 
-import type { CoreCommand, CoreEvent } from '@kelpie/protocol';
+import type { CoreCommand, CoreEvent } from '@wayward/protocol';
 
 import type { CoreLink, CoreLinkStatus } from './core-link.ts';
 import { scoped } from './log.ts';
@@ -74,7 +75,7 @@ export class CoreHost implements CoreLink {
     this.stopping = false;
     if (!fs.existsSync(this.opts.entry)) {
       log.warn(`core entry missing at ${this.opts.entry}; run the build or use --mock-core`);
-      this.setStatus({ state: 'missing', attempt: 0, detail: 'Kelpie’s engine isn’t built. Run npm run build:app, or start with --mock-core.' });
+      this.setStatus({ state: 'missing', attempt: 0, detail: 'Wayward’s engine isn’t built. Run npm run build:app, or start with --mock-core.' });
       return;
     }
     this.spawn();
@@ -84,11 +85,11 @@ export class CoreHost implements CoreLink {
     this.ready = false;
     this.attempt += 1;
     this.setStatus({ state: this.attempt > 1 ? 'restarting' : 'starting', attempt: this.attempt });
-    log.info(`spawning kelpie-core (attempt ${this.attempt})`);
+    log.info(`spawning wayward-core (attempt ${this.attempt})`);
     let child: UtilityProcess;
     try {
       child = utilityProcess.fork(this.opts.entry, [], {
-        serviceName: 'kelpie-core',
+        serviceName: 'wayward-core',
         stdio: 'pipe',
         env: { ...process.env, ...this.opts.env } as Record<string, string>,
       });
@@ -101,7 +102,7 @@ export class CoreHost implements CoreLink {
     child.stdout?.on('data', (chunk: Buffer) => this.pipeLog('info', chunk));
     child.stderr?.on('data', (chunk: Buffer) => this.pipeLog('warn', chunk));
     child.on('spawn', () => {
-      log.info(`kelpie-core pid ${child.pid}`);
+      log.info(`wayward-core pid ${child.pid}`);
       child.postMessage(this.opts.init());
       for (const cmd of this.opts.afterInit?.() ?? []) child.postMessage(cmd);
       child.postMessage({ type: 'settings.get' } satisfies CoreCommand);
@@ -113,7 +114,7 @@ export class CoreHost implements CoreLink {
     });
     child.on('message', (message: unknown) => this.onMessage(message));
     child.on('error', (type, location) => {
-      log.error(`kelpie-core fatal error: ${type} at ${location}`);
+      log.error(`wayward-core fatal error: ${type} at ${location}`);
     });
     child.on('exit', (code) => {
       if (this.child === child) this.onExit(code);
@@ -151,20 +152,20 @@ export class CoreHost implements CoreLink {
     if (this.stableTimer) clearTimeout(this.stableTimer);
     this.stableTimer = null;
     if (this.stopping) {
-      log.info(`kelpie-core exited (${code})`);
+      log.info(`wayward-core exited (${code})`);
       return;
     }
     const now = Date.now();
     this.crashes = [...this.crashes.filter((t) => now - t < CRASH_WINDOW_MS), now];
-    log.error(`kelpie-core exited unexpectedly (code ${code}); crash ${this.crashes.length} in 5 min`);
+    log.error(`wayward-core exited unexpectedly (code ${code}); crash ${this.crashes.length} in 5 min`);
     if (this.crashes.length >= MAX_CRASHES) {
       this.setStatus({
         state: 'failed',
         attempt: this.attempt,
         detail:
           process.platform === 'win32'
-            ? t('Kelpie’s engine crashed {0} times in a few minutes. Open the logs, then restart it from Kelpie’s icon in the notification area.', this.crashes.length)
-            : t('Kelpie’s engine crashed {0} times in a few minutes. Open the logs, then restart it from the menu bar.', this.crashes.length),
+            ? t('Wayward’s engine crashed {0} times in a few minutes. Open the logs, then restart it from Wayward’s icon in the notification area.', this.crashes.length)
+            : t('Wayward’s engine crashed {0} times in a few minutes. Open the logs, then restart it from the menu bar.', this.crashes.length),
       });
       return;
     }
@@ -173,7 +174,7 @@ export class CoreHost implements CoreLink {
       state: 'restarting',
       attempt: this.attempt,
       nextRetryAt: now + delay,
-      detail: t('Kelpie’s engine stopped (code {0}). Restarting…', code),
+      detail: t('Wayward’s engine stopped (code {0}). Restarting…', code),
     });
     this.retryTimer = setTimeout(() => {
       this.retryTimer = null;
@@ -222,7 +223,7 @@ export class CoreHost implements CoreLink {
     if (!child) return;
     await new Promise<void>((resolve) => {
       const timer = setTimeout(() => {
-        log.warn('kelpie-core did not exit in time; killing');
+        log.warn('wayward-core did not exit in time; killing');
         child.kill();
         resolve();
       }, timeoutMs);

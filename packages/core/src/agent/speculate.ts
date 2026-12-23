@@ -1,5 +1,6 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * Speculative first turn: Kelpie starts thinking while the user is still
+ * Speculative first turn: Wayward starts thinking while the user is still
  * deciding whether they are done talking.
  *
  * At each natural pause the listener hands core the command so far; core

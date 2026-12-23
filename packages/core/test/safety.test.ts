@@ -1,12 +1,13 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 // These tests check the macOS behaviour; they run the same on any OS (see windows.test.ts for Windows).
-process.env.KELPIE_PLATFORM ??= 'darwin';
+process.env.WAYWARD_PLATFORM ??= 'darwin';
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { AXNode, Snapshot, AppInfo } from '@kelpie/protocol';
+import type { AXNode, Snapshot, AppInfo } from '@wayward/protocol';
 import { classify, classifyAndDecide, type SafetyContext } from '../src/safety/classify.ts';
 import { parseAction } from '../src/dsl/actions.ts';
-import { MOCK_SCRIPTS } from '@kelpie/driver-client';
+import { MOCK_SCRIPTS } from '@wayward/driver-client';
 
 const app = (bundleId: string, name = bundleId.split('.').pop()!): AppInfo => ({ pid: 10, bundleId, name, active: true, hidden: false });
 const node = (id: number, role: string, label?: string, extra: Partial<AXNode> = {}): AXNode => ({
@@ -21,7 +22,7 @@ function ctx(a: AppInfo, nodes: AXNode[], over: Partial<SafetyContext> & { focus
   const map = new Map(nodes.map((n) => [n.id, n]));
   return {
     request: 'do the thing', snapshot, frontmost: a, lookup: (id) => map.get(id), autonomy: 'auto',
-    denyApps: [], allowedUrlSchemes: [], scripts: MOCK_SCRIPTS, sensitiveSources: new Set(), protectedPaths: ['Application Support/Kelpie'],
+    denyApps: [], allowedUrlSchemes: [], scripts: MOCK_SCRIPTS, sensitiveSources: new Set(), protectedPaths: ['Application Support/Wayward'],
     ...over,
   };
 }
@@ -76,9 +77,9 @@ test('floor: password managers, secure fields, privacy settings, own config', ()
   assert.equal(risk('set #1 "x"', ctx(app('com.example.app'), [node(1, 'AXTextField', 'Password', { secure: true, subrole: 'AXSecureTextField' })])), 'floor');
   assert.equal(risk('type "x"', ctx(app('com.example.app'), [node(1, 'AXTextField', 'Password', { secure: true })], { focusedId: 1 })), 'floor');
   const settings = app('com.apple.systempreferences', 'System Settings');
-  assert.equal(risk('press #1', ctx(settings, [node(1, 'AXCheckBox', 'Kelpie')], { title: 'Privacy & Security' })), 'floor');
+  assert.equal(risk('press #1', ctx(settings, [node(1, 'AXCheckBox', 'Wayward')], { title: 'Privacy & Security' })), 'floor');
   assert.equal(risk('press #1', ctx(settings, [node(1, 'AXCheckBox', 'Dark')], { title: 'Appearance' })), 'notable');
-  assert.equal(risk('type "rm ~/Library/Application Support/Kelpie/settings.json"', ctx(app('com.apple.TextEdit'), [])), 'floor');
+  assert.equal(risk('type "rm ~/Library/Application Support/Wayward/settings.json"', ctx(app('com.apple.TextEdit'), [])), 'floor');
   assert.equal(risk('open_app "1Password"', ctx(app('com.apple.finder'), [])), 'floor');
   assert.equal(risk('script "evil.run"', ctx(app('com.apple.finder'), [])), 'floor');
 });

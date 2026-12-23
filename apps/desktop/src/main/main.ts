@@ -1,12 +1,13 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * Kelpie.app main process.
+ * Wayward.app main process.
  *
  *   electron apps/desktop/dist/main.js [--mock-core]
  *
  * Env:
- *   KELPIE_MOCK_CORE=1         use the scripted core (also --mock-core)
- *   KELPIE_MOCK_ONBOARDED=1    mock starts as already onboarded
- *   KELPIE_SNAPSHOT_DIR=<dir>  render every window state to PNGs there and quit
+ *   WAYWARD_MOCK_CORE=1         use the scripted core (also --mock-core)
+ *   WAYWARD_MOCK_ONBOARDED=1    mock starts as already onboarded
+ *   WAYWARD_SNAPSHOT_DIR=<dir>  render every window state to PNGs there and quit
  */
 
 import os from 'node:os';
@@ -14,8 +15,8 @@ import path from 'node:path';
 
 import { app, BrowserWindow, ipcMain, Menu, safeStorage, screen } from 'electron';
 
-import type { CoreCommand } from '@kelpie/protocol';
-import { apiUrl } from '@kelpie/protocol';
+import type { CoreCommand } from '@wayward/protocol';
+import { apiUrl } from '@wayward/protocol';
 
 import type { UiCommand, UiRequest } from '../shared/ipc.ts';
 import { CH_INVOKE, CH_SEND } from '../shared/ipc.ts';
@@ -35,18 +36,18 @@ import { roleOf } from './windows.ts';
 
 const log = scoped('main');
 
-app.setName('Kelpie');
-app.setPath('userData', path.join(app.getPath('appData'), 'Kelpie'));
+app.setName('Wayward');
+app.setPath('userData', path.join(app.getPath('appData'), 'Wayward'));
 if (process.platform === 'win32') {
   // Same id as electron-builder's appId, so the taskbar and notifications group with the installed shortcut.
-  app.setAppUserModelId('com.kelpie.app');
-  // Logs are non-roaming on Windows (%LOCALAPPDATA%\Kelpie\Logs), never under roaming AppData.
+  app.setAppUserModelId('com.wayward.app');
+  // Logs are non-roaming on Windows (%LOCALAPPDATA%\Wayward\Logs), never under roaming AppData.
   app.setAppLogsPath(LOG_DIR);
 }
-setLogEcho(!app.isPackaged || !!process.env.KELPIE_LOG_STDERR);
+setLogEcho(!app.isPackaged || !!process.env.WAYWARD_LOG_STDERR);
 
-const snapshotDir = process.env.KELPIE_SNAPSHOT_DIR || null;
-const mock = !!snapshotDir || process.argv.includes('--mock-core') || process.env.KELPIE_MOCK_CORE === '1';
+const snapshotDir = process.env.WAYWARD_SNAPSHOT_DIR || null;
+const mock = !!snapshotDir || process.argv.includes('--mock-core') || process.env.WAYWARD_MOCK_CORE === '1';
 
 if (!snapshotDir && !app.requestSingleInstanceLock()) {
   app.quit();
@@ -64,13 +65,13 @@ function buildLink(keys: KeyStore): CoreLink {
     log.info('using the mock core');
     return new MockCore(
       () => screen.getPrimaryDisplay().workArea,
-      { onboarded: process.env.KELPIE_MOCK_ONBOARDED === '1' },
+      { onboarded: process.env.WAYWARD_MOCK_ONBOARDED === '1' },
     );
   }
   return new CoreHost({
     entry: CORE_ENTRY,
     // The system's preferred languages, so Settings › Voice › Language "Automatic" follows them.
-    env: { KELPIE_VOICE_CHILD: VOICE_CHILD, KELPIE_APP_VERSION: app.getVersion(), KELPIE_LOCALES: systemLanguages().join(',') },
+    env: { WAYWARD_VOICE_CHILD: VOICE_CHILD, WAYWARD_APP_VERSION: app.getVersion(), WAYWARD_LOCALES: systemLanguages().join(',') },
     init: (): Extract<CoreCommand, { type: 'init' }> => ({
       type: 'init',
       dataDir: app.getPath('userData'),
@@ -148,7 +149,7 @@ function installIpc(c: Controller): void {
 
 async function main(): Promise<void> {
   await app.whenReady();
-  log.info(`Kelpie ${app.getVersion()} starting (electron ${process.versions.electron}, ${os.release()}, ${mock ? 'mock core' : 'real core'}${app.isPackaged ? ', packaged' : ''})`);
+  log.info(`Wayward ${app.getVersion()} starting (electron ${process.versions.electron}, ${os.release()}, ${mock ? 'mock core' : 'real core'}${app.isPackaged ? ', packaged' : ''})`);
   if (process.platform === 'darwin') app.dock?.hide();
   installAppMenu();
   Mic.installPermissionHandlers();
@@ -162,13 +163,13 @@ async function main(): Promise<void> {
     decrypt: (data) => safeStorage.decryptString(data),
   });
   if (app.isPackaged && !mock && process.platform === 'darwin') {
-    // First launch after an update: make the new bundle's KelpieDriver the running one before core connects.
+    // First launch after an update: make the new bundle's WaywardDriver the running one before core connects.
     try {
       await refreshDriverAfterUpdate({
         prefs,
         version: app.getVersion(),
         bridge: bridgePath(),
-        plist: path.join(path.dirname(process.resourcesPath), 'Library', 'LaunchAgents', 'com.kelpie.driver.plist'),
+        plist: path.join(path.dirname(process.resourcesPath), 'Library', 'LaunchAgents', 'com.wayward.driver.plist'),
       });
     } catch (error) {
       log.warn('driver refresh after update failed', error);

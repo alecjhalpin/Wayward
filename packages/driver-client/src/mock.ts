@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * In-memory driver for tests and CI: a scriptable fake desktop.
  *
@@ -18,7 +19,7 @@ import type {
   ScriptInfo,
   Snapshot,
   WindowInfo,
-} from '@kelpie/protocol';
+} from '@wayward/protocol';
 import { DriverError, type Driver } from './client.ts';
 
 export interface MockNode extends Partial<AXNode> {

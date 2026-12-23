@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Electron globalShortcut registrations. Push-to-talk and stop belong to
  * core (Carbon via the driver, with press and release). The app registers:
@@ -5,7 +6,7 @@
  * - the text-entry shortcut (always);
  * - the approve shortcut, only while a confirm card is up;
  * - fallbacks for push-to-talk (as a toggle: globalShortcut has no release
- *   event) and stop, only while the driver isn't connected, so Kelpie stays
+ *   event) and stop, only while the driver isn't connected, so Wayward stays
  *   usable in development and in demo mode. They never double-register with
  *   the driver's Carbon hotkeys.
  */

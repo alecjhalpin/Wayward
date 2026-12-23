@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * The confirm card: a non-activating panel just below the HUD. It can't be
  * approved by accident: plain Return goes to the user's app (the card never
@@ -7,7 +8,7 @@
 
 import { BrowserWindow, screen } from 'electron';
 
-import type { ConfirmRequest } from '@kelpie/protocol';
+import type { ConfirmRequest } from '@wayward/protocol';
 
 import type { HudHotkeys } from '../shared/ipc.ts';
 import { createWindow, push, whenLoaded } from './windows.ts';
@@ -54,7 +55,7 @@ export class ConfirmCard {
       alwaysOnTop: true,
       roundedCorners: true,
       acceptFirstMouse: true,
-      title: t('Kelpie needs your OK'),
+      title: t('Wayward needs your OK'),
     });
     win.setAlwaysOnTop(true, 'screen-saver', 1);
     if (process.platform === 'darwin') {

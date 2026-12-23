@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * One task, end to end (PLAN §5.9): fast path or pilot loop, every action
  * through the deterministic classifier, confirmation when needed, driver
@@ -16,8 +17,8 @@ import type {
   Snapshot,
   StepReport,
   TaskPhase,
-} from '@kelpie/protocol';
-import { DriverError, type Driver } from '@kelpie/driver-client';
+} from '@wayward/protocol';
+import { DriverError, type Driver } from '@wayward/driver-client';
 import { actionGrammar, formatAction, MAX_ACTIONS_PER_TURN, OBSERVING_KINDS, ParseError, parseTurn, type Action, type Turn } from '../dsl/actions.ts';
 import { newChatSession, type ChatMessage, type ChatResponse } from '../models/chat.ts';
 import type { Profile } from '../models/profiles.ts';
@@ -295,7 +296,7 @@ export class TaskSession {
 
   /**
    * Words the user said that the task never got to (it ended first). The task
-   * is over: later steering is not kept. Kelpie runs these as the next command.
+   * is over: later steering is not kept. Wayward runs these as the next command.
    */
   takeUnheard(): string[] {
     this.ended = true;
@@ -411,7 +412,7 @@ export class TaskSession {
 
   /**
    * A target whose center is outside its window (scrolled out of a list, a sidebar row above the
-   * visible area) is scrolled into view and read again before Kelpie draws or acts on it. Without
+   * visible area) is scrolled into view and read again before Wayward draws or acts on it. Without
    * this, the cursor and box were drawn over whatever window sat there, and a press that fell back
    * to a click was refused as covered.
    */
@@ -494,7 +495,7 @@ export class TaskSession {
   }
 
   private observationText(snap: Snapshot): string {
-    if (snap.snapshotId === -1) return `App: ${snap.app.name} (${snap.app.bundleId}) · Kelpie does not read or act in this app.`;
+    if (snap.snapshotId === -1) return `App: ${snap.app.name} (${snap.app.bundleId}) · Wayward does not read or act in this app.`;
     const obs = compactObservation(snap, { maxTokens: this.deps.profile.observationTokens });
     this.shown = obs.shown;
     return obs.text;
@@ -671,7 +672,7 @@ export class TaskSession {
     if (!this.known.has(id)) return { ok: true };
     this.stale = true;
     await d.call('ax.perform', { id, fp: node?.fp, click: true });
-    return { ok: true, detail: 'the press changed nothing, so Kelpie clicked it' };
+    return { ok: true, detail: 'the press changed nothing, so Wayward clicked it' };
   }
 
   private async execute(action: Action, pre: { point?: { x: number; y: number }; bundleId?: string }, risk: RiskClass = 'local'): Promise<{ ok: boolean; detail?: string; extra?: string }> {
@@ -881,7 +882,7 @@ export class TaskSession {
     if (decision.verdict === 'deny') {
       this.floorHits += 1;
       report('floor', 'denied', decision.reason);
-      return { line, ok: false, detail: `refused by Kelpie's safety floor: ${decision.reason}`, changesUi: false, stopTask: this.floorHits >= 2 ? decision.reason : undefined };
+      return { line, ok: false, detail: `refused by Wayward's safety floor: ${decision.reason}`, changesUi: false, stopTask: this.floorHits >= 2 ? decision.reason : undefined };
     }
     if (decision.verdict === 'confirm') {
       const approved = await this.confirm(decision, action);
@@ -909,7 +910,7 @@ export class TaskSession {
           this.blockedHits += 1;
           return { line, ok: false, detail: msg, changesUi: true, stopTask: this.blockedHits >= 2 ? msg : undefined };
         }
-        return { line, ok: false, detail: msg, changesUi: false, stopTask: 'Kelpie needs Accessibility and Screen Recording permission for KelpieDriver' };
+        return { line, ok: false, detail: msg, changesUi: false, stopTask: 'Wayward needs Accessibility and Screen Recording permission for WaywardDriver' };
       }
       return { line, ok: false, detail: msg, changesUi: true };
     }
@@ -946,7 +947,7 @@ export class TaskSession {
       await driver.call('task.begin', { taskId: this.taskId });
     } catch (error) {
       offActivity();
-      return finish(false, `KelpieDriver is not available: ${describeError(error)}`);
+      return finish(false, `WaywardDriver is not available: ${describeError(error)}`);
     }
     try {
       // 1. Fast path: no LLM.
@@ -972,7 +973,7 @@ export class TaskSession {
 
       // 2. Pilot loop.
       const pilot = this.deps.pilot;
-      if (!pilot) return finish(false, 'No model is ready yet. Open Kelpie settings to prepare the models.');
+      if (!pilot) return finish(false, 'No model is ready yet. Open Wayward settings to prepare the models.');
       this.setPhase('thinking', 'Looking at the screen');
       const first = await this.firstTurn(pilot);
       let snap = first.snapshot;
@@ -1037,7 +1038,7 @@ export class TaskSession {
         promptTokens += reply.timings.promptTokens;
         evaluatedTokens += reply.timings.promptEvaluated;
         // Replies can hold typed text (email bodies): only logged when debugging.
-        if (process.env.KELPIE_DEBUG) this.deps.log('debug', `turn ${turns} reply: ${JSON.stringify(reply.text)}`);
+        if (process.env.WAYWARD_DEBUG) this.deps.log('debug', `turn ${turns} reply: ${JSON.stringify(reply.text)}`);
         this.deps.log('debug', `turn ${turns}: prompt ${reply.timings.promptTokens} (eval ${reply.timings.promptEvaluated}) in ${Math.round(reply.timings.promptMs)} ms, gen ${reply.timings.predictedTokens} in ${Math.round(reply.timings.predictedMs)} ms`);
         this.checkStop();
 
@@ -1081,7 +1082,7 @@ export class TaskSession {
           });
           this.answerWaiter = null;
           this.checkStop();
-          if (answer === null) return finish(false, `No answer to "${first.question}", so Kelpie stopped.`);
+          if (answer === null) return finish(false, `No answer to "${first.question}", so Wayward stopped.`);
           snap = await this.observe();
           messages.push({ role: 'user', content: `The user answered: ${answer}\n${this.diffText(null, snap).text}` });
           continue;
@@ -1143,7 +1144,7 @@ export class TaskSession {
         if (noChange >= 2) extras.push('Your last actions changed nothing visible. Try a different approach.');
         if (repeated) extras.push(`You have now run the same action ${repeated} times. It is not working; do something different, or ask or fail.`);
         if (stuckTurns >= 6) extras.push('Six turns without progress. Reply with ask or fail now.');
-        if (stuckTurns >= 9) return finish(false, 'Kelpie got stuck and stopped instead of guessing.');
+        if (stuckTurns >= 9) return finish(false, 'Wayward got stuck and stopped instead of guessing.');
         const text = resultsMessage(results, diff.text, extras);
         if (this.screenEveryTurn(pilot)) {
           // A look this turn already captured the screen as it is now.
@@ -1213,9 +1214,9 @@ export function describeError(error: unknown): string {
       case 'not_permitted':
         return currentOS() === 'win32' ? error.message : `macOS permission missing: ${error.message}`;
       case 'secure_input':
-        return 'a password field or secure input is active; Kelpie will not type there';
+        return 'a password field or secure input is active; Wayward will not type there';
       case 'floor':
-        return `refused by KelpieDriver: ${error.message}`;
+        return `refused by WaywardDriver: ${error.message}`;
       default:
         return error.message;
     }

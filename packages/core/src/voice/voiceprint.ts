@@ -1,8 +1,9 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * The user's voiceprint: tells their voice from other people's.
  *
  * Each utterance the speaker model hears long enough (≥ 0.8 s) comes with an
- * embedding (TitaNet small, 192 numbers). Kelpie learns the user's voice
+ * embedding (TitaNet small, 192 numbers). Wayward learns the user's voice
  * passively, from commands that are surely theirs: ones given with the talk
  * hotkey or by name. Later, where no name is needed (a conversation, an
  * answer to a question), an utterance that is clearly someone else's voice is

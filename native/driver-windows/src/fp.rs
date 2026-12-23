@@ -1,4 +1,5 @@
-//! Element fingerprints, identical to KelpieLogic/Fingerprint.swift: FNV-1a 64 of
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
+//! Element fingerprints, identical to WaywardLogic/Fingerprint.swift: FNV-1a 64 of
 //! "ancestor/roles|role|label", 10 hex characters. Core treats them as opaque.
 
 pub fn fnv1a64(s: &str) -> u64 {

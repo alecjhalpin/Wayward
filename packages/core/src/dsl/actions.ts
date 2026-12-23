@@ -1,5 +1,6 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * Kelpie's action language (PLAN §5.4): one action per line, token-cheap,
+ * Wayward's action language (PLAN §5.4): one action per line, token-cheap,
  * grammar-constrained at decode time so the pilot can never emit a malformed
  * action. A turn is an optional one-line intent note followed by 1–4 actions:
  *
@@ -313,7 +314,7 @@ const idOf = (v: unknown): string | null => {
 /**
  * One action line from a structured call (a JSON object or a tool call): the
  * verb and its arguments by name, or `_` for a lone unnamed argument. Null when
- * it isn't a Kelpie action or the arguments don't fit.
+ * it isn't a Wayward action or the arguments don't fit.
  */
 export function actionFromCall(verbRaw: string, args: Args): string | null {
   const verb = verbRaw.trim().toLowerCase();
@@ -398,7 +399,7 @@ function unescapeArg(v: string): string {
   return v.replace(/\\(["\\nt])/g, (_, c: string) => (c === 'n' ? '\n' : c === 't' ? '\t' : c));
 }
 
-/** A tool name as a Kelpie verb: as it is, or without a made-up prefix ("mac_press", "computer_open_app"). */
+/** A tool name as a Wayward verb: as it is, or without a made-up prefix ("mac_press", "computer_open_app"). */
 function toolVerb(name: string): string | null {
   const v = name.trim().toLowerCase();
   if (ACTION_VERBS.has(v)) return v;
@@ -432,7 +433,7 @@ function callFromJson(obj: unknown): string | null {
  * (`<tool_call><function=open_app>Mail</function></tool_call>`,
  * `<function=press><parameter=id>12</parameter></function>`) into action
  * lines. Models behind an endpoint run without the grammar, and several reach
- * for their native tool-call format; anything that isn't a Kelpie action is
+ * for their native tool-call format; anything that isn't a Wayward action is
  * left as it was.
  */
 export function rewriteStructured(text: string): string {
@@ -522,7 +523,7 @@ const PROSE_VERBS = new Set(['ask', 'done', 'fail']);
 
 /**
  * A string action that doesn't parse as written, read leniently: the text runs
- * from the first quote to the last (`done "The title is "Kelpies"."`, `set #83
+ * from the first quote to the last (`done "The title is "Waywards"."`, `set #83
  * "…"Done.`, `type "…"</type>`), and ask/done/fail without a leading quote
  * take the rest of the line (`done Created the note "Groceries"`).
  */

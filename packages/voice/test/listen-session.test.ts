@@ -1,10 +1,11 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * The engine's listen session, driven by a fake voice detector and decoder:
  * partials while someone talks, one final per utterance with word times, in
  * order, and `done` only after the last one.
  *
  * Ported from Minnow test/voice/listen-session.test.mjs (27dca8151), plus
- * Kelpie's checks of the partial cadence and the heardSpeech/finals counters.
+ * Wayward's checks of the partial cadence and the heardSpeech/finals counters.
  */
 
 import assert from 'node:assert/strict';

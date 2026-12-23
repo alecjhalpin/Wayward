@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 //! Synthetic input (SendInput), key combos and the clipboard.
 
 use super::util::{check_foreground, check_point, wide};
@@ -12,8 +13,8 @@ use windows::Win32::System::Memory::{GlobalAlloc, GlobalLock, GlobalUnlock, GMEM
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, SetCursorPos};
 
-/// Marks Kelpie's own input so the user-activity watch can tell it from the user's ("KELP").
-pub const TAG: usize = 0x4B45_4C50;
+/// Marks Wayward's own input so the user-activity watch can tell it from the user's ("WAYW").
+pub const TAG: usize = 0x5741_5957;
 const CF_UNICODETEXT: u32 = 13;
 
 fn send(inputs: &[INPUT]) {
@@ -412,7 +413,7 @@ pub fn clipboard_set(text: &str) -> DResult<()> {
         let _ = EmptyClipboard();
         let g = global_from(&bytes)?;
         SetClipboardData(CF_UNICODETEXT, Some(HANDLE(g.0))).map_err(|_| err("failed", "could not set the clipboard"))?;
-        // Keep Kelpie's text out of clipboard history and cloud clipboard.
+        // Keep Wayward's text out of clipboard history and cloud clipboard.
         for (name, value) in [("ExcludeClipboardContentFromMonitorProcessing", 0u32), ("CanIncludeInClipboardHistory", 0), ("CanUploadToCloudClipboard", 0)] {
             let w = wide(name);
             let fmt = RegisterClipboardFormatW(PCWSTR(w.as_ptr()));

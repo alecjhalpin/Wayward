@@ -1,3 +1,4 @@
+<!-- Modified for Wayward v0.1.0. See ATTRIBUTION.md. -->
 # OpenAI Skydive: research notes
 
 Compiled 2026-12-17 from press coverage and OpenAI posts, three days after launch. Most figures are OpenAI's own and unaudited. Where sources disagree, both are noted.
@@ -54,14 +55,14 @@ GPT‑6.1 "Terra" per the system card appendix (DataCamp, Founderz). TechCrunch 
 | Pro $500 | 25 h (2.7 h in Fastest mode) |
 | Business Premium | 5 h |
 
-## What this means for Kelpie
+## What this means for Wayward
 
-- Skydive's speed comes from three things: no screenshot round trips, audio straight into the model, and short action outputs. Kelpie gets the equivalent locally through:
+- Skydive's speed comes from three things: no screenshot round trips, audio straight into the model, and short action outputs. Wayward gets the equivalent locally through:
   - AX-first perception;
   - streaming STT with speculative prefill;
   - a grammar-constrained action language;
   - fast paths and routines.
-- Skydive's weak spots are the cloud, usage caps, region locks, being closed, no memory, and pixel-first perception. These are Kelpie's openings.
+- Skydive's weak spots are the cloud, usage caps, region locks, being closed, no memory, and pixel-first perception. These are Wayward's openings.
 
 ## Sources
 

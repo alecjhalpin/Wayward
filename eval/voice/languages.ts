@@ -1,6 +1,7 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Each language with the real speech models: a spoken command with the name,
- * "stop", and "yes", as Kelpie hears them.
+ * "stop", and "yes", as Wayward hears them.
  *
  *   node eval/voice/languages.ts [--data <dir>] [--tts <dir> [--piper <path>]] [--only de,zh,ja]
  *
@@ -15,7 +16,7 @@
  * app installs them) and then core's rules:
  *   wake  the transcript starts with the name and the command follows (matchWake)
  *   stop  the stop phrase is a stop (controlWord)
- *   yes   the yes phrase answers a confirm Kelpie asked out loud (plainYes)
+ *   yes   the yes phrase answers a confirm Wayward asked out loud (plainYes)
  * Synthetic voices are cleaner than people, so a pass here is necessary, not sufficient.
  */
 
@@ -29,7 +30,7 @@ import { createVoiceEngine } from '../../packages/voice/src/engine-host.ts';
 import { dictationModelFor, resolveVoiceModels } from '../../packages/voice/src/models.ts';
 import { parseWav } from '../../packages/voice/src/pcm.ts';
 import { voiceForLanguage } from '../../packages/voice/src/speak.ts';
-import { plainYes } from '../../packages/core/src/kelpie.ts';
+import { plainYes } from '../../packages/core/src/wayward.ts';
 import { setSpokenLanguage } from '../../packages/core/src/voice/lang.ts';
 import { controlWord, matchWake } from '../../packages/core/src/voice/wake.ts';
 
@@ -37,7 +38,7 @@ const arg = (name: string, fallback: string): string => {
   const i = process.argv.indexOf(`--${name}`);
   return i > 0 ? process.argv[i + 1] : fallback;
 };
-const DATA = arg('data', process.platform === 'darwin' ? path.join(os.homedir(), 'Library/Application Support/Kelpie') : path.join(os.homedir(), '.kelpie'));
+const DATA = arg('data', process.platform === 'darwin' ? path.join(os.homedir(), 'Library/Application Support/Wayward') : path.join(os.homedir(), '.wayward'));
 const TTS_DIR = arg('tts', '');
 const PIPER = arg('piper', 'piper');
 /** Compare models: run every language through one family ("eu", "asia" or "multi") instead of its own. */
@@ -50,29 +51,29 @@ const RATE = 16000;
 
 /** What a user says: the command (with the name, as the language may write it), a stop and a yes. */
 const PHRASES: Record<string, { wake: string; stop: string; yes: string }> = {
-  zh: { wake: '凯尔皮，打开Safari。', stop: '停下来！', yes: '好的。' },
-  hi: { wake: 'केल्पी, सफ़ारी खोलो।', stop: 'रुको!', yes: 'हाँ, करो।' },
-  es: { wake: 'Kelpie, abre Safari.', stop: '¡Para!', yes: 'Sí, hazlo.' },
-  fr: { wake: 'Kelpie, ouvre Safari.', stop: 'Arrête !', yes: 'Oui, vas-y.' },
-  ar: { wake: 'كيلبي، افتح سفاري.', stop: 'توقف!', yes: 'نعم، نفذ.' },
-  pt: { wake: 'Kelpie, abra o Safari.', stop: 'Pare!', yes: 'Sim, pode fazer.' },
-  ru: { wake: 'Келпи, открой Сафари.', stop: 'Стоп!', yes: 'Да, давай.' },
-  id: { wake: 'Kelpie, buka Safari.', stop: 'Berhenti!', yes: 'Ya, lakukan.' },
-  de: { wake: 'Kelpie, öffne Safari.', stop: 'Stopp!', yes: 'Ja, mach das.' },
-  ja: { wake: 'ケルピー、サファリを開いて。', stop: '止めて！', yes: 'はい、お願いします。' },
-  tr: { wake: "Kelpie, Safari'yi aç.", stop: 'Dur!', yes: 'Evet, yap.' },
-  vi: { wake: 'Kelpie, mở Safari.', stop: 'Dừng lại!', yes: 'Vâng, làm đi.' },
-  ko: { wake: '켈피, 사파리 열어줘.', stop: '멈춰!', yes: '네, 해줘.' },
-  fa: { wake: 'کلپی، سافاری را باز کن.', stop: 'بس کن!', yes: 'بله، انجام بده.' },
-  th: { wake: 'เคลปี้ เปิดซาฟารี', stop: 'หยุด!', yes: 'ใช่ ทำเลย' },
-  it: { wake: 'Kelpie, apri Safari.', stop: 'Fermati!', yes: 'Sì, fallo.' },
-  pl: { wake: 'Kelpie, otwórz Safari.', stop: 'Stop!', yes: 'Tak, zrób to.' },
+  zh: { wake: '威沃德，打开Safari。', stop: '停下来！', yes: '好的。' },
+  hi: { wake: 'वेवर्ड, सफ़ारी खोलो।', stop: 'रुको!', yes: 'हाँ, करो।' },
+  es: { wake: 'Wayward, abre Safari.', stop: '¡Para!', yes: 'Sí, hazlo.' },
+  fr: { wake: 'Wayward, ouvre Safari.', stop: 'Arrête !', yes: 'Oui, vas-y.' },
+  ar: { wake: 'وايوارد، افتح سفاري.', stop: 'توقف!', yes: 'نعم، نفذ.' },
+  pt: { wake: 'Wayward, abra o Safari.', stop: 'Pare!', yes: 'Sim, pode fazer.' },
+  ru: { wake: 'Вейворд, открой Сафари.', stop: 'Стоп!', yes: 'Да, давай.' },
+  id: { wake: 'Wayward, buka Safari.', stop: 'Berhenti!', yes: 'Ya, lakukan.' },
+  de: { wake: 'Wayward, öffne Safari.', stop: 'Stopp!', yes: 'Ja, mach das.' },
+  ja: { wake: 'ウェイワード、サファリを開いて。', stop: '止めて！', yes: 'はい、お願いします。' },
+  tr: { wake: "Wayward, Safari'yi aç.", stop: 'Dur!', yes: 'Evet, yap.' },
+  vi: { wake: 'Wayward, mở Safari.', stop: 'Dừng lại!', yes: 'Vâng, làm đi.' },
+  ko: { wake: '웨이워드, 사파리 열어줘.', stop: '멈춰!', yes: '네, 해줘.' },
+  fa: { wake: 'ویورد، سافاری را باز کن.', stop: 'بس کن!', yes: 'بله، انجام بده.' },
+  th: { wake: 'เวย์เวิร์ด เปิดซาฟารี', stop: 'หยุด!', yes: 'ใช่ ทำเลย' },
+  it: { wake: 'Wayward, apri Safari.', stop: 'Fermati!', yes: 'Sì, fallo.' },
+  pl: { wake: 'Wayward, otwórz Safari.', stop: 'Stop!', yes: 'Tak, zrób to.' },
   uk: { wake: 'Келпі, відкрий Сафарі.', stop: 'Стоп!', yes: 'Так, давай.' },
-  nl: { wake: 'Kelpie, open Safari.', stop: 'Stop!', yes: 'Ja, doe maar.' },
-  sv: { wake: 'Kelpie, öppna Safari.', stop: 'Stopp!', yes: 'Ja, gör det.' },
+  nl: { wake: 'Wayward, open Safari.', stop: 'Stop!', yes: 'Ja, doe maar.' },
+  sv: { wake: 'Wayward, öppna Safari.', stop: 'Stopp!', yes: 'Ja, gör det.' },
 };
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kelpie-languages-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wayward-languages-'));
 let n = 0;
 let macVoices: string | null = null;
 
@@ -160,9 +161,9 @@ for (const lang of LANGUAGES) {
       continue;
     }
     const started = performance.now();
-    const text = await engine.decode(pcm, ['Kelpie']);
+    const text = await engine.decode(pcm, ['Wayward']);
     const ms = Math.round(performance.now() - started);
-    const ok = kind === 'wake' ? !!matchWake(text, 'Kelpie')?.rest : kind === 'stop' ? controlWord(text, 'Kelpie') === 'stop' : plainYes(text);
+    const ok = kind === 'wake' ? !!matchWake(text, 'Wayward')?.rest : kind === 'stop' ? controlWord(text, 'Wayward') === 'stop' : plainYes(text);
     total += 1;
     if (ok) passed += 1;
     cells.push(`${ok ? 'ok ' : 'MISS'} ${JSON.stringify(text)} ${ms} ms`);

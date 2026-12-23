@@ -1,6 +1,7 @@
 #!/usr/bin/env node
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * Builds Kelpie.app's bundles into apps/desktop/dist/:
+ * Builds Wayward.app's bundles into apps/desktop/dist/:
  *
  *   main.js          Electron main (ESM)
  *   preload.cjs      the one preload (CJS: sandboxed preloads can't be ESM)
@@ -28,12 +29,12 @@ const PAGES = ['hud', 'overlay', 'confirm', 'onboarding', 'settings', 'mic', 'sa
 
 // Lets bundled ESM call require() for Node builtins inside CJS dependencies.
 const NODE_ESM_BANNER = [
-  "import { createRequire as __kelpieCreateRequire } from 'node:module';",
-  "import { fileURLToPath as __kelpieFileURLToPath } from 'node:url';",
-  "import { dirname as __kelpieDirname } from 'node:path';",
-  'const require = __kelpieCreateRequire(import.meta.url);',
-  'const __filename = __kelpieFileURLToPath(import.meta.url);',
-  'const __dirname = __kelpieDirname(__filename);',
+  "import { createRequire as __waywardCreateRequire } from 'node:module';",
+  "import { fileURLToPath as __waywardFileURLToPath } from 'node:url';",
+  "import { dirname as __waywardDirname } from 'node:path';",
+  'const require = __waywardCreateRequire(import.meta.url);',
+  'const __filename = __waywardFileURLToPath(import.meta.url);',
+  'const __dirname = __waywardDirname(__filename);',
 ].join('\n');
 
 function warn(message) {
@@ -89,7 +90,7 @@ export async function buildDesktop({ production = false, watch = false } = {}) {
   ];
 
   const optional = [
-    { name: 'kelpie-core', entry: path.join(ROOT, 'packages', 'core', 'src', 'service.ts'), out: path.join(DIST, 'core.js') },
+    { name: 'wayward-core', entry: path.join(ROOT, 'packages', 'core', 'src', 'service.ts'), out: path.join(DIST, 'core.js') },
     { name: 'voice child', entry: path.join(ROOT, 'packages', 'voice', 'src', 'engine', 'child.ts'), out: path.join(DIST, 'voice-child.js') },
   ];
   const missing = [];
@@ -146,7 +147,7 @@ function copyStatic() {
   // dist/ is the app directory: Electron reads name and version from here in
   // dev, and build-app.mjs ships it as Contents/Resources/app/package.json.
   const pkg = JSON.parse(fs.readFileSync(path.join(APP, 'package.json'), 'utf8'));
-  const manifest = { name: 'kelpie', productName: 'Kelpie', version: pkg.version, description: pkg.description, main: 'main.js', type: 'module', private: true };
+  const manifest = { name: 'wayward', productName: 'Wayward', version: pkg.version, description: pkg.description, main: 'main.js', type: 'module', private: true };
   fs.writeFileSync(path.join(DIST, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   for (const page of PAGES) {
     fs.copyFileSync(path.join(SRC, 'renderer', page, `${page}.html`), path.join(DIST, 'renderer', `${page}.html`));
@@ -166,7 +167,7 @@ function linkDevResources() {
   const res = path.join(DIST, 'resources');
   fs.mkdirSync(res, { recursive: true });
   const server = process.platform === 'win32' ? 'llama-server.exe' : 'llama-server';
-  const llama = process.env.KELPIE_LLAMA_DIR || [path.join(os.homedir(), '.unsloth', 'llama.cpp', 'build', 'bin'), path.join(os.homedir(), '.minnow', 'models-runtime', 'llama-cpp')].find((d) => fs.existsSync(path.join(d, server)));
+  const llama = process.env.WAYWARD_LLAMA_DIR || [path.join(os.homedir(), '.unsloth', 'llama.cpp', 'build', 'bin'), path.join(os.homedir(), '.minnow', 'models-runtime', 'llama-cpp')].find((d) => fs.existsSync(path.join(d, server)));
   const links = {
     profiles: path.join(ROOT, 'profiles'),
     voice: path.join(ROOT, 'packages', 'voice', 'resources'),

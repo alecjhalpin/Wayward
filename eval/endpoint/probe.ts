@@ -1,7 +1,8 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Quick check of a cloud endpoint, model by model: sends each scene's real
  * first turn (system prompt, observation, request) exactly as the app does,
- * then reports what came back and whether Kelpie can parse it.
+ * then reports what came back and whether Wayward can parse it.
  *
  *   node eval/endpoint/probe.ts --endpoint https://opencode.ai/inference/go/openai/v1 \
  *     --key-env OPENCODE_API_KEY [--models kimi-k3,glm-5] [--scenes safari-search,notes-checklist] [--show]
@@ -13,8 +14,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { apiUrl, DEFAULT_SETTINGS } from '@kelpie/protocol';
-import { MOCK_SCRIPTS } from '@kelpie/driver-client';
+import { apiUrl, DEFAULT_SETTINGS } from '@wayward/protocol';
+import { MOCK_SCRIPTS } from '@wayward/driver-client';
 import { TaskSession, type Pilot } from '../../packages/core/src/agent/session.ts';
 import { parseTurn } from '../../packages/core/src/dsl/actions.ts';
 import { chat, newChatSession } from '../../packages/core/src/models/chat.ts';
@@ -84,7 +85,7 @@ for (const model of models) {
     const row: Row = { model, scene: id, ok: false, error: null, ms: 0, finishReason: null, textChars: 0, reasoningChars: 0, completionTokens: 0, text: '' };
     try {
       // What the app sends to an endpoint on a normal turn (manager.ts: no grammar, thinking off; chat() gives endpoints room to reason).
-      const r = await chat({ url, model, apiKey, llamaExtensions: false, userAgent: 'Kelpie/eval' }, { messages: first.messages, maxTokens: 220, thinking: false, session: newChatSession(), signal: AbortSignal.timeout(120_000) });
+      const r = await chat({ url, model, apiKey, llamaExtensions: false, userAgent: 'Wayward/eval' }, { messages: first.messages, maxTokens: 220, thinking: false, session: newChatSession(), signal: AbortSignal.timeout(120_000) });
       Object.assign(row, { finishReason: r.finishReason, textChars: r.text.length, reasoningChars: r.reasoning.length, completionTokens: r.timings.predictedTokens, text: r.text });
       try {
         const turn = parseTurn(r.text);

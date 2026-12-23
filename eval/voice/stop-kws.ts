@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Probe: can a small keyword spotter hear "stop, stop" said over someone
  * else talking, where the dictation model only writes down the louder talker?
@@ -30,7 +31,7 @@ if (!KWS || !fs.existsSync(path.join(KWS, 'tokens.txt'))) {
   console.error('pass --kws <model dir>');
   process.exit(1);
 }
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kelpie-kws-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wayward-kws-'));
 let n = 0;
 function tts(voice: string, text: string): Float32Array {
   const file = path.join(tmp, `${n++}.wav`);
@@ -102,15 +103,15 @@ function run(kws: any, audio: Float32Array): { at: number; keyword: string }[] {
 }
 
 const monologue = tts(OTHER, 'So the thing about the new office is that the parking situation is honestly terrible, and every morning I end up circling the block three or four times before I find anything, and then I have to walk for ten minutes in the rain.');
-const stops = { 'Stop, stop.': tts(USER, 'Stop, stop.'), 'Kelpie, stop.': tts(USER, 'Kelpie, stop.') };
+const stops = { 'Stop, stop.': tts(USER, 'Stop, stop.'), 'Wayward, stop.': tts(USER, 'Wayward, stop.') };
 const chatter = concat(
   [
     tts(OTHER, 'The bus did not stop at our stop this morning, so I walked.'),
-    tts(USER, 'Kelpie, open Safari and search for flights to Lisbon.'),
+    tts(USER, 'Wayward, open Safari and search for flights to Lisbon.'),
     tts(OTHER, 'Did you see the game last night? It went to overtime.'),
     tts(USER, 'Make the window a little bigger, please.'),
     tts(OTHER, 'Stop by the store on your way home if you can.'),
-    tts(USER, 'Kelpie, what is on my calendar tomorrow?'),
+    tts(USER, 'Wayward, what is on my calendar tomorrow?'),
     monologue,
   ].flatMap((x) => [x, silence(700)]),
 );

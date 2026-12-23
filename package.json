@@ -1,7 +1,8 @@
 {
-  "name": "kelpie",
+  "_comment": "Modified for Wayward v0.1.0. See ATTRIBUTION.md.",
+  "name": "wayward",
   "private": true,
-  "version": "0.1.6",
+  "version": "0.1.0",
   "license": "Apache-2.0",
   "description": "Local, open-source voice desktop agent for Apple Silicon Macs and Windows PCs",
   "type": "module",
@@ -21,7 +22,7 @@
     "build:driver": "bash native/driver-macos/build.sh",
     "build:app": "node scripts/build-app.mjs",
     "build:app:win": "node scripts/build-app-windows.mjs",
-    "kelpie": "node packages/core/src/cli.ts"
+    "wayward": "node packages/core/src/cli.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",

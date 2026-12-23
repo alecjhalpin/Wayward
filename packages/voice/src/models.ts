@@ -1,10 +1,11 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Finding and installing the speech models.
  *
  * - The dictation model is chosen by language (`dictationModelFor`):
  *   English is Parakeet TDT 0.6B v2 (`dictation-en-0.6b`), downloaded on
  *   first use, with Parakeet TDT 110M (`dictation-en`) as the fallback (a
- *   Kelpie install of it, or Minnow's, reused in place). 25 European
+ *   Wayward install of it, or Minnow's, reused in place). 25 European
  *   languages use Parakeet TDT 0.6B v3 (`dictation-eu`); Chinese, Japanese,
  *   Korean, Hindi, Arabic and the other Asian languages use Dolphin small
  *   (`dictation-asia`); Turkish and Macedonian use Qwen3-ASR 0.6B (`dictation-multi`).
@@ -140,7 +141,7 @@ export const DICTATION_EU: DictationModel = Object.freeze({
  * DataoceanAI), its CTC branch. One network and no decoder loop, so it is
  * as fast as Parakeet (~0.05 of real time on 2 CPU cores, ~0.6–0.9 GB
  * resident). It detects the language itself and takes no hotwords; the
- * name's spellings in each script (protocol LANGUAGES[].kelpie) cover that.
+ * name's spellings in each script (protocol LANGUAGES[].wayward) cover that.
  */
 export const DICTATION_ASIA: DictationModel = Object.freeze({
   id: 'dictation-asia',
@@ -208,7 +209,7 @@ export const DICTATION_MODELS: readonly DictationModel[] = Object.freeze([DICTAT
 /**
  * Speaker voiceprints: NVIDIA TitaNet small (Apache-2.0, the NeMo toolkit's license), ONNX export by
  * sherpa-onnx. 40 MB on disk, ~25 ms per utterance on one CPU core. Lets
- * Kelpie tell the user's voice from other people's in a conversation.
+ * Wayward tell the user's voice from other people's in a conversation.
  */
 export const SPEAKER_MODEL = Object.freeze({
   id: 'speaker-en',
@@ -261,7 +262,7 @@ const PROGRESS_EVERY_MS = 200;
 // ── Paths ───────────────────────────────────────────────────────────────────
 
 /** `<dataDir>/models/speech/<model id>`, by default the 0.6B's `dictation-en-0.6b`. */
-export function kelpieDictationDir(dataDir: string, model: DictationModel = DICTATION_EN): string {
+export function waywardDictationDir(dataDir: string, model: DictationModel = DICTATION_EN): string {
   return path.join(dataDir, 'models', 'speech', model.id);
 }
 
@@ -271,13 +272,13 @@ export function minnowDictationDir(home = os.homedir()): string {
 }
 
 /**
- * The bundled Silero VAD. `KELPIE_VAD_PATH` wins (the packager sets it, or
+ * The bundled Silero VAD. `WAYWARD_VAD_PATH` wins (the packager sets it, or
  * core sets it from `process.resourcesPath`); otherwise
  * `<resourcesPath>/voice/silero_vad.onnx` in a packaged Electron app when it
  * exists; otherwise `packages/voice/resources/silero_vad.onnx` in a checkout.
  */
 export function bundledVadPath(): string {
-  const fromEnv = process.env.KELPIE_VAD_PATH?.trim();
+  const fromEnv = process.env.WAYWARD_VAD_PATH?.trim();
   if (fromEnv) return fromEnv;
   const resourcesPath = (process as { resourcesPath?: string }).resourcesPath;
   if (typeof resourcesPath === 'string' && resourcesPath) {
@@ -287,14 +288,14 @@ export function bundledVadPath(): string {
   try {
     return fileURLToPath(new URL(`../resources/${VAD_FILE}`, import.meta.url));
   } catch {
-    // Bundled to CommonJS without import.meta: the packager must set KELPIE_VAD_PATH.
+    // Bundled to CommonJS without import.meta: the packager must set WAYWARD_VAD_PATH.
     return path.resolve(VAD_FILE);
   }
 }
 
 // ── Resolve ─────────────────────────────────────────────────────────────────
 
-export type VoiceModelSource = 'kelpie' | 'minnow';
+export type VoiceModelSource = 'wayward' | 'minnow';
 
 export type ResolveVoiceModelsResult =
   | {
@@ -354,13 +355,13 @@ export function hasDictationFiles(dir: string, files: readonly ModelFile[] = DIC
  */
 export function resolveVoiceModels(options: ResolveVoiceModelsOptions): ResolveVoiceModelsResult {
   const want = options.model ?? DICTATION_EN;
-  const installDir = kelpieDictationDir(options.dataDir, want);
+  const installDir = waywardDictationDir(options.dataDir, want);
   const minnowDir = options.minnowDir === undefined ? minnowDictationDir() : options.minnowDir;
   const vadPath = options.vadPath ?? bundledVadPath();
   const english = DICTATION_MODELS.includes(want) ? DICTATION_MODELS : [want, ...DICTATION_MODELS];
   const candidates: Array<{ dir: string; source: VoiceModelSource; model: DictationModel }> = english.map((model) => ({
-    dir: kelpieDictationDir(options.dataDir, model),
-    source: 'kelpie' as const,
+    dir: waywardDictationDir(options.dataDir, model),
+    source: 'wayward' as const,
     model,
   }));
   if (minnowDir) candidates.push({ dir: minnowDir, source: 'minnow', model: DICTATION_EN_110M });
@@ -440,7 +441,7 @@ export async function installDictationModel(options: InstallDictationModelOption
   const archive = options.archive ?? model.archive;
   const signal = options.signal ?? new AbortController().signal;
   const onProgress = throttle(options.onProgress ?? (() => {}));
-  const dest = kelpieDictationDir(options.dataDir, model);
+  const dest = waywardDictationDir(options.dataDir, model);
   const total = archive.bytes;
 
   onProgress({ phase: 'checking', received: 0, total }, true);

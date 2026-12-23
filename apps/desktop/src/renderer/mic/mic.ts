@@ -1,10 +1,11 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Hidden microphone page. start → open (or reuse) the stream and forward
  * 20 ms 16 kHz Int16 frames to main; stop → flush the partial frame, stop
  * forwarding, keep the stream warm; release → close everything.
  */
 
-import { kelpie } from '../shared/bridge.ts';
+import { wayward } from '../shared/bridge.ts';
 
 const SAMPLE_RATE = 16_000;
 
@@ -17,9 +18,9 @@ let starting: Promise<void> | null = null;
 
 /**
  * The microphone with echo cancellation against *everything* this computer
- * plays ('all', Chromium 141+): Kelpie's own voice, and a video or music
+ * plays ('all', Chromium 141+): Wayward's own voice, and a video or music
  * playing here, which would otherwise reach the speech model as talk. Falls
- * back to the usual canceller (Kelpie's echo is then caught by its echo check).
+ * back to the usual canceller (Wayward's echo is then caught by its echo check).
  */
 async function openStream(): Promise<MediaStream> {
   const base = { channelCount: 1, noiseSuppression: true, autoGainControl: true };
@@ -33,7 +34,7 @@ async function openStream(): Promise<MediaStream> {
     const track = s.getAudioTracks()[0];
     const st = track?.getSettings() as Record<string, unknown> | undefined;
     const caps = (track?.getCapabilities?.() ?? {}) as Record<string, unknown>;
-    kelpie.send({ type: 'mic.info', text: `echoCancellation=${String(st?.echoCancellation)} (can: ${JSON.stringify(caps.echoCancellation ?? null)}), noiseSuppression=${String(st?.noiseSuppression)}, autoGainControl=${String(st?.autoGainControl)}` });
+    wayward.send({ type: 'mic.info', text: `echoCancellation=${String(st?.echoCancellation)} (can: ${JSON.stringify(caps.echoCancellation ?? null)}), noiseSuppression=${String(st?.noiseSuppression)}, autoGainControl=${String(st?.autoGainControl)}` });
   } catch {
     // settings are only for the log
   }
@@ -53,7 +54,7 @@ async function open(): Promise<void> {
     context = new AudioContext({ latencyHint: 'interactive' });
   }
   await context.audioWorklet.addModule('pcm-worklet.js');
-  node = new AudioWorkletNode(context, 'kelpie-pcm-capture', {
+  node = new AudioWorkletNode(context, 'wayward-pcm-capture', {
     numberOfInputs: 1,
     numberOfOutputs: 0,
     channelCount: 1,
@@ -63,17 +64,17 @@ async function open(): Promise<void> {
   node.port.onmessage = (event: MessageEvent<{ pcm?: Int16Array; peak?: number; flushed?: boolean }>) => {
     const data = event.data;
     if (data.flushed) {
-      kelpie.send({ type: 'mic.state', state: 'stopped' });
+      wayward.send({ type: 'mic.state', state: 'stopped' });
       return;
     }
     if (!forwarding || !data.pcm) return;
-    kelpie.send({ type: 'mic.frame', pcm: data.pcm, level: Math.min(1, (data.peak ?? 0) * 1.6) });
+    wayward.send({ type: 'mic.frame', pcm: data.pcm, level: Math.min(1, (data.peak ?? 0) * 1.6) });
   };
   source = context.createMediaStreamSource(stream);
   source.connect(node);
   for (const track of stream.getAudioTracks()) {
     track.addEventListener('ended', () => {
-      if (forwarding) kelpie.send({ type: 'mic.state', state: 'error', error: 'The microphone was disconnected.', errorName: 'NotReadableError' });
+      if (forwarding) wayward.send({ type: 'mic.state', state: 'error', error: 'The microphone was disconnected.', errorName: 'NotReadableError' });
       release();
     });
   }
@@ -86,12 +87,12 @@ async function start(): Promise<void> {
     await starting;
     // After open(): opening a fresh stream calls release(), which clears forwarding.
     forwarding = true;
-    kelpie.send({ type: 'mic.state', state: 'capturing' });
+    wayward.send({ type: 'mic.state', state: 'capturing' });
   } catch (error) {
     forwarding = false;
     const e = error as DOMException;
     release();
-    kelpie.send({ type: 'mic.state', state: 'error', error: e?.message || 'The microphone could not start.', errorName: e?.name || 'Error' });
+    wayward.send({ type: 'mic.state', state: 'error', error: e?.message || 'The microphone could not start.', errorName: e?.name || 'Error' });
   } finally {
     starting = null;
   }
@@ -101,7 +102,7 @@ async function stop(): Promise<void> {
   if (starting) await starting.catch(() => undefined);
   if (!node) {
     forwarding = false;
-    kelpie.send({ type: 'mic.state', state: 'stopped' });
+    wayward.send({ type: 'mic.state', state: 'stopped' });
     return;
   }
   // Keep forwarding until the worklet has flushed its partial frame.
@@ -126,12 +127,12 @@ function release(): void {
   stream = null;
 }
 
-kelpie.on((push) => {
+wayward.on((push) => {
   if (push.kind !== 'mic') return;
   if (push.command === 'start') void start();
   else if (push.command === 'stop') void stop();
   else if (push.command === 'release') {
     release();
-    kelpie.send({ type: 'mic.state', state: 'released' });
+    wayward.send({ type: 'mic.state', state: 'released' });
   }
 });

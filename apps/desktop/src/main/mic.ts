@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Microphone capture runs in a hidden renderer (getUserMedia + AudioWorklet,
  * 16 kHz mono Int16 in 20 ms frames). This side starts and stops it and
@@ -82,7 +83,7 @@ export class Mic {
       show: false,
       focusable: false,
       skipTaskbar: true,
-      title: 'Kelpie Microphone',
+      title: 'Wayward Microphone',
       webPreferences: { backgroundThrottling: false },
     });
     win.on('closed', () => {

@@ -1,34 +1,35 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * Builds Kelpie for Windows 11 x64: a per-user NSIS installer and a portable zip.
+ * Builds Wayward for Windows 11 x64: a per-user NSIS installer and a portable zip.
  * Runs on Windows only (CI: .github/workflows/windows.yml, job `app`).
  *
  *   npm run build:app:win
  *
  * Output (release/):
- *   Kelpie-Setup-<version>-x64.exe   one-click, per-user installer: %LOCALAPPDATA%\Programs\Kelpie, no admin
+ *   Wayward-Setup-<version>-x64.exe   one-click, per-user installer: %LOCALAPPDATA%\Programs\Wayward, no admin
  *   latest.yml                       the self-update feed entry for that installer (version, sha512, size)
- *   Kelpie-<version>-win-x64.zip     the same app, unpacked (portable; doesn't update itself)
+ *   Wayward-<version>-win-x64.zip     the same app, unpacked (portable; doesn't update itself)
  *   win-unpacked/                    the app folder both are made from
  *
  * Layout inside the app (asar off, as on macOS; see build-app.mjs):
- *   Kelpie.exe
+ *   Wayward.exe
  *   resources/app/{package.json,dist/…,node_modules/sherpa-onnx-*}
- *   resources/driver/kelpie-driver.exe       core spawns it (no bridge on Windows)
+ *   resources/driver/wayward-driver.exe       core spawns it (no bridge on Windows)
  *   resources/llama/llama-server.exe + DLLs  the pinned llama.cpp release build (Vulkan)
  *   resources/voice, resources/profiles
  *
  * Environment:
- *   KELPIE_LLAMA_DIR   folder holding llama-server.exe and its DLLs (an extracted
+ *   WAYWARD_LLAMA_DIR   folder holding llama-server.exe and its DLLs (an extracted
  *                      llama-bNNNN-bin-win-vulkan-x64.zip). Unset: the app is built
  *                      without a bundled llama.cpp, with a warning.
- *   KELPIE_SKIP_ZIP=1  build the installer only.
+ *   WAYWARD_SKIP_ZIP=1  build the installer only.
  *
  * Not signed yet: there is no Authenticode certificate, so SmartScreen warns
  * ("Windows protected your PC" → More info → Run anyway) and Defender may look
  * harder at the unsigned PEs. See docs/research/windows-port.md §2.4.
  *
  * Self-update: resources\app-update.yml goes into the app, and latest.yml is written
- * next to the installer. An installed Kelpie downloads the newer installer named in
+ * next to the installer. An installed Wayward downloads the newer installer named in
  * latest.yml, checks its sha512, and runs it silently over itself
  * (apps/desktop/src/main/updater.ts). Without a certificate there is no publisher
  * check, so the feed and the installer must come from the same GitHub release.
@@ -50,7 +51,7 @@ const WIN_BUILD = path.join(APP_DIR, 'out', 'win-build');
 const BUILD = path.join(ROOT, 'build');
 const RELEASE = path.join(ROOT, 'release');
 const DRIVER_DIR = path.join(ROOT, 'native', 'driver-windows');
-const DRIVER_EXE = path.join(DRIVER_DIR, 'target', 'release', 'kelpie-driver.exe');
+const DRIVER_EXE = path.join(DRIVER_DIR, 'target', 'release', 'wayward-driver.exe');
 
 const warnings = [];
 const included = [];
@@ -269,11 +270,11 @@ async function stage() {
   fs.mkdirSync(STAGE, { recursive: true });
   const pkg = JSON.parse(fs.readFileSync(path.join(APP_DIR, 'package.json'), 'utf8'));
   const manifest = {
-    name: 'kelpie',
-    productName: 'Kelpie',
+    name: 'wayward',
+    productName: 'Wayward',
     version: pkg.version,
-    description: 'Kelpie: a local, voice-driven desktop agent',
-    author: 'Kelpie contributors',
+    description: 'Wayward: a local, voice-driven desktop agent',
+    author: 'Wayward contributors',
     main: 'dist/main.js',
     type: 'module',
     private: true,
@@ -300,15 +301,15 @@ function ensureDriver() {
     note(`driver: ${path.relative(ROOT, DRIVER_EXE)}`);
     return;
   }
-  step('Building kelpie-driver.exe (cargo build --release)');
+  step('Building wayward-driver.exe (cargo build --release)');
   const r = spawnSync('cargo', ['build', '--release'], { cwd: DRIVER_DIR, stdio: 'inherit' });
   if (r.status !== 0 || !fs.existsSync(DRIVER_EXE)) throw new Error(`cargo build --release failed in ${path.relative(ROOT, DRIVER_DIR)} (${r.error?.message ?? `exit ${r.status}`})`);
 }
 
 function llamaSourceDir() {
-  const dir = process.env.KELPIE_LLAMA_DIR;
+  const dir = process.env.WAYWARD_LLAMA_DIR;
   if (!dir) return null;
-  if (!fs.existsSync(path.join(dir, 'llama-server.exe'))) throw new Error(`KELPIE_LLAMA_DIR=${dir} has no llama-server.exe`);
+  if (!fs.existsSync(path.join(dir, 'llama-server.exe'))) throw new Error(`WAYWARD_LLAMA_DIR=${dir} has no llama-server.exe`);
   return dir;
 }
 
@@ -319,7 +320,7 @@ function llamaSourceDir() {
 function copyLlama(dest) {
   const src = llamaSourceDir();
   if (!src) {
-    warn('KELPIE_LLAMA_DIR is not set: building without llama.cpp (core will find no bundled llama-server.exe)');
+    warn('WAYWARD_LLAMA_DIR is not set: building without llama.cpp (core will find no bundled llama-server.exe)');
     return;
   }
   fs.rmSync(dest, { recursive: true, force: true });
@@ -328,7 +329,7 @@ function copyLlama(dest) {
   for (const f of files) fs.copyFileSync(path.join(src, f), path.join(dest, f));
   const licenses = fs.readdirSync(src).filter((f) => /^LICENSE/i.test(f));
   for (const f of licenses) fs.copyFileSync(path.join(src, f), path.join(dest, f));
-  if (!licenses.length) warn('llama.cpp LICENSE not found in KELPIE_LLAMA_DIR; add it before distributing (MIT requires the notice)');
+  if (!licenses.length) warn('llama.cpp LICENSE not found in WAYWARD_LLAMA_DIR; add it before distributing (MIT requires the notice)');
   for (const meta of ['meta.json', 'VERSION.txt']) {
     if (fs.existsSync(path.join(src, meta))) fs.copyFileSync(path.join(src, meta), path.join(dest, meta));
   }
@@ -338,6 +339,9 @@ function copyLlama(dest) {
 
 async function afterPack(context) {
   const resources = path.join(context.appOutDir, 'resources');
+  for (const file of ['LICENSE', 'ATTRIBUTION.md', 'THIRD_PARTY_NOTICES.md']) {
+    fs.copyFileSync(path.join(ROOT, file), path.join(resources, file));
+  }
   step(`Adding native pieces to ${path.relative(ROOT, context.appOutDir)}`);
 
   // sherpa-onnx (speech): JS wrapper + the win32-x64 binaries it loads.
@@ -350,10 +354,10 @@ async function afterPack(context) {
     } else warn(`node_modules/${name} missing; speech recognition won't load`);
   }
 
-  // KelpieDriver for Windows: core spawns resources/driver/kelpie-driver.exe.
+  // WaywardDriver for Windows: core spawns resources/driver/wayward-driver.exe.
   fs.mkdirSync(path.join(resources, 'driver'), { recursive: true });
-  fs.copyFileSync(DRIVER_EXE, path.join(resources, 'driver', 'kelpie-driver.exe'));
-  included.push('resources/driver/kelpie-driver.exe');
+  fs.copyFileSync(DRIVER_EXE, path.join(resources, 'driver', 'wayward-driver.exe'));
+  included.push('resources/driver/wayward-driver.exe');
 
   copyLlama(path.join(resources, 'llama'));
 
@@ -404,13 +408,13 @@ async function pack(version) {
   }
 
   const targets = [{ target: 'nsis', arch: ['x64'] }];
-  if (process.env.KELPIE_SKIP_ZIP !== '1') targets.push({ target: 'zip', arch: ['x64'] });
+  if (process.env.WAYWARD_SKIP_ZIP !== '1') targets.push({ target: 'zip', arch: ['x64'] });
   step(`Packaging with electron-builder (Electron ${electronVersion()}, unsigned)`);
   /** @type {import('electron-builder').Configuration} */
   const config = {
-    appId: 'com.kelpie.app',
-    productName: 'Kelpie',
-    copyright: `Copyright © ${new Date().getFullYear()} Kelpie contributors`,
+    appId: 'com.wayward.app',
+    productName: 'Wayward',
+    copyright: `Copyright © ${new Date().getFullYear()} Kelpie contributors and Wayward contributors`,
     electronVersion: electronVersion(),
     electronDist: path.join(ROOT, 'node_modules', 'electron', 'dist'),
     directories: { output: RELEASE, buildResources: BUILD },
@@ -427,32 +431,32 @@ async function pack(version) {
     win: {
       target: targets,
       icon,
-      artifactName: 'Kelpie-${version}-win-${arch}.${ext}',
-      // rcedit still brands Kelpie.exe (icon, version info); without a certificate nothing is signed.
+      artifactName: 'Wayward-${version}-win-${arch}.${ext}',
+      // rcedit still brands Wayward.exe (icon, version info); without a certificate nothing is signed.
       signAndEditExecutable: true,
       verifyUpdateCodeSignature: false,
       requestedExecutionLevel: 'asInvoker',
     },
     nsis: {
-      // Per-user, no admin: %LOCALAPPDATA%\Programs\Kelpie, matching "never elevated".
+      // Per-user, no admin: %LOCALAPPDATA%\Programs\Wayward, matching "never elevated".
       oneClick: true,
       perMachine: false,
       allowElevation: false,
       runAfterFinish: true,
       createDesktopShortcut: false,
       createStartMenuShortcut: true,
-      shortcutName: 'Kelpie',
+      shortcutName: 'Wayward',
       deleteAppDataOnUninstall: false,
       differentialPackage: false,
-      artifactName: 'Kelpie-Setup-${version}-${arch}.${ext}',
+      artifactName: 'Wayward-Setup-${version}-${arch}.${ext}',
       ...(icon.endsWith('.ico') ? { installerIcon: icon, uninstallerIcon: icon } : {}),
     },
   };
   await build({ projectDir: STAGE, targets: Platform.WINDOWS.createTarget(targets.map((t) => t.target), Arch.x64), config, publish: 'never' });
   const appDir = path.join(RELEASE, 'win-unpacked');
-  if (!fs.existsSync(path.join(appDir, 'Kelpie.exe'))) throw new Error(`expected ${path.join(appDir, 'Kelpie.exe')} after packaging`);
-  const installer = path.join(RELEASE, `Kelpie-Setup-${version}-x64.exe`);
-  const zip = path.join(RELEASE, `Kelpie-${version}-win-x64.zip`);
+  if (!fs.existsSync(path.join(appDir, 'Wayward.exe'))) throw new Error(`expected ${path.join(appDir, 'Wayward.exe')} after packaging`);
+  const installer = path.join(RELEASE, `Wayward-Setup-${version}-x64.exe`);
+  const zip = path.join(RELEASE, `Wayward-${version}-win-x64.zip`);
   let feed = null;
   if (fs.existsSync(installer)) {
     // The update feed entry for exactly this installer (electron-updater checks the sha512).
@@ -468,10 +472,10 @@ async function pack(version) {
 function verify(appDir) {
   step('Verifying');
   let ok = true;
-  for (const rel of ['Kelpie.exe', 'resources/app/dist/main.js', 'resources/app/dist/core.js', 'resources/driver/kelpie-driver.exe', 'resources/app-update.yml', 'resources/profiles', 'resources/voice', 'resources/llama/llama-server.exe']) {
+  for (const rel of ['Wayward.exe', 'resources/app/dist/main.js', 'resources/app/dist/core.js', 'resources/driver/wayward-driver.exe', 'resources/app-update.yml', 'resources/profiles', 'resources/voice', 'resources/llama/llama-server.exe']) {
     const present = fs.existsSync(path.join(appDir, rel));
     note(`${present ? 'ok     ' : 'MISSING'} ${rel}`);
-    if (!present && (rel === 'Kelpie.exe' || rel === 'resources/app/dist/main.js' || rel === 'resources/driver/kelpie-driver.exe' || rel === 'resources/app-update.yml')) ok = false;
+    if (!present && (rel === 'Wayward.exe' || rel === 'resources/app/dist/main.js' || rel === 'resources/driver/wayward-driver.exe' || rel === 'resources/app-update.yml')) ok = false;
   }
   const llama = path.join(appDir, 'resources', 'llama', 'llama-server.exe');
   if (fs.existsSync(llama)) {
@@ -491,7 +495,7 @@ function mb(file) {
 async function main() {
   if (process.platform !== 'win32' || process.arch !== 'x64') throw new Error('build:app:win runs on Windows x64 only');
   const started = Date.now();
-  step('KelpieDriver for Windows');
+  step('WaywardDriver for Windows');
   ensureDriver();
   const version = await stage();
   const { appDir, installer, zip, feed } = await pack(version);

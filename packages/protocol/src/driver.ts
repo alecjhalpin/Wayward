@@ -1,8 +1,9 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * KelpieDriver wire protocol, v1.
+ * WaywardDriver wire protocol, v1.
  *
  * Transport: JSON objects. Over XPC each message is one UTF-8 JSON document in
- * an NSData; over the `kelpie-bridge` stdio relay (and `KelpieDriver --stdio`
+ * an NSData; over the `wayward-bridge` stdio relay (and `WaywardDriver --stdio`
  * in development) each message is one line of JSON.
  *
  *   request  core → driver   { id, method, params }
@@ -16,7 +17,7 @@
  */
 
 export const DRIVER_PROTOCOL_VERSION = 1;
-export const DRIVER_MACH_SERVICE = 'com.kelpie.driver';
+export const DRIVER_MACH_SERVICE = 'com.wayward.driver';
 
 export type Rect = [x: number, y: number, w: number, h: number];
 export type Point = { x: number; y: number };
@@ -142,7 +143,7 @@ export interface DriverMethods {
   /** Triggers the system prompt where macOS has one (AX, screen capture); otherwise opens Settings. */
   'permissions.request': { params: { kind: PermissionKind }; result: { opened: boolean; restarting?: boolean } };
   /**
-   * Removes Kelpie's privacy-database entry for an Accessibility or Screen Recording grant
+   * Removes Wayward's privacy-database entry for an Accessibility or Screen Recording grant
    * (`tccutil reset`), then asks again. For entries macOS won't turn on, or that grant the
    * wrong thing. With `restarting`, the driver exits and asks from a fresh process.
    */
@@ -210,7 +211,7 @@ export interface DriverMethods {
   'input.type': { params: { text: string; method?: 'auto' | 'keys' | 'paste' }; result: { ok: true; method: 'keys' | 'paste' } };
 
   'screen.displays': { params: Record<string, never>; result: DisplayInfo[] };
-  /** JPEG of a region (global points) or the frontmost window, downscaled so the long edge ≤ maxDimension px. Kelpie's own windows excluded. */
+  /** JPEG of a region (global points) or the frontmost window, downscaled so the long edge ≤ maxDimension px. Wayward's own windows excluded. */
   'screen.capture': {
     params: { region?: Rect; window?: 'frontmost'; maxDimension?: number; quality?: number };
     result: { jpegBase64: string; width: number; height: number; region: Rect };
@@ -234,12 +235,12 @@ export interface DriverMethods {
   'script.run': { params: { id: string; params: Record<string, string> }; result: { ok: true; output?: string } };
   'script.list': { params: Record<string, never>; result: ScriptInfo[] };
 
-  /** Overlay drawing is done by Kelpie.app; the driver exposes the secure-input owner so core can explain refusals. */
+  /** Overlay drawing is done by Wayward.app; the driver exposes the secure-input owner so core can explain refusals. */
   'secure.status': { params: Record<string, never>; result: { secureInput: boolean; pid: number | null } };
 
   /**
    * Has the running screen reader say `text` (macOS: an NSAccessibility
-   * announcement, which VoiceOver speaks whichever app is in front). Kelpie's
+   * announcement, which VoiceOver speaks whichever app is in front). Wayward's
    * own windows never take focus, so their live regions alone go unheard.
    */
   'a11y.announce': { params: { text: string; assertive?: boolean }; result: { ok: true } };

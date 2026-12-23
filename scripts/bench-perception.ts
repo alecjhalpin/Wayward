@@ -1,11 +1,12 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 // Times how fast the driver reads the screen: ax.snapshot of the front window,
 // ax.find, and an idle screen.settle (nothing changing, so it measures the floor
-// every action pays before Kelpie looks again).
+// every action pays before Wayward looks again).
 //
 //   node scripts/bench-perception.ts <driver binary> [--runs 8] [--query "Search"] [--wait 3]
 //
-// macOS: native/driver-macos/.build/release/KelpieDriver (runs with --stdio, so the
-// terminal needs Accessibility and Screen Recording). Windows: kelpie-driver.exe.
+// macOS: native/driver-macos/.build/release/WaywardDriver (runs with --stdio, so the
+// terminal needs Accessibility and Screen Recording). Windows: wayward-driver.exe.
 // Bring the app to measure to the front during the --wait countdown.
 
 import { resolve } from 'node:path';

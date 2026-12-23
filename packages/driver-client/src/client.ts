@@ -1,9 +1,10 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * Typed client for KelpieDriver.
+ * Typed client for WaywardDriver.
  *
- * Talks newline-delimited JSON to a child process: `kelpie-bridge` (which relays
+ * Talks newline-delimited JSON to a child process: `wayward-bridge` (which relays
  * to the driver's XPC service, so TCC grants belong to the signed launchd agent)
- * or, in development, `KelpieDriver --stdio`.
+ * or, in development, `WaywardDriver --stdio`.
  */
 
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
@@ -16,7 +17,7 @@ import {
   type DriverMethodName,
   type Params,
   type Result,
-} from '@kelpie/protocol';
+} from '@wayward/protocol';
 
 export class DriverError extends Error {
   code: DriverErrorCode | 'disconnected';
@@ -56,7 +57,7 @@ interface Pending {
 }
 
 export interface ProcessDriverOptions {
-  /** Executable: kelpie-bridge or KelpieDriver. */
+  /** Executable: wayward-bridge or WaywardDriver. */
   command: string;
   args?: string[];
   env?: NodeJS.ProcessEnv;
@@ -93,7 +94,7 @@ export class ProcessDriver implements Driver {
     child.stdin.on('error', () => undefined);
     this.connected = true;
     try {
-      return await this.call('hello', { client: 'kelpie-core', protocol: DRIVER_PROTOCOL_VERSION }, { timeoutMs: 5000 });
+      return await this.call('hello', { client: 'wayward-core', protocol: DRIVER_PROTOCOL_VERSION }, { timeoutMs: 5000 });
     } catch (error) {
       this.close();
       throw error;

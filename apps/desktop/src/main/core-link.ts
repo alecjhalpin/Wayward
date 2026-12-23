@@ -1,10 +1,11 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * The app's view of kelpie-core: the real utility process (core-host.ts) or
+ * The app's view of wayward-core: the real utility process (core-host.ts) or
  * the scripted stand-in (mock-core.ts). Both speak the CoreCommand/CoreEvent
- * contract from @kelpie/protocol.
+ * contract from @wayward/protocol.
  */
 
-import type { CoreCommand, CoreEvent } from '@kelpie/protocol';
+import type { CoreCommand, CoreEvent } from '@wayward/protocol';
 
 import type { CoreLinkState } from '../shared/ipc.ts';
 

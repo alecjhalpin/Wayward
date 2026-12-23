@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Local persistence: settings, the audit log (encrypted at rest with a key in
  * the user's Keychain, PLAN §5.11), and long-term memory (§5.8).
@@ -7,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_SETTINGS, languageInfo, type Settings } from '@kelpie/protocol';
+import { DEFAULT_SETTINGS, languageInfo, type Settings } from '@wayward/protocol';
 import type { AuditEntry } from './agent/session.ts';
 
 function writeAtomic(file: string, data: string, mode = 0o600): void {
@@ -32,7 +33,7 @@ export class SettingsStore {
     } catch {
       // first run or unreadable: defaults
     }
-    // Set up before Kelpie spoke other languages: it has been listening in
+    // Set up before Wayward spoke other languages: it has been listening in
     // English, so keep that rather than switch (and download) on update.
     if (stored.onboarded === true && stored.language === undefined) stored.language = 'en';
     this.value = sanitize({ ...DEFAULT_SETTINGS, ...stored });
@@ -54,7 +55,7 @@ export class SettingsStore {
   }
 }
 
-/** One to three words of letters, at most 32 characters; "Kelpie" otherwise. */
+/** One to three words of letters, at most 32 characters; "Wayward" otherwise. */
 export function cleanWakeWord(raw: unknown): string {
   const words = String(raw ?? '')
     .replace(/[^\p{L}\p{N}' -]/gu, ' ')
@@ -62,7 +63,7 @@ export function cleanWakeWord(raw: unknown): string {
     .filter(Boolean)
     .slice(0, 3);
   const text = words.join(' ').slice(0, 32).trim();
-  return /\p{L}{2,}/u.test(text) ? text : 'Kelpie';
+  return /\p{L}{2,}/u.test(text) ? text : 'Wayward';
 }
 
 function sanitize(s: Settings): Settings {
@@ -85,18 +86,18 @@ function sanitize(s: Settings): Settings {
 
 // ── Audit log ───────────────────────────────────────────────────────────────
 
-const KEYCHAIN_SERVICE = 'com.kelpie.audit';
+const KEYCHAIN_SERVICE = 'com.wayward.audit';
 
 function keychainKey(fallbackFile: string): Buffer {
   try {
-    const hex = execFileSync('/usr/bin/security', ['find-generic-password', '-s', KEYCHAIN_SERVICE, '-a', 'kelpie', '-w'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000 }).trim();
+    const hex = execFileSync('/usr/bin/security', ['find-generic-password', '-s', KEYCHAIN_SERVICE, '-a', 'wayward', '-w'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000 }).trim();
     if (/^[0-9a-f]{64}$/.test(hex)) return Buffer.from(hex, 'hex');
   } catch {
     // not created yet
   }
   const key = crypto.randomBytes(32);
   try {
-    execFileSync('/usr/bin/security', ['add-generic-password', '-s', KEYCHAIN_SERVICE, '-a', 'kelpie', '-l', 'Kelpie audit log key', '-w', key.toString('hex'), '-U'], { stdio: 'ignore', timeout: 5000 });
+    execFileSync('/usr/bin/security', ['add-generic-password', '-s', KEYCHAIN_SERVICE, '-a', 'wayward', '-l', 'Wayward audit log key', '-w', key.toString('hex'), '-U'], { stdio: 'ignore', timeout: 5000 });
     return key;
   } catch {
     // Keychain unavailable (headless CI): fall back to a 0600 key file.

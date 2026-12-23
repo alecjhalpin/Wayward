@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Resolves app names the pilot or user says ("Mail", "VS Code", "slack") to
  * bundle ids: running apps first, then an index of installed apps built from
@@ -9,7 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import type { AppInfo, InstalledApp } from '@kelpie/protocol';
+import type { AppInfo, InstalledApp } from '@wayward/protocol';
 import { currentOS } from '../platform.ts';
 
 const run = promisify(execFile);

@@ -1,4 +1,5 @@
-# Kelpie on Windows: porting plan
+<!-- Modified for Wayward v0.1.0. See ATTRIBUTION.md. -->
+# Wayward on Windows: porting plan
 
 > Status: research, 2026-12-17. Nothing here is decided. [PLAN.md](../PLAN.md) stays the source of truth, and it should be updated when any of this is adopted.
 > Scope: Windows 11 x64 first (Windows 10 22H2 best-effort). Windows on Arm comes later.
@@ -6,9 +7,9 @@
 
 ## Summary
 
-**Recommendation.** Port Kelpie by adding a second driver and a platform layer in core. Do not fork the app.
+**Recommendation.** Port Wayward by adding a second driver and a platform layer in core. Do not fork the app.
 
-1. **Driver.** Write a new **`kelpie-driver.exe` in Rust**, using Microsoft's `windows` crate (UI Automation, SendInput, DXGI and Windows.Graphics.Capture). It speaks the **existing JSON-lines protocol over stdio**, and core spawns it directly. Windows has no TCC, so a separate launchd-style agent and XPC buy nothing. The dependency list is `windows`, `serde` and `serde_json`, and it has no network code. [cua-driver-rs](https://github.com/trycua/cua) (MIT) is a working precedent built on the same crate.
+1. **Driver.** Write a new **`wayward-driver.exe` in Rust**, using Microsoft's `windows` crate (UI Automation, SendInput, DXGI and Windows.Graphics.Capture). It speaks the **existing JSON-lines protocol over stdio**, and core spawns it directly. Windows has no TCC, so a separate launchd-style agent and XPC buy nothing. The dependency list is `windows`, `serde` and `serde_json`, and it has no network code. [cua-driver-rs](https://github.com/trycua/cua) (MIT) is a working precedent built on the same crate.
 2. **Protocol v2.** The mapping to UI Automation (UIA) is close. Add `platform`, a neutral app id (`appId`: bundle id on macOS, AppUserModelID or exe path on Windows), a neutral element `kind`, the `win` modifier and GPU info. In the spike, the Windows driver emits AX-style role names so that core runs unmodified.
 3. **Core.** Split the macOS-specific tables out behind a `platform/` layer. These are AX role regexes, bundle-id lists, the shortcut table, the floor, URL schemes, app resolution, the "Mac tips" in the prompt, the Keychain, `say` and `/usr/bin/tar`. The macOS prompt must stay byte-identical, because the Compact 9B is sensitive to wording.
 4. **Safety.** The classifier logic carries over. Its tables do not, and there are four new gaps:
@@ -40,18 +41,18 @@
 
 ## 1. Windows driver: technology and protocol mapping
 
-### 1.1 What replaces KelpieDriver
+### 1.1 What replaces WaywardDriver
 
 On macOS the driver is a separate signed launchd agent for one reason: TCC attributes Accessibility and Screen Recording grants to a specific code-signed binary. Windows has no equivalent.
 - Any process at medium integrity can call UIA, `SendInput` and the capture APIs.
 - UIPI, not a grant, limits it: it cannot drive windows at a higher integrity level (§2.1).
 
 So:
-- **`kelpie-driver.exe`** is a small Rust executable that core spawns as a child, talking newline-delimited JSON over stdin/stdout. This is exactly the macOS `KelpieDriver --stdio` dev mode, which `packages/driver-client/src/client.ts` already supports. **No bridge, no service, no named pipe** in v1.
+- **`wayward-driver.exe`** is a small Rust executable that core spawns as a child, talking newline-delimited JSON over stdin/stdout. This is exactly the macOS `WaywardDriver --stdio` dev mode, which `packages/driver-client/src/client.ts` already supports. **No bridge, no service, no named pipe** in v1.
 - **The dead-man switch:**
   - EOF on stdin makes the driver release held keys and buttons, unhook and exit.
   - Core puts the driver and every `llama-server.exe` in a **Job Object** with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, so nothing outlives a crashed core.
-- **The floor is still enforced in the driver** (defense in depth, PLAN §5.1). Port `KelpieLogic` (floor rules, key combos, fingerprints, glob, rename planner, URL/path policy, text matching) to a pure, unit-tested Rust crate.
+- **The floor is still enforced in the driver** (defense in depth, PLAN §5.1). Port `WaywardLogic` (floor rules, key combos, fingerprints, glob, rename planner, URL/path policy, text matching) to a pure, unit-tested Rust crate.
   - Better: move the *data* (floor app lists, scheme lists, risk words) to JSON under `packages/protocol/`, and have Swift, Rust and TS load it, with a conformance test. That way three hand-mirrored lists can't drift.
 - **The confused-deputy argument changes.** On Windows the driver gives a same-user process no power it didn't already have. Only an optional **uiAccess worker** (§2.1) would hold a real privilege. If that is ever built:
   - it needs a named pipe whose DACL is limited to the user's SID, with `PIPE_REJECT_REMOTE_CLIENTS` and `FILE_FLAG_FIRST_PIPE_INSTANCE`;
@@ -75,7 +76,7 @@ So:
 - It is memory-safe, unlike C++.
 - It has a directly relevant open-source precedent that we can read, or vendor parts of (MIT).
 
-Swift on Windows would let us reuse `KelpieLogic`, but its COM and WinRT interop is immature, so it is rejected.
+Swift on Windows would let us reuse `WaywardLogic`, but its COM and WinRT interop is immature, so it is rejected.
 
 **Threading rule.** UIA client calls go on a dedicated MTA worker thread. Hooks, `RegisterHotKey` and session notifications go on a separate message-loop thread. UIA event handlers must never call back into UIA on the thread that owns a UI.
 
@@ -106,7 +107,7 @@ Coordinates: the driver declares **Per-Monitor-V2 DPI awareness** and uses **phy
 | `url` | `ValuePattern.Value` on `Hyperlink` (Chromium exposes the href) **(verify)** | |
 | `WindowInfo.defaultButton` / `cancelButton` | **No UIA equivalent.** Win32 dialogs: `DM_GETDEFID`, or a child `BUTTON` with `BS_DEFPUSHBUTTON`; cancel = `AutomationId "2"`. WinUI, WPF and web dialogs: unknown → `null` | **Safety gap**, see §4.3 |
 | `WindowInfo.modal` / `document` | `WindowPattern.IsModal` / none (no `AXDocument`) | The document path is lost, so the confirm-card facts get weaker |
-| `ax.find` | `FindAllBuildCache` with `PropertyConditionFlags_IgnoreCase \| MatchSubstring` on `Name`, then KelpieLogic's fuzzy scoring in the driver | |
+| `ax.find` | `FindAllBuildCache` with `PropertyConditionFlags_IgnoreCase \| MatchSubstring` on `Name`, then WaywardLogic's fuzzy scoring in the driver | |
 | `ax.elementAt` | `IUIAutomation::ElementFromPoint` | Used by the classifier's hit-test |
 | `ax.perform` | Re-check the fingerprint; then Invoke / Toggle / `SelectionItem.Select` / `ExpandCollapse.Expand` / `LegacyIAccessible.DoDefaultAction`; fallback is an **occlusion-checked click**: `WindowFromPoint`'s root (`GetAncestor GA_ROOT`) must be the element's top-level window and `ElementFromPoint` must resolve to the element or a descendant | cua's order is the same: the highest-level pattern first, then pixel input ([cua blog](https://cua.ai/blog/inside-windows-computer-use)) |
 | `ax.setValue` | `ValuePattern.SetValue`, re-read to verify; fallback: focus, Ctrl+A, paste | Rich edits and documents have no ValuePattern, so they always paste |
@@ -115,7 +116,7 @@ Coordinates: the driver declares **Per-Monitor-V2 DPI awareness** and uses **phy
 | `ax.showMenu` | No `AXShowMenu`. Focus, then `Shift+F10` (or `VK_APPS`); else a right-click at the centre; `ExpandCollapse` for split and menu buttons | |
 | `ax.menu(path)` | Classic menu bars: `MenuBar` → `ExpandCollapse` each `MenuItem` → `Invoke` the leaf. Open menus are separate top-level `#32768` windows, so search from the desktop root. **Ribbon** (Office, Paint): match `TabItem` and then the button by name. Apps without a menu bar (many WinUI 3 apps): fail with "no menu bar; use find" | No universal menu bar; the prompt tip changes (§4.5) |
 | `ax.scroll` | `ScrollPattern.Scroll(SmallIncrement × n)` or `ScrollItemPattern.ScrollIntoView`; fallback is the wheel at the element's centre | |
-| `input.click` / `move` | `SendInput` with `MOUSEEVENTF_ABSOLUTE \| MOUSEEVENTF_VIRTUALDESK` (0–65535 normalized); save and restore the cursor with `GetCursorPos`/`SetCursorPos`; **tag every event's `dwExtraInfo`** with a Kelpie constant | `SendInput` blocked by UIPI fails **silently** (Microsoft's `SendInput` docs). Check the target's integrity first |
+| `input.click` / `move` | `SendInput` with `MOUSEEVENTF_ABSOLUTE \| MOUSEEVENTF_VIRTUALDESK` (0–65535 normalized); save and restore the cursor with `GetCursorPos`/`SetCursorPos`; **tag every event's `dwExtraInfo`** with a Wayward constant | `SendInput` blocked by UIPI fails **silently** (Microsoft's `SendInput` docs). Check the target's integrity first |
 | `input.drag` | Stepped `SendInput` down/move/up | WPF drags need foreground input (cua) |
 | `input.scroll` | `MOUSEEVENTF_WHEEL` / `HWHEEL`, 120 per notch | |
 | `input.keys` | `VkKeyScanExW` / `MapVirtualKeyExW` with the foreground thread's layout (`GetKeyboardLayout`); `KEYEVENTF_EXTENDEDKEY` for arrows, Home/End and so on | Ctrl+Alt+Del can't be injected (SAS). It is floor anyway |
@@ -123,12 +124,12 @@ Coordinates: the driver declares **Per-Monitor-V2 DPI awareness** and uses **phy
 | `screen.displays` | `EnumDisplayMonitors`, `GetMonitorInfoW`, `GetDpiForMonitor` | |
 | `screen.capture` (region) | **DXGI Desktop Duplication** on the output that holds the region, cropped and encoded to JPEG via **WIC** (built in, no library) | No consent, no border. On hybrid-GPU laptops duplication must use the adapter that owns the output **(verify in spike)** |
 | `screen.capture` (`window: 'frontmost'`) | `PrintWindow(PW_RENDERFULLCONTENT)`, then **Windows.Graphics.Capture** (`CreateForWindow`) when GDI returns black (UWP/WinUI/DirectComposition) | WGC draws a **yellow border**. Removing it needs `GraphicsCaptureAccess.RequestAccessAsync(Borderless)` plus the `graphicsCaptureWithoutBorder` **package-manifest** capability, which means package identity ([IsBorderRequired](https://learn.microsoft.com/en-us/uwp/api/windows.graphics.capture.graphicscapturesession.isborderrequired)). cua uses the same PrintWindow → WGC → BitBlt cascade ([cua blog](https://cua.ai/blog/inside-windows-computer-use)) |
-| Excluding Kelpie's own windows | Electron `setContentProtection(true)` calls `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)`, Windows 10 2004+ ([Electron docs](https://www.electronjs.org/docs/latest/api/browser-window)) | Community tests report the flag is honoured by WGC, BitBlt and DDA but **ignored by `PrintWindow`** ([report](https://www.producthunt.com/p/jobpath/how-apps-hide-windows-from-screen-capture-and-what-broke-in-macos-15), [Habr](https://habr.com/post/1025310/)) **(verify)**. Kelpie's windows are never the "frontmost" target, so PrintWindow is safe. Microsoft says the flag is not a security feature ([docs](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowdisplayaffinity)) |
+| Excluding Wayward's own windows | Electron `setContentProtection(true)` calls `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)`, Windows 10 2004+ ([Electron docs](https://www.electronjs.org/docs/latest/api/browser-window)) | Community tests report the flag is honoured by WGC, BitBlt and DDA but **ignored by `PrintWindow`** ([report](https://www.producthunt.com/p/jobpath/how-apps-hide-windows-from-screen-capture-and-what-broke-in-macos-15), [Habr](https://habr.com/post/1025310/)) **(verify)**. Wayward's windows are never the "frontmost" target, so PrintWindow is safe. Microsoft says the flag is not a security feature ([docs](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowdisplayaffinity)) |
 | `screen.settle` | Quiet UIA events (`StructureChanged`, `PropertyChanged` on Name/Value, `AutomationFocusChanged`, `Notification`, `LiveRegionChanged`) plus a frame metric from **DDA dirty rects** (`GetFrameDirtyRects`, free with duplication), with known-animating regions masked | Dirty rects are a cheaper change metric than the macOS frame diff |
 | `hotkeys.register` | `RegisterHotKey(MOD_NOREPEAT)` on a message-only window gives *down*; *up* comes from a `WH_KEYBOARD_LL` hook (or `GetAsyncKeyState` polling) armed only while the combo is held | `RegisterHotKey` has no release event ([discussion](https://kiwix.lema.org/stackoverflow.com_en_all_2023-11/questions/8783625/global-hotkey-release-keyup-win32-api)). Registration fails if another app owns the combo, so the picker validates. Ctrl+Alt is AltGr on many European layouts |
-| `task.begin` | Install `WH_MOUSE_LL` and `WH_KEYBOARD_LL` for **user-activity detection** (drop events with `LLMHF_INJECTED`/`LLKHF_INJECTED` *and* Kelpie's `dwExtraInfo` tag); nudge Chromium accessibility (§1.5); start duplication | The equivalent of `AXEnhancedUserInterface` is not needed |
+| `task.begin` | Install `WH_MOUSE_LL` and `WH_KEYBOARD_LL` for **user-activity detection** (drop events with `LLMHF_INJECTED`/`LLKHF_INJECTED` *and* Wayward's `dwExtraInfo` tag); nudge Chromium accessibility (§1.5); start duplication | The equivalent of `AXEnhancedUserInterface` is not needed |
 | `task.end` | Unhook, send key-ups for anything held, stop capture | |
-| `clipboard.get` / `set` | `OpenClipboard`, `CF_UNICODETEXT`. When Kelpie pastes, also set `ExcludeClipboardContentFromMonitorProcessing`, `CanIncludeInClipboardHistory = 0` and `CanUploadToCloudClipboard = 0` | **Windows-specific privacy issue:** without these, text Kelpie pastes lands in Win+V history and cloud clipboard sync |
+| `clipboard.get` / `set` | `OpenClipboard`, `CF_UNICODETEXT`. When Wayward pastes, also set `ExcludeClipboardContentFromMonitorProcessing`, `CanIncludeInClipboardHistory = 0` and `CanUploadToCloudClipboard = 0` | **Windows-specific privacy issue:** without these, text Wayward pastes lands in Win+V history and cloud clipboard sync |
 | `script.run` / `list` | Native Rust implementations, **no PowerShell**: see §4.6 | |
 | `secure.status` | No global secure-input state. `secureInput = focused element IsPassword \|\| the input desktop isn't "Default"` (`OpenInputDesktop` + `GetUserObjectInformation(UOI_NAME)` says "Winlogon" for UAC, lock and Ctrl+Alt+Del) | |
 | event `appActivated` | `SetWinEventHook(EVENT_SYSTEM_FOREGROUND, WINEVENT_OUTOFCONTEXT)` | Out-of-context hooks: no DLL injection |
@@ -137,7 +138,7 @@ Coordinates: the driver declares **Per-Monitor-V2 DPI awareness** and uses **phy
 | event `memoryPressure` | `CreateMemoryResourceNotification(Low/High)` for RAM; **`IDXGIAdapter3::RegisterVideoMemoryBudgetChangeNotificationEvent`** for VRAM, a new `vram` level | VRAM budget drops when a game starts; core unloads (§3.5) |
 | event `displays` | `WM_DISPLAYCHANGE`, `WM_DPICHANGED` | |
 
-### 1.4 Roles: UIA control types to Kelpie kinds
+### 1.4 Roles: UIA control types to Wayward kinds
 
 `observe.ts` already turns AX roles into short neutral names for the prompt (`button`, `textfield`, `row`…). That makes the prompt nearly OS-neutral already. Make those names the protocol-level **`kind`**, keep `role` as the raw native role for diagnostics, and switch `observe.ts`/`classify.ts` from AX regexes to `kind`.
 
@@ -176,7 +177,7 @@ Coordinates: the driver declares **Per-Monitor-V2 DPI awareness** and uses **phy
 - **`IsPassword`.**
 - **No permission prompts.**
 - **`KEYEVENTF_UNICODE` typing.**
-- Kelpie's windows are excluded from capture by a supported API.
+- Wayward's windows are excluded from capture by a supported API.
 - DDA dirty rects for settle.
 - An injected-event flag in LL hooks.
 
@@ -195,7 +196,7 @@ Coordinates: the driver declares **Per-Monitor-V2 DPI awareness** and uses **phy
 - **Odd providers** (from cua's field notes, [blog](https://cua.ai/blog/inside-windows-computer-use)):
   - `ElementFromHandle` returns empty wrappers for some CoreWindow/UWP apps;
   - LibreOffice (VCL) can hang on subtree cache requests, so the driver needs MSAA fallback via `oleacc`;
-  - `PostMessage` input is dropped by Chromium content, so Kelpie should use `SendInput` (foreground) only;
+  - `PostMessage` input is dropped by Chromium content, so Wayward should use `SendInput` (foreground) only;
   - DWM frame rectangles include invisible shadows, so use `DWMWA_EXTENDED_FRAME_BOUNDS` for crops.
 - **Java Swing apps** are invisible unless the Java Access Bridge is enabled (off by default).
 - **Office ribbons** are large trees, so prune them hard.
@@ -223,8 +224,8 @@ Prior art in research: Microsoft's **UFO²** pairs UIA with a vision parser (Omn
 **Recommendation:**
 - In **v1, refuse elevated targets.**
   - The driver reads the target's token integrity (`OpenProcessToken` + `TokenIntegrityLevel`); `PROCESS_QUERY_LIMITED_INFORMATION` is enough.
-  - It then returns `not_permitted: "<app> is running as administrator; Kelpie can't operate admin windows"`, and the pilot `fail`s with that reason.
-- **Never run Kelpie elevated.** The driver refuses to start at high integrity, because an elevated Kelpie would drive everything, including UAC-adjacent UI on the normal desktop.
+  - It then returns `not_permitted: "<app> is running as administrator; Wayward can't operate admin windows"`, and the pilot `fail`s with that reason.
+- **Never run Wayward elevated.** The driver refuses to start at high integrity, because an elevated Wayward would drive everything, including UAC-adjacent UI on the normal desktop.
 - uiAccess is a **later, opt-in, admin-installed** component, and it needs its own safety review.
 
 ### 2.2 UAC, the secure desktop and Administrator Protection
@@ -234,7 +235,7 @@ Prior art in research: Microsoft's **UFO²** pairs UIA with a vision parser (Omn
 - **Administrator Protection** (Windows 11; general availability was announced for November 2026 per one secondary source **(verify)**):
   - it replaces split-token UAC with just-in-time, Windows Hello-verified elevation ([MS docs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/administrator-protection), [Help Desk Geek](https://helpdeskgeek.com/windows-administrator-protection-elevated-privileges/));
   - its prompts are floor;
-  - Kelpie must never attempt elevation and never type into credential UI (`CredentialUIBroker.exe`).
+  - Wayward must never attempt elevation and never type into credential UI (`CredentialUIBroker.exe`).
 - **Coming consent prompts.** Microsoft announced "User Transparency and Consent": Windows will prompt when apps access sensitive resources (files, camera, microphone, "others"), and a Baseline Security Mode will move toward allowing only properly signed apps by default ([Windows blog, Feb 2026](https://blogs.windows.com/windowsexperience/2026/02/09/strengthening-windows-trust-and-security-through-user-transparency-and-consent/)). It names no timeline and doesn't say whether UI automation or input injection will be covered. **Watch this.** It could become a Windows TCC, and signing becomes mandatory either way.
 
 ### 2.3 Onboarding on Windows
@@ -243,14 +244,14 @@ There are no Accessibility or Screen Recording steps. The flow:
 1. **Welcome and the privacy promise** (unchanged).
 2. **Hardware detection and calibration:** GPU, VRAM, RAM and backend (Vulkan/CUDA); show the tier (§3.3).
 3. **Models:** pick the models folder.
-   - The default is `%LOCALAPPDATA%\Kelpie\models`, **never roaming AppData, and never a OneDrive-synced folder** (Known Folder Move often syncs Documents and Desktop).
+   - The default is `%LOCALAPPDATA%\Wayward\models`, **never roaming AppData, and never a OneDrive-synced folder** (Known Folder Move often syncs Documents and Desktop).
    - Optionally import from LM Studio (`%USERPROFILE%\.lmstudio\models`) or Ollama.
 4. **Microphone.**
    - Read `systemPreferences.getMediaAccessStatus('microphone')`, which is supported on Windows. Windows 10/11 has one global "Let desktop apps access your microphone" switch ([Electron](https://www.electronjs.org/docs/latest/api/system-preferences), [Microsoft](https://support.microsoft.com/windows/privacy/windows-camera-microphone-and-privacy)).
    - `askForMediaAccess` is macOS-only, so deep-link `ms-settings:privacy-microphone` instead.
    - Windows Insider builds since September 2026 add **per-app desktop microphone prompts**, and unsigned apps are labelled "Unsigned" ([Windows IT Pro blog](https://techcommunity.microsoft.com/blog/windows-itpro-blog/giving-you-more-control-over-camera-microphone-and-location/4559374)). This is another reason to sign.
    - Note: with the toggle off, Chromium may hand back a silent stream instead of an error ([Mozilla bug](https://bugzilla.mozilla.org/show_bug.cgi?id=1752163), Firefox, likely similar). The mic test must check for a non-zero signal.
-5. **"What Kelpie can't do":** admin windows (UIPI), UAC prompts and the sign-in screen. One screen, with a practice explanation.
+5. **"What Wayward can't do":** admin windows (UIPI), UAC prompts and the sign-in screen. One screen, with a practice explanation.
 6. **Pin the tray icon.** Windows 11 hides new tray icons in the overflow.
 7. **Hotkey** (checked for collisions), autonomy level and deny list.
 8. **A practice task in Notepad** (instead of TextEdit).
@@ -266,12 +267,12 @@ Current state, from Microsoft's own page, updated November 2026 ([code signing o
 | OV certificate | $150–300/year | Same as Artifact Signing | Key must live on an HSM or token (CA/B Forum, June 2023) |
 | EV certificate | $400+/year | **Same as OV since 2024; no longer bypasses SmartScreen** | Not worth it for SmartScreen |
 | Microsoft Store (MSIX) | Free | No warnings | The Store re-signs. A future option |
-| **SignPath Foundation** | Free for qualifying OSS | OV-level | Requires an OSI license: blocked until Kelpie's license is chosen (AGENTS.md says Apache-2.0 is proposed) |
+| **SignPath Foundation** | Free for qualifying OSS | OV-level | Requires an OSI license: blocked until Wayward's license is chosen (AGENTS.md says Apache-2.0 is proposed) |
 
 Also note April 2026 reports of SmartScreen "unrecognized app" regressions after Artifact Signing changed intermediate CAs ([Q&A](https://learn.microsoft.com/en-us/answers/questions/5855708/trusted-signing-regression-in-smartscreen-reputati)).
 
 **Recommendations:**
-- **Sign every PE we ship.** That covers `Kelpie.exe`, `kelpie-driver.exe`, `kelpie-say.exe`, the bundled `llama-server.exe` and ggml DLLs (built in our CI from a pinned tag, like the macOS bundled build), and the sherpa `.node`/DLLs. Always sign with the **same identity**, so reputation accumulates.
+- **Sign every PE we ship.** That covers `Wayward.exe`, `wayward-driver.exe`, `wayward-say.exe`, the bundled `llama-server.exe` and ggml DLLs (built in our CI from a pinned tag, like the macOS bundled build), and the sherpa `.node`/DLLs. Always sign with the **same identity**, so reputation accumulates.
 - **Expect SmartScreen warnings for the first releases.** Document them on the download page.
 - **Defender/EDR heuristics.** Low-level keyboard hooks, `SendInput`, screen capture and `RegisterHotKey` are classic keylogger and RAT signals; Elastic documents detections for hotkey-based keyloggers ([Elastic](https://www.elastic.co/security-labs/detecting-hotkey-based-keyloggers)). To stay clear of them:
   - install LL hooks **only during tasks** (and the release hook only while the talk combo is held);
@@ -295,7 +296,7 @@ The official release b13433 publishes these Windows builds ([releases](https://g
 - `win-openvino-2026.5.1-x64`;
 - `win-opencl-adreno-arm64`.
 
-| Backend | Hardware | Status for Kelpie |
+| Backend | Hardware | Status for Wayward |
 |---|---|---|
 | **Vulkan** | NVIDIA, AMD, Intel (dGPU and iGPU), Snapdragon (arm64) | **Default.** One build for everyone, no vendor runtime. Somewhat slower prefill than CUDA on NVIDIA: 2,787 vs 3,360 tok/s, with 122 vs 140 tok/s decode, for Qwen3.6-35B-A3B on an RTX 3090 (Linux, [Giles Thomas](https://www.gilesthomas.com/2026/07/benchmarking-qwen-3-6-35b-moe-rtx-3090)). On Strix Halo, Phoronix found Vulkan faster than ROCm for llama.cpp ([Phoronix](https://www.phoronix.com/review/amd-rocm-7-strix-halo/3)) |
 | **CUDA** | NVIDIA | **Optional download** chosen by calibration on NVIDIA GPUs. Fastest prefill. The `cudart` zip adds a few hundred MB **(verify size)**. Pick 12.4 vs 13.5 by driver version |
@@ -324,7 +325,7 @@ The official release b13433 publishes these Windows builds ([releases](https://g
   - On 8 GB cards, `--n-cpu-moe` reportedly takes a 35B-A3B from ≈ 4–9 to ≈ 33–40 tok/s ([WindowsForum/XDA](https://windowsforum.com/news/llama-cpp-n-cpu-moe-run-qwen3-35b-faster-on-8gb-rtx-laptop-gpus.449607/?amp=1)) **(verify)**.
   - **Prefill is the catch.** On an RTX 3090, offloading 10 layers' experts dropped prompt processing from 3,360 to 1,154 tok/s (CUDA) and from 2,787 to 702 tok/s (Vulkan). Offloading 20 layers on Vulkan gave 64 tok/s ([Giles Thomas](https://www.gilesthomas.com/2026/07/benchmarking-qwen-3-6-35b-moe-rtx-3090)).
 
-Kelpie's first observation is ≈ 1–2k tokens:
+Wayward's first observation is ≈ 1–2k tokens:
 - 700 tok/s is ≈ 2 s (better than the macOS Compact's 7–8 s);
 - 64 tok/s is 20+ s (unusable).
 
@@ -336,9 +337,9 @@ Kelpie's first observation is ≈ 1–2k tokens:
 
 **The principle.** On a discrete GPU, **VRAM capacity limits which model runs**, while **PCIe and CPU RAM bandwidth limit hybrid offload**. Prefill on any recent NVIDIA/AMD card is 10–20× faster than on a base M-series chip. So Windows tiers are chosen by "what fits in VRAM with margin", and calibration then gates the hybrid options.
 
-**Kelpie's VRAM budget is dedicated VRAM − 1.5 GB.** The 1.5 GB covers the desktop compositor, the browser's GPU process, and the Electron HUD (`IDXGIAdapter3` budget is authoritative at runtime). **The RAM budget** covers STT ≈ 2.1 GB, Electron ≈ 0.6 GB, core, and offloaded experts.
+**Wayward's VRAM budget is dedicated VRAM − 1.5 GB.** The 1.5 GB covers the desktop compositor, the browser's GPU process, and the Electron HUD (`IDXGIAdapter3` budget is authoritative at runtime). **The RAM budget** covers STT ≈ 2.1 GB, Electron ≈ 0.6 GB, core, and offloaded experts.
 
-| Windows tier | Detected | Pilot (default) | Grounder | Thinker | Context | Kelpie VRAM / RAM | Notes |
+| Windows tier | Detected | Pilot (default) | Grounder | Thinker | Context | Wayward VRAM / RAM | Notes |
 |---|---|---|---|---|---|---|---|
 | Not supported (use the **LAN endpoint**) | < 8 GB dedicated VRAM, or < 16 GB RAM, or CPU-only | none | none | none | none | none | CPU prefill of a 9B is too slow. iGPU-only machines without large shared memory land here |
 | **Compact-W** (Compact equivalent) | **8–11 GB VRAM**, ≥ 16 GB RAM (RTX 4060/5060 8 GB, 3060/5070 12 GB-class at the top end, RX 7600/9060 XT 8 GB, Arc B580 12 GB) | **Qwen3.5-9B Q4_K_M, fully on the GPU** (≈ 5.7 GB + small KV, since Qwen3.5 is hybrid linear-attention) | pilot | pilot in thinking mode, then the LAN endpoint | 16k, KV q8 | ≤ 7–9 GB / ≈ 4 GB | **On 8 GB:** mmproj (≈ 0.9 GB F16) on the CPU (`--no-mmproj-offload`) or text-only; vision steps slower. 10–11 GB: mmproj on the GPU |
@@ -358,7 +359,7 @@ The profile JSON gains:
 
 ### 3.4 Voice: sherpa-onnx on Windows
 
-- **`sherpa-onnx-node` 2.0.4** (the version Kelpie pins) declares optional dependencies `sherpa-onnx-win-x64`, `sherpa-onnx-win-arm64` and `sherpa-onnx-win-ia32`, all at 2.0.4.
+- **`sherpa-onnx-node` 2.0.4** (the version Wayward pins) declares optional dependencies `sherpa-onnx-win-x64`, `sherpa-onnx-win-arm64` and `sherpa-onnx-win-ia32`, all at 2.0.4.
 - The npm registry shows real ≈ 24 MB packages with `os: win32`, `cpu: x64/arm64`, license Apache-2.0. This was checked against `registry.npmjs.org` on 2026-12-17.
 - The official JS install page still lists only "Windows x64" ([docs](https://k2-fsa.github.io/sherpa/onnx/javascript-api/install.html)), so arm64 is published but less proven.
 - Parakeet TDT 0.6B and Silero VAD run on the CPU as on macOS.
@@ -371,7 +372,7 @@ To fix:
 
 | Option | Pros | Cons |
 |---|---|---|
-| **WinRT `Windows.Media.SpeechSynthesis.SpeechSynthesizer`** in a tiny signed `kelpie-say.exe` (Rust) | Local OneCore voices, SSML, works unpackaged, ≈ 100 ms start. It mirrors `say`'s process model (text after `--`, kill to stop), so `speak.ts` keeps its shape | One more small binary |
+| **WinRT `Windows.Media.SpeechSynthesis.SpeechSynthesizer`** in a tiny signed `wayward-say.exe` (Rust) | Local OneCore voices, SSML, works unpackaged, ≈ 100 ms start. It mirrors `say`'s process model (text after `--`, kill to stop), so `speak.ts` keeps its shape | One more small binary |
 | SAPI 5 (`ISpVoice`) | Oldest and most compatible | Older voices; same binary question |
 | Web Speech `speechSynthesis` in the Electron renderer | No new binary; on Windows Chromium uses the platform voices | Not available to the CLI/MCP-only mode; filter to `localService` voices to stay local |
 | PowerShell `System.Speech` | Nothing to build | ≈ 0.5–1 s startup per utterance, which hurts the fluid-voice work. PowerShell is also an EDR flag |
@@ -379,11 +380,11 @@ To fix:
 
 Windows' newer "natural" Narrator voices are **not officially available to third-party apps**. The SAPI adapter that exposed them stopped working with the newest voices ([NaturalVoiceSAPIAdapter](https://github.com/gexgd0419/NaturalVoiceSAPIAdapter)).
 
-**Recommendation:** `kelpie-say.exe` (WinRT) as the default, with sherpa Kokoro as the cross-platform upgrade path.
+**Recommendation:** `wayward-say.exe` (WinRT) as the default, with sherpa Kokoro as the cross-platform upgrade path.
 
 ### 3.6 GPU contention (Windows-specific)
 
-Windows users game on the GPU Kelpie keeps warm. To handle that:
+Windows users game on the GPU Wayward keeps warm. To handle that:
 - Unload on `SHQueryUserNotificationState` = `QUNS_RUNNING_D3D_FULL_SCREEN`/`QUNS_BUSY`, and on a DXGI VRAM-budget drop (the `vram` memory-pressure event).
 - Reload on the hotkey (the slot-save already makes this cheap).
 - STT stays on the CPU.
@@ -433,7 +434,7 @@ platform/
 - `schemes`: `{ always, never }` (§4.3).
 - `resolveApp()`, `installedApps()`. On Windows these come from the driver (`apps.installed`).
 - `secrets`: macOS Keychain; Windows **DPAPI** (`CryptProtectData`, user scope). Use Electron `safeStorage` from the main process and hand the key to core, with a tiny driver method or DPAPI helper for CLI-only use.
-- `paths`: protected roots. On Windows: `%APPDATA%\Kelpie`, `%LOCALAPPDATA%\Kelpie`, `%LOCALAPPDATA%\Programs\Kelpie`. Matching must be **case-insensitive**, accept both separators, and resolve 8.3 short names, `\\?\`/UNC prefixes and junctions (`GetFinalPathNameByHandle`) before comparing.
+- `paths`: protected roots. On Windows: `%APPDATA%\Wayward`, `%LOCALAPPDATA%\Wayward`, `%LOCALAPPDATA%\Programs\Wayward`. Matching must be **case-insensitive**, accept both separators, and resolve 8.3 short names, `\\?\`/UNC prefixes and junctions (`GetFinalPathNameByHandle`) before comparing.
 - `uninstall()`.
 
 Protocol v2 adds `kind`, `appId`, `platform`, `win`, `gpus` and `elevated`.
@@ -453,7 +454,7 @@ Protocol v2 adds `kind`, `appId`, `platform`, `win`, `gpus` and `elevated`.
 - Certificate MMC snap-ins (`certmgr.msc`, `certlm.msc`), `regedit.exe`, `gpedit.msc`, `taskschd.msc` (persistence), `services.msc`.
 - Password managers by publisher and exe: 1Password, Bitwarden, KeePass/KeePassXC, Dashlane, LastPass, Proton Pass.
 - Browser password pages by URL: `chrome://password-manager`, `edge://wallet`, `edge://settings/passwords`.
-- Kelpie itself (`exe:kelpie.exe`, `exe:kelpie-driver.exe`).
+- Wayward itself (`exe:wayward.exe`, `exe:wayward-driver.exe`).
 
 **Floor Settings pages** (`SystemSettings.exe`, `ImmersiveControlPanel`; title and heading match, as on macOS):
 - Privacy & security (all app-permission pages);
@@ -496,7 +497,7 @@ Protocol v2 adds `kind`, `appId`, `platform`, `win`, `gpus` and `elevated`.
 **URL schemes:**
 - `always`: `http`, `https`, `mailto`.
 - `never` adds `ms-msdt` (Follina, CVE-2022-30190), `search-ms`, `search`, `ms-officecmd`, the Office `ms-word:`/`ms-excel:` `ofe|u|` forms, `ms-appinstaller`, `ms-settings`, `shell`, `file`, `res`, `mk`, `ms-its`/`its`, `jnlp`, `microsoft-edge`, `ms-cxh`, `ms-windows-store` (installs).
-- Kelpie's own onboarding opens `ms-settings:` from the app, never through the pilot.
+- Wayward's own onboarding opens `ms-settings:` from the app, never through the pilot.
 
 **Return/default-button resolution** (the main safety gap):
 - Use the driver's default button when known (Win32 `DM_GETDEFID`/`BS_DEFPUSHBUTTON`, `AutomationId "1"` = IDOK).
@@ -514,7 +515,7 @@ Protocol v2 adds `kind`, `appId`, `platform`, `win`, `gpus` and `elevated`.
 
 `systemPrompt()` takes `platform.promptText`. The Windows fragment, about the same token count as the Mac tips (≈ 60):
 
-> You are Kelpie. You operate this Windows PC for the user … key ctrl+shift+t: a key or combo (ctrl alt shift win; …) … 3. Browsers: open_url for known addresses; otherwise key ctrl+l, type the address or search words, key return. … 9. Windows tips: a new document or item is usually ctrl+n; save is ctrl+s; F2 renames in File Explorer; many apps have no menu bar: press ribbon tabs and buttons instead of menu; Outlook sends with ctrl+return; never type commands into the Run box or File Explorer's address bar.
+> You are Wayward. You operate this Windows PC for the user … key ctrl+shift+t: a key or combo (ctrl alt shift win; …) … 3. Browsers: open_url for known addresses; otherwise key ctrl+l, type the address or search words, key return. … 9. Windows tips: a new document or item is usually ctrl+n; save is ctrl+s; F2 renames in File Explorer; many apps have no menu bar: press ribbon tabs and buttons instead of menu; Outlook sends with ctrl+return; never type commands into the Run box or File Explorer's address bar.
 
 Drop `shortcut "Name"` from the Windows action list; there are no Apple Shortcuts. A later equivalent could be user-approved Power Automate Desktop flows, but free-form scripts are floor.
 
@@ -548,16 +549,16 @@ Keep the same ids where the meaning is the same, and add neutral aliases (`files
 |---|---|---|
 | Menu bar / tray | Menu-bar `Tray`, template images, `app.dock.hide()` | `Tray` in the notification area with a multi-size `.ico` (light and dark taskbar variants via `nativeTheme`); left-click opens the HUD or flyout, right-click the menu (Windows convention). Windows 11 hides new icons in overflow, so onboarding asks the user to pin it. No dock |
 | HUD / confirm card / cursor overlay | `type: 'panel'` (non-activating), `focusable: false`, `setAlwaysOnTop(true, 'screen-saver')`, `setVisibleOnAllWorkspaces`, `setIgnoreMouseEvents(true, {forward: true})` | Use `type: 'toolbar'` (the only Windows type: no taskbar button or Alt-Tab entry). `focusable: false` also implies `skipTaskbar` ([BaseWindow options](https://www.electronjs.org/docs/latest/api/structures/base-window-options)). Use `showInactive()`. `setAlwaysOnTop(true, 'screen-saver')`: levels from `pop-up-menu` up sit above the taskbar ([BrowserWindow](https://www.electronjs.org/docs/latest/api/browser-window)). Click-through via `setIgnoreMouseEvents(true, {forward: true})`, but **forwarding pauses while an elevated window is active**. `setVisibleOnAllWorkspaces` is macOS/Linux only, so re-show the HUD on a virtual-desktop switch. Topmost windows still sit **below** the Start menu, Action Center and fullscreen-exclusive games (only uiAccess windows go above them). The confirm card stays non-activating; approval stays a hotkey registered only while the card is up, or voice |
-| Capture exclusion | `setContentProtection` no longer hides from ScreenCaptureKit, so the driver filters | `setContentProtection(true)` = `WDA_EXCLUDEFROMCAPTURE` (Windows 10 2004+). Kelpie's windows also vanish from the user's own screen shares, which is acceptable and should be documented |
+| Capture exclusion | `setContentProtection` no longer hides from ScreenCaptureKit, so the driver filters | `setContentProtection(true)` = `WDA_EXCLUDEFROMCAPTURE` (Windows 10 2004+). Wayward's windows also vanish from the user's own screen shares, which is acceptable and should be documented |
 | DPI | Points | Electron uses DIPs and the driver uses physical pixels; convert with `screen.screenToDipPoint`/`dipToScreenPoint` for overlay placement |
 | Microphone | `askForMediaAccess`; TCC | `getMediaAccessStatus` (Windows supported); deep link to `ms-settings:privacy-microphone`; check for signal (§2.3) |
 | Open at login | `setLoginItemSettings` (SMAppService) | `setLoginItemSettings` writes the HKCU `Run` key (NSIS); MSIX would use a `StartupTask` extension. The driver needs no service: core spawns it |
 | Running-app picker | `lsappinfo` | Driver `apps.list` and `apps.installed` (icons via `SHGetFileInfo` or the AppsFolder) |
-| Logs and data | `~/Library/Logs/Kelpie`, `~/Library/Application Support` | `app.getPath('logs')`, `%APPDATA%\Kelpie` (settings), `%LOCALAPPDATA%\Kelpie` (models, caches, logs: non-roaming) |
-| Installer | DMG, Homebrew cask | **NSIS per-user** via electron-builder: installs to `%LOCALAPPDATA%\Programs\Kelpie`, no admin, which matches "never elevated". Winget manifest later |
+| Logs and data | `~/Library/Logs/Wayward`, `~/Library/Application Support` | `app.getPath('logs')`, `%APPDATA%\Wayward` (settings), `%LOCALAPPDATA%\Wayward` (models, caches, logs: non-roaming) |
+| Installer | DMG, Homebrew cask | **NSIS per-user** via electron-builder: installs to `%LOCALAPPDATA%\Programs\Wayward`, no admin, which matches "never elevated". Winget manifest later |
 | Auto-update | Signed auto-update | **electron-updater** (NSIS, blockmap differential updates). Pin `publisherName` so only our signer's updates install. Updates must not need elevation, and per-user install guarantees that |
 | MSIX (later) | none | Gains: package identity (Copilot key, borderless WGC capture, better privacy-prompt attribution, clean uninstall), Store distribution with Microsoft re-signing and no SmartScreen. Costs: AppData virtualization, packaging of child exes, Store policy review. A **sparse package** ("packaging with external location") can add identity to the NSIS install without full MSIX, so evaluate it in phase W5 |
-| Uninstall | `kelpie uninstall` (SMAppService, `tccutil`, models) | NSIS uninstaller plus `kelpie uninstall` (models up to ≈ 50 GB after showing sizes, DPAPI key, logs); there is no TCC to reset |
+| Uninstall | `wayward uninstall` (SMAppService, `tccutil`, models) | NSIS uninstaller plus `wayward uninstall` (models up to ≈ 50 GB after showing sizes, DPAPI key, logs); there is no TCC to reset |
 | Build/sign script | `scripts/build-app.mjs` (`codesign`, `notarytool`) | A new `scripts/build-win.mjs`: build the Rust driver and helper, fetch and build the pinned llama.cpp (Vulkan; CUDA as a separate artifact), `signtool sign /fd sha256 /tr <tsa>` with Artifact Signing or OV, electron-builder NSIS, and verify signatures (`signtool verify /pa`) for every PE in the output |
 
 **Electron memory** is the same ≈ 0.6 GB as on macOS. It now counts against RAM, not VRAM, apart from the GPU process's small share.
@@ -577,7 +578,7 @@ Keep the same ids where the meaning is the same, and add neutral aliases (`files
    - `input.click`/`keys`/`type`;
    - `screen.capture` (DDA region, PrintWindow and WGC window);
    - `screen.settle` (UIA events plus dirty rects).
-2. **Point the unchanged core at it.** Run `kelpie snapshot` and `kelpie run` with the driver path override against:
+2. **Point the unchanged core at it.** Run `wayward snapshot` and `wayward run` with the driver path override against:
    - **Notepad** (WinUI);
    - **Chrome** 14x on a heavy page (Gmail) and a form;
    - **new Outlook** (`olk.exe`, WebView2) composing a draft;
@@ -610,8 +611,8 @@ Keep the same ids where the meaning is the same, and add neutral aliases (`files
 | Phase | Work | Size |
 |---|---|---|
 | **W1: platform layer** | `platform/` refactor with byte-identical macOS output; protocol v2 (`kind`, `appId`, `platform`, `win`, `gpus`, `elevated`) with v1 compatibility; floor and scheme data moved to shared JSON; DPAPI secrets; Windows paths; `.exe`/Job Object handling in `llama.ts`; `tar`/DLL fixes in voice | 2–3 wk |
-| **W2: full driver** | All methods and events (§1.3); hotkeys with release; LL-hook user activity; session and VRAM events; foreground handling; elevated-target refusal; secure-desktop detection; floor in the driver (Rust port of KelpieLogic with tests); native script library; clipboard-history exclusion; Rust unit tests plus recorded UIA fixtures for core tests | 5–7 wk |
-| **W3: app and packaging** | Tray, HUD, overlay and confirm on Windows; DPI conversion; mic onboarding; Windows onboarding; `kelpie-say.exe`; `build-win.mjs`; signing; NSIS; electron-updater; uninstall; llama.cpp CI builds (Vulkan + CUDA) | 3–4 wk |
+| **W2: full driver** | All methods and events (§1.3); hotkeys with release; LL-hook user activity; session and VRAM events; foreground handling; elevated-target refusal; secure-desktop detection; floor in the driver (Rust port of WaywardLogic with tests); native script library; clipboard-history exclusion; Rust unit tests plus recorded UIA fixtures for core tests | 5–7 wk |
+| **W3: app and packaging** | Tray, HUD, overlay and confirm on Windows; DPI conversion; mic onboarding; Windows onboarding; `wayward-say.exe`; `build-win.mjs`; signing; NSIS; electron-updater; uninstall; llama.cpp CI builds (Vulkan + CUDA) | 3–4 wk |
 | **W4: safety and eval** | Windows tables (§4.3); Return heuristics; Run/address-bar terminal class; URL schemes; Windows sim scenes and traps; resettable Windows VMs (Hyper-V) with models on the host via the LAN endpoint; Defender/EDR soak test; injection suite | 3–4 wk |
 | **W5: tiers and polish** | Windows profiles and `detectTier`; calibration (prefill gate, sysmem-fallback detection, `--n-cpu-moe` search); game/fullscreen unload; unified-memory PCs (Strix Halo); optional sparse package (Copilot key, borderless capture) | 2–3 wk |
 | Later | Windows on Arm (Snapdragon, `win-arm64` builds); uiAccess worker for admin windows (separate security review); ROCm/SYCL/OpenVINO; MSIX/Store; Kokoro via sherpa | none |

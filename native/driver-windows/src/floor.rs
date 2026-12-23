@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 //! The deterministic floor (PLAN §5.5, docs/research/windows-port.md §4.3), enforced in the
 //! driver as well as in core. Pure: the Windows runtime gathers the target, this decides.
 
@@ -22,8 +23,8 @@ const FLOOR_EXES: &[(&str, &str)] = &[
     ("lastpass.exe", "password managers are off limits"),
     ("proton pass.exe", "password managers are off limits"),
     ("protonpass.exe", "password managers are off limits"),
-    ("kelpie.exe", "Kelpie does not operate itself"),
-    ("kelpie-driver.exe", "Kelpie does not operate itself"),
+    ("wayward.exe", "Wayward does not operate itself"),
+    ("wayward-driver.exe", "Wayward does not operate itself"),
 ];
 
 /// Packaged apps, by package family prefix of their AppUserModelID.
@@ -172,7 +173,7 @@ mod tests {
         assert!(verdict(&exe(r"C:\Program Files\1Password\app\8\1Password.exe")).is_some());
         assert!(verdict(&exe("KeePassXC.exe")).is_some());
         assert!(verdict(&exe("regedit.exe")).is_some());
-        assert!(verdict(&exe("kelpie-driver.exe")).is_some());
+        assert!(verdict(&exe("wayward-driver.exe")).is_some());
     }
 
     #[test]

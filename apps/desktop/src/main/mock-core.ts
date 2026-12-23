@@ -1,6 +1,7 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * A scripted kelpie-core for developing and demoing the UI without models or
- * the driver (`--mock-core` or KELPIE_MOCK_CORE=1). It speaks the real
+ * A scripted wayward-core for developing and demoing the UI without models or
+ * the driver (`--mock-core` or WAYWARD_MOCK_CORE=1). It speaks the real
  * CoreCommand/CoreEvent contract and plays realistic sequences:
  *
  *   voice: listening with partials and real audio levels → transcribing → final
@@ -28,8 +29,8 @@ import type {
   StepReport,
   TaskPhase,
   TierId,
-} from '@kelpie/protocol';
-import { DEFAULT_SETTINGS } from '@kelpie/protocol';
+} from '@wayward/protocol';
+import { DEFAULT_SETTINGS } from '@wayward/protocol';
 
 import { tierFromMemory } from '../shared/ipc.ts';
 import type { CoreLink, CoreLinkStatus } from './core-link.ts';
@@ -104,7 +105,7 @@ export class MockCore implements CoreLink {
     const tier = tierFromMemory(os.totalmem());
     const granted = !!opts.onboarded;
     this.core = {
-      driver: process.env.KELPIE_MOCK_DRIVER === 'missing' ? 'missing' : 'connected',
+      driver: process.env.WAYWARD_MOCK_DRIVER === 'missing' ? 'missing' : 'connected',
       permissions: { accessibility: granted, screenRecording: granted, inputMonitoring: false },
       microphone: 'unknown',
       tier,
@@ -292,7 +293,7 @@ export class MockCore implements CoreLink {
   // ── Voice ────────────────────────────────────────────────────────────────
 
   private nextPhrase(): string {
-    const fixed = process.env.KELPIE_MOCK_PHRASE;
+    const fixed = process.env.WAYWARD_MOCK_PHRASE;
     if (fixed) return fixed;
     const phrase = PHRASES[this.phraseSeq % PHRASES.length]!;
     this.phraseSeq += 1;
@@ -304,8 +305,8 @@ export class MockCore implements CoreLink {
       // Speaking during a task answers an open question, like real core.
     }
     const taskId = this.newTaskId();
-    // Practising: say the practice line (KELPIE_MOCK_PHRASE still wins, to try a wrong one).
-    const words = (this.hold && !process.env.KELPIE_MOCK_PHRASE ? 'open TextEdit and type hello from Kelpie' : this.nextPhrase()).split(' ');
+    // Practising: say the practice line (WAYWARD_MOCK_PHRASE still wins, to try a wrong one).
+    const words = (this.hold && !process.env.WAYWARD_MOCK_PHRASE ? 'open TextEdit and type hello from Wayward' : this.nextPhrase()).split(' ');
     this.voice = { taskId, started: Date.now(), frames: 0, partialTimer: null, words, shown: 0, lastLevelAt: 0 };
     this.phase(taskId, 'listening');
     const v = this.voice;
@@ -595,8 +596,8 @@ export class MockCore implements CoreLink {
         });
         check();
         this.phase(run.taskId, 'acting', 'Picking up where I left off');
-        await step('type "Hello from Kelpie"', { phaseDetail: 'Typing', ms: 300 });
-        return finish(true, 'Wrote “Hello from Kelpie” in TextEdit.');
+        await step('type "Hello from Wayward"', { phaseDetail: 'Typing', ms: 300 });
+        return finish(true, 'Wrote “Hello from Wayward” in TextEdit.');
       }
 
       // Default: Notes shopping list.

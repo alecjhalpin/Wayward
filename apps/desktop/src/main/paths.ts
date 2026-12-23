@@ -1,14 +1,15 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Where things live, packaged and in development.
  *
  * Packaged (asar off):
- *   Kelpie.app/Contents/Resources/app/dist/{main.js,core.js,voice-child.js,renderer/…}
- *   Kelpie.app/Contents/Resources/{llama,voice,profiles}
- *   Kelpie.app/Contents/MacOS/kelpie-bridge
+ *   Wayward.app/Contents/Resources/app/dist/{main.js,core.js,voice-child.js,renderer/…}
+ *   Wayward.app/Contents/Resources/{llama,voice,profiles}
+ *   Wayward.app/Contents/MacOS/wayward-bridge
  *
  * Packaged on Windows (scripts/build-app-windows.mjs, asar off):
  *   <install>\resources\app\dist\…
- *   <install>\resources\{driver\kelpie-driver.exe,llama\llama-server.exe,voice,profiles}
+ *   <install>\resources\{driver\wayward-driver.exe,llama\llama-server.exe,voice,profiles}
  *
  * Development: apps/desktop/dist/…, with dist/resources/ symlinked to the repo
  * by scripts/build-desktop.mjs so core sees the same layout.
@@ -39,12 +40,12 @@ export function resourcesDir(): string {
   return path.join(DIST_DIR, 'resources');
 }
 
-/** kelpie-bridge is macOS-only (on Windows core spawns kelpie-driver.exe itself): null elsewhere. */
+/** wayward-bridge is macOS-only (on Windows core spawns wayward-driver.exe itself): null elsewhere. */
 export function bridgePath(): string | null {
   if (process.platform !== 'darwin') return null;
   const candidate = app.isPackaged
-    ? path.join(path.dirname(process.execPath), 'kelpie-bridge')
-    : path.join(REPO_ROOT, 'native', 'driver-macos', 'build', 'kelpie-bridge');
+    ? path.join(path.dirname(process.execPath), 'wayward-bridge')
+    : path.join(REPO_ROOT, 'native', 'driver-macos', 'build', 'wayward-bridge');
   return fs.existsSync(candidate) ? candidate : null;
 }
 

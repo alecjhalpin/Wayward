@@ -1,8 +1,9 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * The update logic that needs no Electron and no network, so it can be
  * tested: version comparison, the status reducer, when to check, when to
  * prompt and when to install, release-note cleanup, error wording, and what
- * to do with KelpieDriver after the app changed version.
+ * to do with WaywardDriver after the app changed version.
  *
  * updater.ts wires this to electron-updater; controller.ts decides when the
  * HUD may show the prompt.
@@ -12,9 +13,9 @@ import type { UpdateStatus, UpdateUnsupportedReason } from '../shared/ipc.ts';
 import { t } from '../shared/i18n.ts';
 
 /** Where releases come from. The only host update checks talk to is github.com (plus its release download hosts). */
-export const UPDATE_REPO = { owner: 'HenriGrimm', repo: 'Kelpie' } as const;
-/** The team that signs releases (KelpieDriver pins the same one). */
-export const RELEASE_TEAM_ID = '9JX6P6RFB6';
+export const UPDATE_REPO = { owner: 'alecjhalpin', repo: 'Wayward' } as const;
+/** The team that signs releases (WaywardDriver pins the same one). */
+export const RELEASE_TEAM_ID = ''; // Unconfigured. Never trust another product’s signing team.
 
 /** Wait after launch before the first automatic check, so it doesn't compete with core starting. */
 export const FIRST_CHECK_DELAY_MS = 20_000;
@@ -91,9 +92,10 @@ export function releasePageUrl(version: string | null): string {
  * fork signed by someone else) would download updates it can never install.
  * Without --verbose=2 codesign leaves out the Authority lines.
  */
-export function isReleaseSigned(codesignOutput: string): boolean {
+export function isReleaseSigned(codesignOutput: string, team: string = RELEASE_TEAM_ID): boolean {
+  if (!/^[A-Z0-9]{10}$/.test(team)) return false;
   if (/Signature=adhoc/i.test(codesignOutput)) return false;
-  return /Authority=Developer ID Application/i.test(codesignOutput) && new RegExp(`^TeamIdentifier=${RELEASE_TEAM_ID}$`, 'm').test(codesignOutput);
+  return /Authority=Developer ID Application/i.test(codesignOutput) && new RegExp(`^TeamIdentifier=${team}$`, 'm').test(codesignOutput);
 }
 
 /** Running from the DMG or a copy macOS translocated: a path that goes away (or changes every launch). */
@@ -104,9 +106,9 @@ export function runningFromTemporaryCopy(execPath: string): boolean {
 /**
  * Windows: only a copy the NSIS installer put in place can update itself (the
  * update is the next installer, run silently over it). The installer writes
- * its uninstaller next to Kelpie.exe; the portable zip has none.
+ * its uninstaller next to Wayward.exe; the portable zip has none.
  */
-export const WINDOWS_UNINSTALLER = 'Uninstall Kelpie.exe';
+export const WINDOWS_UNINSTALLER = 'Uninstall Wayward.exe';
 
 export function updateSupport(opts: { packaged: boolean; platform: string; execPath: string; codesignOutput: () => string; windowsInstalled?: () => boolean }): UpdateUnsupportedReason | null {
   if (!opts.packaged) return 'dev';
@@ -203,8 +205,8 @@ export function shouldCheck(opts: { status: UpdateStatus; manual: boolean; inFli
 }
 
 /**
- * What to do about a ready update while nothing is asked of Kelpie. Never
- * while a task runs, Kelpie listens, a card or question waits, or the HUD
+ * What to do about a ready update while nothing is asked of Wayward. Never
+ * while a task runs, Wayward listens, a card or question waits, or the HUD
  * shows something else: those wait until the HUD is hidden again.
  */
 export function nextUpdateStep(opts: { status: UpdateStatus; promptedVersion: string | null; busy: boolean; hudHidden: boolean }): 'install' | 'prompt' | 'wait' | 'none' {
@@ -300,16 +302,16 @@ export function friendlyUpdateError(raw: unknown, platform: string = process.pla
   if (has(/ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENETUNREACH|ERR_INTERNET_DISCONNECTED|ERR_NAME_NOT_RESOLVED|ERR_NETWORK_CHANGED|ERR_CONNECTION|ERR_TIMED_OUT|ERR_PROXY/i)) {
     return t('Couldn’t reach GitHub. Check the internet connection and try again.');
   }
-  if (has(/ERR_UPDATER_NO_PUBLISHED_VERSIONS|ERR_UPDATER_LATEST_VERSION_NOT_FOUND/)) return t('No Kelpie release is published on GitHub yet.');
+  if (has(/ERR_UPDATER_NO_PUBLISHED_VERSIONS|ERR_UPDATER_LATEST_VERSION_NOT_FOUND/)) return t('No Wayward release is published on GitHub yet.');
   if (has(/ERR_UPDATER_CHANNEL_FILE_NOT_FOUND|latest(-mac)?\.yml/)) return t('The newest release has no {0} update files yet. Try again later.', windows ? 'Windows' : 'Mac');
   if (has(/ERR_UPDATER_ZIP_FILE_NOT_FOUND|ERR_UPDATER_NO_FILES_PROVIDED/)) return t('The newest release has no {0} download yet. Try again later.', windows ? 'Windows' : 'Mac');
-  if (has(/sha512 checksum mismatch|checksum mismatch|ERR_CHECKSUM_MISMATCH/i)) return t('The download was damaged on the way. Kelpie will try again later.');
-  if (has(/code ?signature|did not pass validation|designated requirement|SQRLCodeSignatureErrorDomain/i)) return t('macOS refused the update because it isn’t signed by Kelpie’s developer. It wasn’t installed.');
+  if (has(/sha512 checksum mismatch|checksum mismatch|ERR_CHECKSUM_MISMATCH/i)) return t('The download was damaged on the way. Wayward will try again later.');
+  if (has(/code ?signature|did not pass validation|designated requirement|SQRLCodeSignatureErrorDomain/i)) return t('macOS refused the update because it isn’t signed by Wayward’s developer. It wasn’t installed.');
   if (has(/read-only|ShipIt|could not be moved|Permission denied|EACCES|EPERM/i)) {
-    return windows ? t('Kelpie couldn’t run the update installer. Download the newest installer from GitHub and run it.') : t('Kelpie couldn’t replace itself. Move Kelpie to the Applications folder and try again.');
+    return windows ? t('Wayward couldn’t run the update installer. Download the newest installer from GitHub and run it.') : t('Wayward couldn’t replace itself. Move Wayward to the Applications folder and try again.');
   }
-  if (has(/rate limit|\b403\b|\b429\b/i)) return t('GitHub is limiting requests right now. Kelpie will try again later.');
-  if (has(/\b5\d\d\b/)) return t('GitHub had a problem answering. Kelpie will try again later.');
+  if (has(/rate limit|\b403\b|\b429\b/i)) return t('GitHub is limiting requests right now. Wayward will try again later.');
+  if (has(/\b5\d\d\b/)) return t('GitHub had a problem answering. Wayward will try again later.');
   if (has(/ENOSPC/)) return t('There isn’t enough disk space to download the update.');
   const first = text.split('\n')[0]!.replace(/^Error:\s*/, '').trim();
   return first ? t('The update failed: {0}', first.length > 160 ? `${first.slice(0, 159)}…` : first) : t('The update failed for an unknown reason. The log has details.');
@@ -320,9 +322,9 @@ export function unsupportedReasonText(reason: UpdateUnsupportedReason, platform:
     case 'dev':
       return t('Development builds don’t update themselves.');
     case 'unsigned':
-      return t('This build isn’t signed with Kelpie’s Developer ID, so it can’t update itself. Download a release from GitHub.');
+      return t('This build isn’t signed with Wayward’s Developer ID, so it can’t update itself. Download a release from GitHub.');
     case 'not-installed':
-      return platform === 'win32' ? t('This copy wasn’t installed with the Kelpie installer, so it can’t update itself. Install Kelpie with Kelpie-Setup to get updates.') : t('Move Kelpie to the Applications folder to get updates.');
+      return platform === 'win32' ? t('This copy wasn’t installed with the Wayward installer, so it can’t update itself. Install Wayward with Wayward-Setup to get updates.') : t('Move Wayward to the Applications folder to get updates.');
     case 'platform':
       return t('Updates are only available on macOS and Windows.');
   }
@@ -332,7 +334,7 @@ export function unsupportedReasonText(reason: UpdateUnsupportedReason, platform:
 
 /**
  * electron-updater sends a per-install random id (`x-user-staging-id`) with
- * every check, for staged rollouts. Kelpie doesn't use those, so the header
+ * every check, for staged rollouts. Wayward doesn't use those, so the header
  * is dropped: a check carries nothing beyond what an HTTP request needs.
  */
 export function stripIdentifyingHeaders<T extends Record<string, unknown>>(headers: T | null | undefined): T | null {
@@ -345,10 +347,10 @@ export function stripIdentifyingHeaders<T extends Record<string, unknown>>(heade
   return Object.keys(out).length ? (out as T) : null;
 }
 
-// ── KelpieDriver after an update ─────────────────────────────────────────────
+// ── WaywardDriver after an update ─────────────────────────────────────────────
 
 /**
- * After the app changed version the old KelpieDriver may still be running
+ * After the app changed version the old WaywardDriver may still be running
  * (launchd keeps it alive across app quits). Restart it so the binary in the
  * new bundle runs; re-register it if its launchd plist changed, because
  * launchd reads the plist at registration. Unknown history (the first run of

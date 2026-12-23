@@ -1,17 +1,18 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * The one preload for every Kelpie window. Exposes `window.kelpie` with three
+ * The one preload for every Wayward window. Exposes `window.wayward` with three
  * fixed channels (and the app's language, read once at load); renderers never see ipcRenderer itself.
  */
 
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
 
 import type { UiLanguage } from '../shared/i18n.ts';
-import type { KelpieBridge, Push, UiCommand, UiRequest } from '../shared/ipc.ts';
+import type { WaywardBridge, Push, UiCommand, UiRequest } from '../shared/ipc.ts';
 
-const CH_PUSH = 'kelpie:push';
-const CH_SEND = 'kelpie:send';
-const CH_INVOKE = 'kelpie:invoke';
-const CH_LANGUAGE = 'kelpie:language';
+const CH_PUSH = 'wayward:push';
+const CH_SEND = 'wayward:send';
+const CH_INVOKE = 'wayward:invoke';
+const CH_LANGUAGE = 'wayward:language';
 
 function language(): UiLanguage {
   try {
@@ -21,7 +22,7 @@ function language(): UiLanguage {
   }
 }
 
-const bridge: KelpieBridge = {
+const bridge: WaywardBridge = {
   send(cmd: UiCommand) {
     ipcRenderer.send(CH_SEND, cmd);
   },
@@ -39,4 +40,4 @@ const bridge: KelpieBridge = {
   language: language(),
 };
 
-contextBridge.exposeInMainWorld('kelpie', bridge);
+contextBridge.exposeInMainWorld('wayward', bridge);

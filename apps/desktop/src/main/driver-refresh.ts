@@ -1,13 +1,14 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * After Kelpie.app changed version (an update, or a new copy dragged into
- * Applications), make the KelpieDriver from the new bundle the one running.
+ * After Wayward.app changed version (an update, or a new copy dragged into
+ * Applications), make the WaywardDriver from the new bundle the one running.
  *
- * KelpieDriver is a launchd agent registered with SMAppService from inside
- * the bundle (Contents/Library/LaunchAgents/com.kelpie.driver.plist), and it
+ * WaywardDriver is a launchd agent registered with SMAppService from inside
+ * the bundle (Contents/Library/LaunchAgents/com.wayward.driver.plist), and it
  * outlives the app, so after Squirrel.Mac swaps the bundle the old driver
  * process is still up. On the first launch of a new version, before core
  * connects:
- * - the plist changed: re-register the agent (`kelpie-bridge unregister` and
+ * - the plist changed: re-register the agent (`wayward-bridge unregister` and
  *   `register`, as first-run setup does), since launchd reads it then;
  * - otherwise: `launchctl kickstart -k`, which stops the old process and
  *   starts the new binary.
@@ -26,7 +27,7 @@ import { driverRefreshPlan } from './updater-core.ts';
 
 const log = scoped('driver-refresh');
 
-const LABEL = 'com.kelpie.driver';
+const LABEL = 'com.wayward.driver';
 
 function run(cmd: string, args: string[], timeoutMs: number): Promise<{ ok: boolean; out: string }> {
   return new Promise((resolve) => {
@@ -82,7 +83,7 @@ export async function refreshDriverAfterUpdate(opts: { prefs: PrefsStore; versio
       return;
     }
   } else {
-    log.info(`${meta.lastRunVersion ?? 'unknown'} → ${opts.version}: restarting KelpieDriver from the new bundle`);
+    log.info(`${meta.lastRunVersion ?? 'unknown'} → ${opts.version}: restarting WaywardDriver from the new bundle`);
   }
   const uid = typeof process.getuid === 'function' ? process.getuid() : null;
   if (uid === null) return;

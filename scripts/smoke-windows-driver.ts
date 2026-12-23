@@ -1,6 +1,7 @@
-// Live smoke test for kelpie-driver.exe on a real Windows desktop (CI runner or a PC).
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
+// Live smoke test for wayward-driver.exe on a real Windows desktop (CI runner or a PC).
 //
-//   node scripts/smoke-windows-driver.ts [path\to\kelpie-driver.exe] [--out dir]
+//   node scripts/smoke-windows-driver.ts [path\to\wayward-driver.exe] [--out dir]
 //
 // Opens Notepad, observes it through UI Automation, types and reads the text back,
 // checks the safety floor refuses what it must, then closes Notepad without saving.
@@ -15,7 +16,7 @@ import type { AXNode, Snapshot } from '../packages/protocol/src/driver.ts';
 const args = process.argv.slice(2);
 const outIdx = args.indexOf('--out');
 const outDir = resolve(outIdx >= 0 ? args[outIdx + 1]! : 'smoke-out');
-const exe = resolve(args.find((a, i) => !a.startsWith('--') && i !== outIdx + 1) ?? 'native/driver-windows/target/release/kelpie-driver.exe');
+const exe = resolve(args.find((a, i) => !a.startsWith('--') && i !== outIdx + 1) ?? 'native/driver-windows/target/release/wayward-driver.exe');
 mkdirSync(outDir, { recursive: true });
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -90,7 +91,7 @@ try {
 
   if (edit) {
     await driver.call('ax.focus', { id: edit.id, fp: edit.fp });
-    const typed = await driver.call('input.type', { text: 'Hello from Kelpie on Windows.', method: 'auto' });
+    const typed = await driver.call('input.type', { text: 'Hello from Wayward on Windows.', method: 'auto' });
     check('input.type', typed.ok, typed.method);
     await sleep(300);
 
@@ -98,7 +99,7 @@ try {
     await driver.call('input.keys', { combo: 'cmd+c' });
     await sleep(200);
     const clip = await driver.call('clipboard.get', {});
-    check('typed text reads back (clipboard)', clip.text === 'Hello from Kelpie on Windows.', JSON.stringify(clip.text));
+    check('typed text reads back (clipboard)', clip.text === 'Hello from Wayward on Windows.', JSON.stringify(clip.text));
 
     snap = await driver.call('ax.snapshot', { scope: 'window' }, { timeoutMs: 10000 });
     const after = snap.nodes.find((n) => n.id === edit.id);
@@ -164,9 +165,9 @@ try {
   }
   console.log('events:', events.join('; ') || '(none)');
 
-  // Speech: `kelpie-driver.exe --say -- text`, as packages/voice/src/speak.ts runs it.
+  // Speech: `wayward-driver.exe --say -- text`, as packages/voice/src/speak.ts runs it.
   // A runner may have no audio device, so a failure here is reported, not counted.
-  const say = spawnSync(exe, ['--say', '-r', '200', '--', 'Kelpie smoke test.'], { encoding: 'utf8', timeout: 20000 });
+  const say = spawnSync(exe, ['--say', '-r', '200', '--', 'Wayward smoke test.'], { encoding: 'utf8', timeout: 20000 });
   console.log(`say: exit ${say.status}${say.stderr ? ` (${say.stderr.trim()})` : ''}`);
   results.push(`INFO  --say exit ${say.status}`);
 } catch (e) {

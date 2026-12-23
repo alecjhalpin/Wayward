@@ -1,4 +1,5 @@
-// After installing Kelpie on a Windows runner: is it running, did core connect to the
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
+// After installing Wayward on a Windows runner: is it running, did core connect to the
 // driver, and what does the desktop look like? Writes logs and a screenshot to --out.
 //
 //   node scripts/smoke-windows-app.ts --out app-out
@@ -12,10 +13,10 @@ const args = process.argv.slice(2);
 const outDir = resolve(args[args.indexOf('--out') + 1] ?? 'app-out');
 mkdirSync(outDir, { recursive: true });
 const local = process.env.LOCALAPPDATA!;
-const installDir = join(local, 'Programs', 'Kelpie');
-const exe = join(installDir, 'Kelpie.exe');
-const driverExe = join(installDir, 'resources', 'driver', 'kelpie-driver.exe');
-const logDir = join(local, 'Kelpie', 'Logs');
+const installDir = join(local, 'Programs', 'Wayward');
+const exe = join(installDir, 'Wayward.exe');
+const driverExe = join(installDir, 'resources', 'driver', 'wayward-driver.exe');
+const logDir = join(local, 'Wayward', 'Logs');
 let failed = 0;
 const check = (name: string, ok: boolean, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
@@ -31,24 +32,24 @@ const tasks = () => execFileSync('tasklist', ['/fo', 'csv', '/nh'], { encoding: 
 let running = false;
 let connected = false;
 for (let i = 0; i < 60 && !connected; i++) {
-  running = /"Kelpie\.exe"/i.test(tasks());
+  running = /"Wayward\.exe"/i.test(tasks());
   const core = join(logDir, 'core.log');
-  if (existsSync(core)) connected = /driver.*connected|KelpieDriver \d/i.test(readFileSync(core, 'utf8'));
+  if (existsSync(core)) connected = /driver.*connected|WaywardDriver \d/i.test(readFileSync(core, 'utf8'));
   if (!connected) await sleep(1000);
 }
-check('Kelpie.exe is running', running);
-check('core connected to kelpie-driver.exe', connected);
+check('Wayward.exe is running', running);
+check('core connected to wayward-driver.exe', connected);
 // Core logs "connected" as soon as the driver answers; tasklist can lag a moment behind that,
 // so look for the driver process for a few seconds before calling it missing.
 let driverRunning = false;
 let lastTasks = '';
 for (let i = 0; i < 10 && !driverRunning; i++) {
   lastTasks = tasks();
-  driverRunning = /"kelpie-driver\.exe"/i.test(lastTasks);
+  driverRunning = /"wayward-driver\.exe"/i.test(lastTasks);
   if (!driverRunning) await sleep(1000);
 }
-const kelpieTasks = lastTasks.split(/\r?\n/).filter((l) => /kelpie/i.test(l)).map((l) => l.split(',')[0]).join(' ');
-check('kelpie-driver.exe is running', driverRunning, driverRunning ? '' : `kelpie processes: ${kelpieTasks || 'none'}`);
+const waywardTasks = lastTasks.split(/\r?\n/).filter((l) => /wayward/i.test(l)).map((l) => l.split(',')[0]).join(' ');
+check('wayward-driver.exe is running', driverRunning, driverRunning ? '' : `wayward processes: ${waywardTasks || 'none'}`);
 await sleep(8000);
 const coreLog = existsSync(join(logDir, 'core.log')) ? readFileSync(join(logDir, 'core.log'), 'utf8') : '';
 check('push-to-talk hotkey registered', !/push-to-talk hotkey/.test(coreLog));

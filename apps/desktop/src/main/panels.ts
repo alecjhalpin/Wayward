@@ -1,6 +1,7 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * The ordinary windows: onboarding, settings, and the practice sandbox.
- * These activate Kelpie (they're where the user works with Kelpie itself).
+ * These activate Wayward (they're where the user works with Wayward itself).
  */
 
 import { app, BrowserWindow, nativeTheme, screen, type BrowserWindowConstructorOptions } from 'electron';
@@ -55,7 +56,7 @@ export class Panels {
               backgroundColor: '#00000000',
               transparent: true,
             }),
-        title: t('Welcome to Kelpie'),
+        title: t('Welcome to Wayward'),
       });
       win.on('closed', () => {
         this.onboarding = null;
@@ -93,7 +94,7 @@ export class Panels {
               backgroundColor: '#00000000',
               transparent: true,
             }),
-        title: t('Kelpie Settings'),
+        title: t('Wayward Settings'),
       });
       win.on('closed', () => {
         this.settings = null;
@@ -130,7 +131,7 @@ export class Panels {
       fullscreenable: false,
       maximizable: false,
       minimizable: true,
-      title: t('Kelpie Practice'),
+      title: t('Wayward Practice'),
       backgroundColor: '#00000000',
     });
     win.on('closed', () => {

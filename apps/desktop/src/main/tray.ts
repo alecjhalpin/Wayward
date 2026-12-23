@@ -1,10 +1,11 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * Menu bar item. A template icon (Kelpie's mark, a speech bubble with ears)
+ * Menu bar item. A template icon (voice status)
  * whose state shows idle, the microphone open for the wake word (a dot under
  * it), listening (a filled disc), working (an orbiting dot), paused and
  * needing attention, and the menu.
  *
- * The menu leads with one status line: what Kelpie is doing, or the first
+ * The menu leads with one status line: what Wayward is doing, or the first
  * thing that's wrong with a way to fix it (shared/problems.ts). Then the few
  * things people reach for; everything else lives in Settings.
  *
@@ -106,7 +107,7 @@ function tint(img: NativeImage, level: number): NativeImage {
   }
 }
 
-export class KelpieTray {
+export class WaywardTray {
   private tray: Tray | null = null;
   private images: Record<string, NativeImage> = {};
   private frames: NativeImage[] = [];
@@ -128,8 +129,8 @@ export class KelpieTray {
       if (IS_WIN) image = nativeImage.createFromPath(asset('icon.png')).resize({ width: 32, height: 32 });
     }
     this.tray = new Tray(image);
-    if (image.isEmpty() && !IS_WIN) this.tray.setTitle('Kelpie');
-    this.tray.setToolTip('Kelpie');
+    if (image.isEmpty() && !IS_WIN) this.tray.setTitle('Wayward');
+    this.tray.setToolTip('Wayward');
     if (process.platform === 'darwin') this.tray.setIgnoreDoubleClickEvents(true);
     if (IS_WIN) {
       // Windows convention: right click opens the menu by itself; make a left click do the same.
@@ -216,35 +217,35 @@ export class KelpieTray {
             { label: t('Stop') + combo(state.settings.stopHotkey), click: () => this.actions.stop() },
             paused
               ? { label: t('Resume') + combo(state.settings.pushToTalk), click: () => this.actions.resume() }
-              : { label: t('Pause'), ...sub(t('Moving the mouse or typing also pauses')), toolTip: t('Moving the mouse or typing also pauses Kelpie.'), click: () => this.actions.pause() },
+              : { label: t('Pause'), ...sub(t('Moving the mouse or typing also pauses')), toolTip: t('Moving the mouse or typing also pauses Wayward.'), click: () => this.actions.pause() },
             { type: 'separator' },
           ] as MenuItemConstructorOptions[]
         : []),
       { label: t('Do Something…') + combo(state.prefs.entryHotkey), click: () => this.actions.entry() },
-      ...(task ? [] : [{ label: t('Talk to Kelpie') + combo(state.settings.pushToTalk), click: () => this.actions.talk() } as MenuItemConstructorOptions]),
+      ...(task ? [] : [{ label: t('Talk to Wayward') + combo(state.settings.pushToTalk), click: () => this.actions.talk() } as MenuItemConstructorOptions]),
       { type: 'separator' },
       listen,
       { type: 'separator' },
       { label: t('Settings…'), ...(IS_WIN ? {} : { accelerator: 'Command+,' }), click: () => this.actions.settings() },
       ...updates,
-      { label: t('About Kelpie'), click: () => this.actions.about() },
+      { label: t('About Wayward'), click: () => this.actions.about() },
       { type: 'separator' },
-      { label: t('Quit Kelpie'), ...(IS_WIN ? {} : { accelerator: 'Command+Q' }), click: () => this.actions.quit() },
+      { label: t('Quit Wayward'), ...(IS_WIN ? {} : { accelerator: 'Command+Q' }), click: () => this.actions.quit() },
     ];
     this.tray.setContextMenu(Menu.buildFromTemplate(template));
-    this.tray.setToolTip(task ? t('Kelpie: {0}', task.request || 'working') : problem ? t('Kelpie: {0}', problem.title) : t('Kelpie'));
+    this.tray.setToolTip(task ? t('Wayward: {0}', task.request || 'working') : problem ? t('Wayward: {0}', problem.title) : t('Wayward'));
   }
 
   /** The status line when nothing is wrong and no task runs. */
   private idleLine(state: AppState, ambient: boolean): [string, string] {
     const core = state.core.state;
-    if (core === 'starting') return [t('Kelpie is starting…'), ''];
-    if (core === 'restarting') return [t('Restarting Kelpie’s engine…'), ''];
-    if (core === 'mock') return [t('Kelpie is in demo mode'), t('Nothing you ask is done for real')];
+    if (core === 'starting') return [t('Wayward is starting…'), ''];
+    if (core === 'restarting') return [t('Restarting Wayward’s engine…'), ''];
+    if (core === 'mock') return [t('Wayward is in demo mode'), t('Nothing you ask is done for real')];
     const downloading = state.status?.models.find((m) => m.state === 'downloading');
-    if (downloading) return [t('Getting Kelpie’s models ready…'), downloading.detail ?? downloading.name];
+    if (downloading) return [t('Getting Wayward’s models ready…'), downloading.detail ?? downloading.name];
     if (ambient) return [t('Listening for “{0}”', truncate(state.settings.wakeWord, 24)), t('Speech stays on {0}', thisComputer())];
-    return [t('Kelpie is ready'), t('The microphone is off until you talk to Kelpie')];
+    return [t('Wayward is ready'), t('The microphone is off until you talk to Wayward')];
   }
 
   /** Check for Updates…, or where an update stands, and Restart to Update once it's ready. */
@@ -252,11 +253,11 @@ export class KelpieTray {
     const check: MenuItemConstructorOptions = { label: t('Check for Updates…'), click: () => this.actions.checkForUpdates() };
     switch (u.state) {
       case 'unsupported':
-        return [{ ...check, toolTip: t('This copy of Kelpie can’t update itself.') }];
+        return [{ ...check, toolTip: t('This copy of Wayward can’t update itself.') }];
       case 'checking':
         return [{ label: t('Checking for Updates…'), enabled: false }];
       case 'downloading':
-        return [{ label: u.percent ? t('Downloading Kelpie {0} ({1}%)', u.version ?? '', u.percent) : t('Downloading Kelpie {0}…', u.version ?? ''), enabled: false }];
+        return [{ label: u.percent ? t('Downloading Wayward {0} ({1}%)', u.version ?? '', u.percent) : t('Downloading Wayward {0}…', u.version ?? ''), enabled: false }];
       case 'ready':
         return [
           u.installQueued

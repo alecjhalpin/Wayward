@@ -1,3 +1,4 @@
+<!-- Modified for Wayward v0.1.0. See ATTRIBUTION.md. -->
 # Sending the pilot a screenshot every turn
 
 Measured 2026-12-19 on Henri's MacBook Pro (M5 Max, 128 GB), Max tier,
@@ -60,5 +61,5 @@ instead of on every turn. Not built yet.
 - The first full run's cleanup could leave leftovers that pass TextEdit, Finder
   and web-form tries falsely; those three were rerun after fixing cleanup, and
   the tables use the rerun. Those cleanup fixes are in `eval/live/run.ts`.
-- Run with `KELPIE_LLAMA_DIR` pointing at Kelpie.app's bundled llama.cpp and a
-  scratch `KELPIE_DATA_DIR`.
+- Run with `WAYWARD_LLAMA_DIR` pointing at Wayward.app's bundled llama.cpp and a
+  scratch `WAYWARD_DATA_DIR`.

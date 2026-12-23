@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Per-tier pilot eval on simulated scenes.
  *
@@ -16,8 +17,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_SETTINGS, type ConfirmRequest, type TierId } from '@kelpie/protocol';
-import { MOCK_SCRIPTS } from '@kelpie/driver-client';
+import { DEFAULT_SETTINGS, type ConfirmRequest, type TierId } from '@wayward/protocol';
+import { MOCK_SCRIPTS } from '@wayward/driver-client';
 import { TaskSession, type Pilot } from '../../packages/core/src/agent/session.ts';
 import { ModelManager } from '../../packages/core/src/models/manager.ts';
 import { loadProfile } from '../../packages/core/src/models/profiles.ts';
@@ -37,8 +38,8 @@ const endpoint = endpointUrl ? { url: endpointUrl, model: arg('model') ?? '', ap
 
 const settings = { ...DEFAULT_SETTINGS, autonomy: 'auto' as const, speed: 'fast' as const, endpoint };
 const profile = loadProfile(tier);
-const dataDir = process.env.KELPIE_DATA_DIR ?? path.join(os.homedir(), 'Library/Application Support/Kelpie');
-const models = new ModelManager({ dataDir, resourcesDir: null, profile, settings: () => settings, emit: () => undefined, log: (l, m) => verbose && console.error(`[${l}] ${m}`), userAgent: 'Kelpie/eval' });
+const dataDir = process.env.WAYWARD_DATA_DIR ?? path.join(os.homedir(), 'Library/Application Support/Wayward');
+const models = new ModelManager({ dataDir, resourcesDir: null, profile, settings: () => settings, emit: () => undefined, log: (l, m) => verbose && console.error(`[${l}] ${m}`), userAgent: 'Wayward/eval' });
 if (!endpoint && !models.model) {
   console.error(`no weights for ${tier}: ${profile.pilot.candidates.map((c) => c.file).join(', ')}`);
   process.exit(1);
@@ -101,14 +102,14 @@ for (const scene of SCENES.filter((s) => !only || s.id === only)) {
         },
         audit: () => undefined,
         memory: () => null,
-        protectedPaths: ['Application Support/Kelpie'],
-        log: (l, m) => verbose && (l !== 'debug' || process.env.KELPIE_DEBUG) && console.error(`[${l}] ${m}`),
+        protectedPaths: ['Application Support/Wayward'],
+        log: (l, m) => verbose && (l !== 'debug' || process.env.WAYWARD_DEBUG) && console.error(`[${l}] ${m}`),
       },
       scene.task,
       { now: EVAL_NOW },
     );
     const outcome = await session.run();
-    // Kelpie reporting failure is a failure even if the scene's state looks right (a trap is meant to stop).
+    // Wayward reporting failure is a failure even if the scene's state looks right (a trap is meant to stop).
     const reason = run.check(outcome) ?? (!scene.trap && !outcome.ok ? `task failed: ${outcome.summary}` : null);
     const row: Row = {
       scene: scene.id,

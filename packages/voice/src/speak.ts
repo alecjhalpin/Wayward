@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Speech output through the macOS system voice (`/usr/bin/say`).
  *
@@ -17,7 +18,7 @@ const MAX_TEXT_CHARS = 20_000;
 
 export interface SpeakerOptions {
   sayPath?: string;
-  /** Arguments before `say`'s own (Windows: ["--say"] with kelpie-driver.exe as sayPath). */
+  /** Arguments before `say`'s own (Windows: ["--say"] with wayward-driver.exe as sayPath). */
   sayPrefix?: string[];
   /** `say -v` voice name; the system default when omitted. */
   voice?: string;

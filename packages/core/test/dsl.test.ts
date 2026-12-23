@@ -1,5 +1,6 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 // These tests check the macOS behaviour; they run the same on any OS (see windows.test.ts for Windows).
-process.env.KELPIE_PLATFORM ??= 'darwin';
+process.env.WAYWARD_PLATFORM ??= 'darwin';
 
 import { describe, it, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -78,7 +79,7 @@ test('fast paths', () => {
   assert.equal(matchFastPath('open safari and search for dogs'), null);
   assert.equal(matchFastPath('set volume to 30')?.name, 'volume');
   assert.equal(matchFastPath('turn on dark mode')?.actions[0].kind, 'script');
-  assert.equal(matchFastPath('search for kelpie dogs')?.name, 'web_search');
+  assert.equal(matchFastPath('search for wayward dogs')?.name, 'web_search');
   assert.equal(matchFastPath('email dana the report'), null);
 });
 
@@ -121,7 +122,7 @@ describe('replies from models that write their own action format', () => {
       { kind: 'key', combo: 'return', repeat: 1 },
     ]);
     assert.deepEqual(parseTurn('{"name":"press","arguments":"{\\"id\\": \\"#7\\"}"}').actions, [{ kind: 'press', id: 7 }]);
-    assert.deepEqual(parseTurn('{"action":"done","summary":"The title is Kelpies"}').actions, [{ kind: 'done', summary: 'The title is Kelpies' }]);
+    assert.deepEqual(parseTurn('{"action":"done","summary":"The title is Waywards"}').actions, [{ kind: 'done', summary: 'The title is Waywards' }]);
   });
 
   it('leaves other JSON and unknown tools alone', () => {
@@ -142,7 +143,7 @@ describe('lenient reading of what models actually wrote (live run, 2026-12-19)',
   const one = (reply: string) => parseTurn(reply).actions;
 
   it('done with quotes inside, or without quotes', () => {
-    assert.deepEqual(one('> found it\ndone "The article\'s title is "Kelpies at work"."'), [{ kind: 'done', summary: 'The article\'s title is "Kelpies at work".' }]);
+    assert.deepEqual(one('> found it\ndone "The article\'s title is "Waywards at work"."'), [{ kind: 'done', summary: 'The article\'s title is "Waywards at work".' }]);
     assert.deepEqual(one('done Created note "Groceries" with eggs, milk and bread.'), [{ kind: 'done', summary: 'Created note "Groceries" with eggs, milk and bread.' }]);
   });
 

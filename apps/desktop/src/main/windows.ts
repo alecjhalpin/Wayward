@@ -1,5 +1,6 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * Window factory with Kelpie's defaults: sandboxed renderers, the one
+ * Window factory with Wayward's defaults: sandboxed renderers, the one
  * preload, no navigation, no popups, and a role so IPC can check who's
  * talking.
  */

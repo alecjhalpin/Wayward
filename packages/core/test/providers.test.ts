@@ -1,8 +1,9 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { describe, it } from 'node:test';
 
-import { apiUrl, PROVIDERS, providerById, validKeyRef } from '@kelpie/protocol';
+import { apiUrl, PROVIDERS, providerById, validKeyRef } from '@wayward/protocol';
 
 import { chat, ENDPOINT_MIN_TOKENS, newChatSession, splitThink, thinkingOffFields, wantsOpenCodeSession } from '../src/models/chat.ts';
 
@@ -117,12 +118,12 @@ describe('OpenCode Zen and Go sessions', () => {
     const url = providerById('opencode-go')!.url;
     const session = newChatSession();
     const seen = await capture(async () => {
-      for (let i = 0; i < 2; i++) await chat({ url, model: 'kimi-k3', apiKey: 'k', llamaExtensions: false, userAgent: 'Kelpie/0.1.5' }, { messages: [{ role: 'user', content: 'hi' }], maxTokens: 4, session });
+      for (let i = 0; i < 2; i++) await chat({ url, model: 'kimi-k3', apiKey: 'k', llamaExtensions: false, userAgent: 'Wayward/0.1.0' }, { messages: [{ role: 'user', content: 'hi' }], maxTokens: 4, session });
     });
     assert.equal(seen.length, 2);
     for (const h of seen) {
       assert.equal(h['x-opencode-session'], session);
-      assert.equal(h['user-agent'], 'Kelpie/0.1.5');
+      assert.equal(h['user-agent'], 'Wayward/0.1.0');
     }
   });
 

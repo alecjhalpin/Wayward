@@ -1,10 +1,11 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * OpenAI-compatible chat client with llama.cpp extensions (grammar,
  * cache_prompt, chat_template_kwargs, timings). Used for the bundled
  * llama-server and for a user-configured endpoint or provider (§5.10).
  */
 
-import { apiUrl } from '@kelpie/protocol';
+import { apiUrl } from '@wayward/protocol';
 
 export type ContentPart = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
 
@@ -55,7 +56,7 @@ export interface ChatEndpoint {
   model?: string;
   /** True for llama-server: send grammar/cache_prompt/kwargs. */
   llamaExtensions: boolean;
-  /** `User-Agent`, e.g. `Kelpie/0.1.5`. Some gateways (OpenCode Go) want the client named, not the HTTP library. */
+  /** `User-Agent`, e.g. `Wayward/0.1.0`. Some gateways (OpenCode Go) want the client named, not the HTTP library. */
   userAgent?: string;
 }
 

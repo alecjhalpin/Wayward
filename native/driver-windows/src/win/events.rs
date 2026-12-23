@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 //! A thread with a message loop for global hotkeys, foreground changes and, during a
 //! task, the user-activity watch (low-level hooks that ignore injected input).
 
@@ -23,7 +24,7 @@ enum Cmd {
     Watch(bool),
 }
 
-const WM_KELPIE: u32 = WM_APP + 1;
+const WM_WAYWARD: u32 = WM_APP + 1;
 
 pub struct Events {
     thread_id: u32,
@@ -45,7 +46,7 @@ impl Events {
     fn post(&self, cmd: Cmd) {
         let _ = self.tx.send(cmd);
         unsafe {
-            let _ = PostThreadMessageW(self.thread_id, WM_KELPIE, WPARAM(0), LPARAM(0));
+            let _ = PostThreadMessageW(self.thread_id, WM_WAYWARD, WPARAM(0), LPARAM(0));
         }
     }
 
@@ -215,7 +216,7 @@ fn run(rx: Receiver<Cmd>, tid_tx: Sender<u32>) {
                 break;
             }
             match msg.message {
-                WM_KELPIE => {
+                WM_WAYWARD => {
                     while let Ok(cmd) = rx.try_recv() {
                         handle(cmd, &mut next_id);
                     }

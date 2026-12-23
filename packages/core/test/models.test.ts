@@ -1,7 +1,8 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 // These tests check the macOS behaviour; they run the same on any OS (see windows.test.ts for Windows).
-process.env.KELPIE_PLATFORM ??= 'darwin';
+process.env.WAYWARD_PLATFORM ??= 'darwin';
 // Only the test's own model folder: models already on this machine must not count.
-process.env.KELPIE_MODEL_ROOTS = '';
+process.env.WAYWARD_MODEL_ROOTS = '';
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,7 +13,7 @@ import path from 'node:path';
 import { loadFailureReason } from '../src/models/llama.ts';
 import { shardFiles } from '../src/models/locate.ts';
 import { ModelManager } from '../src/models/manager.ts';
-import type { TierId } from '@kelpie/protocol';
+import type { TierId } from '@wayward/protocol';
 import { defaultProfilesDir, fitsMachine, loadProfile, TIERS, type Profile } from '../src/models/profiles.ts';
 
 test('split GGUFs download every shard', () => {
@@ -22,15 +23,15 @@ test('split GGUFs download every shard', () => {
 
 test('Qwen4 wherever a Q3 or better fits; the 9B only when none does', (t) => {
   // The Mac's unified-memory rule; on a PC adjustForMachine sizes the list instead (windows.test.ts).
-  const platform = process.env.KELPIE_PLATFORM;
-  process.env.KELPIE_PLATFORM = 'darwin';
+  const platform = process.env.WAYWARD_PLATFORM;
+  process.env.WAYWARD_PLATFORM = 'darwin';
   t.after(() => {
-    if (platform === undefined) delete process.env.KELPIE_PLATFORM;
-    else process.env.KELPIE_PLATFORM = platform;
+    if (platform === undefined) delete process.env.WAYWARD_PLATFORM;
+    else process.env.WAYWARD_PLATFORM = platform;
   });
   const GiB = 2 ** 30;
   const pick = (tier: TierId, gb: number) => {
-    const m = new ModelManager({ dataDir: fs.mkdtempSync(path.join(os.tmpdir(), 'kelpie-pick-')), resourcesDir: null, profile: loadProfile(tier), memBytes: gb * GiB, settings: () => ({}) as never, emit: () => {}, log: () => {} });
+    const m = new ModelManager({ dataDir: fs.mkdtempSync(path.join(os.tmpdir(), 'wayward-pick-')), resourcesDir: null, profile: loadProfile(tier), memBytes: gb * GiB, settings: () => ({}) as never, emit: () => {}, log: () => {} });
     return m.status()[0].name;
   };
   assert.equal(pick('compact', 16), 'Qwen3.5-9B Q4_K_M');
@@ -56,7 +57,7 @@ test('Qwen4 wherever a Q3 or better fits; the 9B only when none does', (t) => {
 });
 
 test('load failures name the line of this run that says why', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kelpie-log-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wayward-log-'));
   const log = path.join(dir, 'llama.log');
   fs.writeFileSync(log, 'old run: error from yesterday\n');
   const start = fs.statSync(log).size;
@@ -69,7 +70,7 @@ test('load failures name the line of this run that says why', () => {
 
 /** A Mac with a fake llama-server that always quits while loading (a POSIX shell script). */
 function setup(tweak: (p: Profile) => Profile = (p) => p, memBytes = 64 * 2 ** 30) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kelpie-models-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wayward-models-'));
   const dataDir = path.join(root, 'data');
   const resourcesDir = path.join(root, 'resources');
   fs.mkdirSync(path.join(resourcesDir, 'llama'), { recursive: true });
@@ -168,7 +169,7 @@ test('an intact model llama.cpp cannot load is reported, not re-downloaded or sw
 test('a llama-server left behind by a dead core is stopped; one whose owner still runs is not', { skip: process.platform === 'win32' }, async () => {
   const { reapStaleServers } = await import('../src/models/llama.ts');
   const { spawn, spawnSync } = await import('node:child_process');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kelpie-reap-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wayward-reap-'));
   // A stand-in named llama-server that just waits. No `exec`: once the shell
   // replaced itself with sleep, ps showed "sleep 60" and the reaper rightly left it.
   const bin = path.join(dir, 'llama-server');

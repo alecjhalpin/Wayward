@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * API keys for model providers (Settings › Models), encrypted with the OS
  * keystore through Electron's safeStorage (Keychain on macOS, DPAPI on
@@ -9,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { validKeyRef } from '@kelpie/protocol';
+import { validKeyRef } from '@wayward/protocol';
 
 import { scoped } from './log.ts';
 import { t } from '../shared/i18n.ts';

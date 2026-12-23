@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
+# Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 # Stores the five secrets the Release workflow needs in the GitHub repo.
 # Run it yourself in a terminal: it asks for each value, checks it, and
 # uploads it with `gh secret set`. Nothing is echoed or written to history.
 # See docs/RELEASING.md for how to get the .p12 and the .p8.
 set -euo pipefail
 
-REPO="${KELPIE_REPO:-HenriGrimm/Kelpie}"
-TEAM_ID="9JX6P6RFB6"
+REPO="${WAYWARD_REPO:-alecjhalpin/Wayward}"
+TEAM_ID="$(sed -nE 's/.*static let teamID = "([A-Z0-9]{10})".*/\1/p' "$(dirname "$0")/../native/driver-macos/Sources/WaywardXPC/WaywardXPC.swift")"
+[[ -n "$TEAM_ID" ]] || { echo "Configure the Wayward release Team ID first." >&2; exit 1; }
 
 # An exported GITHUB_TOKEN may lack scopes; use gh's stored sign-in.
 unset GITHUB_TOKEN GH_TOKEN
@@ -31,7 +33,7 @@ P12="$(expand "$P12")"
 read -r -s -p "The password you set when exporting it: " P12_PASSWORD; echo
 [[ -n "$P12_PASSWORD" ]] || fail "The password can't be empty."
 
-# Check the password opens the file and the certificate is Kelpie's team.
+# Check the password opens the file and the certificate is Wayward's team.
 SUBJECT="$(KP="$P12_PASSWORD" openssl pkcs12 -in "$P12" -nokeys -passin env:KP 2>/dev/null \
   | openssl x509 -noout -subject 2>/dev/null || true)"
 if [[ -z "$SUBJECT" ]]; then

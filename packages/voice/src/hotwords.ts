@@ -1,6 +1,7 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Hotwords: biasing recognition toward names the user is likely to say
- * (contacts, app names, "Kelpie").
+ * (contacts, app names, "Wayward").
  *
  * Two layers, both deterministic:
  *
@@ -13,7 +14,7 @@
  *
  * 2. A light post-correction (`correctHotwords`): a transcript word within a
  *    small edit distance of a hotword is replaced by the hotword. It catches
- *    near misses the biasing did not ("kelpy" -> "Kelpie").
+ *    near misses the biasing did not ("wayword" -> "Wayward").
  */
 
 /** Word-start marker used by SentencePiece vocabularies. */

@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * The app's own words in the user's language (PLAN, implementation status,
  * "App language").
@@ -6,7 +7,7 @@
  * a missing translation falls back to English. Placeholders are `{0}`, `{1}`.
  *
  *   t('Open Settings')                        → "Einstellungen öffnen"
- *   t('Kelpie {0} is ready to install', v)    → "Kelpie 0.2.0 ist bereit …"
+ *   t('Wayward {0} is ready to install', v)    → "Wayward 0.2.0 ist bereit …"
  *   tn(n, '{0} step', '{0} steps')            → picks the form, then fills {0}
  *
  * One setting drives it: Settings › Voice › Language ("Automatic" = the

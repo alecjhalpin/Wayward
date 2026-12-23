@@ -1,5 +1,6 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * Hotkey combos as Kelpie stores them ("ctrl+alt+space"), shared by the main
+ * Hotkey combos as Wayward stores them ("ctrl+alt+space"), shared by the main
  * process (Electron accelerators) and the renderers (recorder, labels).
  *
  * The driver registers push-to-talk and stop with Carbon, which on macOS 15+
@@ -286,8 +287,8 @@ function capitalize(s: string): string {
 }
 
 /**
- * VoiceOver takes every ⌃⌥ combo (its "VO" keys), so a Kelpie shortcut with
- * both never reaches Kelpie while it runs: ⌃⌥K opens VoiceOver's keyboard
+ * VoiceOver takes every ⌃⌥ combo (its "VO" keys), so a Wayward shortcut with
+ * both never reaches Wayward while it runs: ⌃⌥K opens VoiceOver's keyboard
  * help instead of the task box. Windows screen readers use Insert or Caps
  * Lock, so Ctrl+Alt is fine there.
  */

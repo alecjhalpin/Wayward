@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * The always-on listener: turns a continuous stream of VAD utterances into
  * commands.
@@ -5,11 +6,11 @@
  *   ambient    the mic is on; each utterance is checked for the wake word and
  *              otherwise dropped (only its first moments are decoded live)
  *   addressed  the user said the name, pressed the talk hotkey, or is
- *              answering a question Kelpie asked; utterances are collected
+ *              answering a question Wayward asked; utterances are collected
  *              into the command until a natural pause sends it
  *   conversation  after a command: the next thing said is the next command,
  *              no name needed, until "stop listening" or a quiet minute
- *              (counted from when Kelpie is done working and talking)
+ *              (counted from when Wayward is done working and talking)
  *   off        no stream (always-listening is off and no hotkey session)
  *
  * Who is talking: with a speaker model, each final carries a voiceprint. The
@@ -18,7 +19,7 @@
  * voice is dropped, so people talking nearby don't steer or approve anything.
  * The name and the hotkey work for anyone, and so does "stop".
  *
- * "Stop" while Kelpie is busy acts on the live words, not the final: the
+ * "Stop" while Wayward is busy acts on the live words, not the final: the
  * final can wait for someone else to stop talking (one VAD utterance lasts up
  * to 20 s). While busy, partials keep decoding the latest moments of long
  * utterances ('tail'), so "stop, stop" said over a TV is still heard at once.
@@ -57,18 +58,18 @@ export type ListenerState = 'off' | 'ambient' | 'conversation' | 'addressed';
 
 export interface CommandInfo {
   via: Via;
-  /** performance.now() when Kelpie was addressed. */
+  /** performance.now() when Wayward was addressed. */
   addressedAt: number;
 }
 
 export interface ListenerDeps {
   open(onEvent: (e: ListenEventIn) => void): ListenHandleLike;
   wakeWord(): string;
-  /** Kelpie is speaking right now: speech starting now is its own voice. */
+  /** Wayward is speaking right now: speech starting now is its own voice. */
   selfSpeaking(): boolean;
   /** A task asked the user something: speech answers it without the name. */
   expectingAnswer(): boolean;
-  /** Kelpie is working or talking: the conversation's quiet clock waits. */
+  /** Wayward is working or talking: the conversation's quiet clock waits. */
   busy(): boolean;
   onState(state: ListenerState, via?: Via): void;
   onPartial(text: string): void;
@@ -79,11 +80,11 @@ export interface ListenerDeps {
   onPause(text: string): void;
   /** The live words of the command (a partial decode): speculate when free. */
   onDraft?(text: string): void;
-  /** An utterance that began while Kelpie talked: is it Kelpie's own voice? */
+  /** An utterance that began while Wayward talked: is it Wayward's own voice? */
   isEcho?(text: string): boolean;
-  /** The user talked over Kelpie (not an echo): stop talking. */
+  /** The user talked over Wayward (not an echo): stop talking. */
   onBargeIn?(): void;
-  /** A reply that settles what Kelpie is waiting for ("yes", "cancel"): send at once. `final` is false for live words. */
+  /** A reply that settles what Wayward is waiting for ("yes", "cancel"): send at once. `final` is false for live words. */
   decisive?(text: string, final: boolean): boolean;
   /** A task is running and not waiting on the user: a pause may be shorter (more words steer it). */
   taskRunning?(): boolean;
@@ -106,15 +107,15 @@ export const TIMING = {
   completeMs: 200,
   /** The same when the command sounds unfinished. */
   unfinishedMs: 1300,
-  /** After just the name ("Kelpie?"), how long to wait for the command. */
+  /** After just the name ("Wayward?"), how long to wait for the command. */
   wakeOnlyMs: 6000,
   /** After the hotkey, how long to wait for any speech. */
   hotkeyQuietMs: 8000,
   /** Longest command; sent when reached. */
   maxAddressedMs: 60_000,
-  /** A conversation ends after this long with nobody talking and Kelpie idle. */
+  /** A conversation ends after this long with nobody talking and Wayward idle. */
   conversationMs: 60_000,
-  /** Kelpie's echo can't outlast its voice by more than this (room, mic latency). */
+  /** Wayward's echo can't outlast its voice by more than this (room, mic latency). */
   echoTailMs: 400,
   /** Reopen the ambient stream this often (bounds per-listen state). */
   rotateMs: 5 * 60_000,
@@ -135,9 +136,9 @@ export class VoiceListener {
   private mode: 'off' | 'ambient' | 'session' = 'off';
   private addressed: Addressed | null = null;
   private ignored = new Set<number>();
-  /** Utterances that began while Kelpie talked: kept until the final shows whether it was Kelpie. */
+  /** Utterances that began while Wayward talked: kept until the final shows whether it was Wayward. */
   private overSelf = new Set<number>();
-  /** Utterances over Kelpie's voice taken as an answer from their live words; their final is checked again. */
+  /** Utterances over Wayward's voice taken as an answer from their live words; their final is checked again. */
   private readonly earlyBarge = new Set<number>();
   private notWake = new Set<number>();
   /** Utterances already acted on as "stop" (from their live words): their final does nothing more. */
@@ -147,7 +148,7 @@ export class VoiceListener {
   private partialMode: PartialMode | null = null;
   /** Audio fed to this listen, in ms (the clock of finals' t0/t1). */
   private fedMs = 0;
-  /** Up to where in that audio Kelpie was talking. */
+  /** Up to where in that audio Wayward was talking. */
   private selfUntilMs = -Infinity;
   private openUtt: number | null = null;
   private lastUtt = -1;
@@ -254,7 +255,7 @@ export class VoiceListener {
     this.endAddressed();
   }
 
-  /** Kelpie finished working or talking: restart the conversation's quiet clock. */
+  /** Wayward finished working or talking: restart the conversation's quiet clock. */
   keepConversation(): void {
     if (this.conversing && !this.addressed) this.armConversation();
   }
@@ -271,7 +272,7 @@ export class VoiceListener {
   }
 
   /**
-   * Kelpie started or stopped working or talking: while busy, partials follow
+   * Wayward started or stopped working or talking: while busy, partials follow
    * long utterances to their latest words, so "stop" is heard in them.
    */
   syncPartials(): void {
@@ -397,7 +398,7 @@ export class VoiceListener {
         this.lastUtt = Math.max(this.lastUtt, e.utterance);
         this.syncPartials();
         if (this.deps.selfSpeaking()) {
-          // Maybe Kelpie's own voice, maybe the user talking over it: the final decides.
+          // Maybe Wayward's own voice, maybe the user talking over it: the final decides.
           if (this.deps.isEcho) this.overSelf.add(e.utterance);
           else this.ignored.add(e.utterance);
           return;
@@ -411,7 +412,7 @@ export class VoiceListener {
           this.address('answer');
           if (this.addressed) (this.addressed as Addressed).fromUtt = e.utterance;
         } else if (this.mode === 'ambient' && this.conversing) {
-          // In a conversation everything said is for Kelpie (during a task it steers it); the name is optional.
+          // In a conversation everything said is for Wayward (during a task it steers it); the name is optional.
           this.clear('conv');
           this.address('conversation');
           const a = this.addressed as Addressed | null;
@@ -437,7 +438,7 @@ export class VoiceListener {
   private onPartialEvent(u: number, text: string): void {
     this.lastUtt = Math.max(this.lastUtt, u);
     if (this.overSelf.has(u)) {
-      // Answering while Kelpie still asks: once the words clearly aren't its own,
+      // Answering while Wayward still asks: once the words clearly aren't its own,
       // take them as the answer now so they show as they're said. The final checks again.
       if (this.addressed || this.mode === 'off' || !this.deps.expectingAnswer() || !text.trim() || !this.deps.isEcho || this.deps.isEcho(text)) return;
       this.overSelf.delete(u);
@@ -498,17 +499,17 @@ export class VoiceListener {
       return;
     }
     if (this.earlyBarge.delete(u) && this.addressed?.fromUtt === u && this.echoFinal(u, text, t1)) {
-      // It was Kelpie's own voice after all: drop it.
-      this.deps.log('debug', 'voice: heard Kelpie\'s own voice; dropped');
+      // It was Wayward's own voice after all: drop it.
+      this.deps.log('debug', 'voice: heard Wayward\'s own voice; dropped');
       this.endAddressed();
       return;
     }
     if (this.overSelf.delete(u)) {
       if (this.echoFinal(u, text, t1)) {
-        this.deps.log('debug', `voice: heard Kelpie's own voice; dropped (${text.split(/\s+/).filter(Boolean).length} words)`);
+        this.deps.log('debug', `voice: heard Wayward's own voice; dropped (${text.split(/\s+/).filter(Boolean).length} words)`);
         return;
       }
-      // The user talked over Kelpie: treat it as if it began now.
+      // The user talked over Wayward: treat it as if it began now.
       this.deps.onBargeIn?.();
       if (!this.addressed && this.mode !== 'off' && !controlWord(text) && (this.deps.expectingAnswer() || (this.mode === 'ambient' && this.conversing))) {
         this.address(this.deps.expectingAnswer() ? 'answer' : 'conversation');
@@ -519,8 +520,8 @@ export class VoiceListener {
         }
       }
     }
-    // "Stop" works any time Kelpie is busy (working, asking, talking): no name,
-    // even over Kelpie's own voice, from anyone, and even when it is one
+    // "Stop" works any time Wayward is busy (working, asking, talking): no name,
+    // even over Wayward's own voice, from anyone, and even when it is one
     // utterance of a longer command. Stopping is always the safe direction.
     if (this.mode !== 'off' && this.deps.busy() && (controlWord(text, this.deps.wakeWord()) === 'stop' || stopPair(text, this.deps.wakeWord())) && !(this.deps.expectingAnswer() && !hasStopWord(text))) {
       this.ignored.delete(u);
@@ -561,7 +562,7 @@ export class VoiceListener {
       if (this.someoneElse(u, a, text)) {
         // Not the user's voice, and no name: someone nearby talking, not a command.
         a.parts.delete(u);
-        this.deps.log('info', 'voice: someone else\'s voice; not for Kelpie');
+        this.deps.log('info', 'voice: someone else\'s voice; not for Wayward');
         if (!this.commandText()) {
           this.endAddressed();
           return;
@@ -601,9 +602,9 @@ export class VoiceListener {
   }
 
   /**
-   * "Stop" in the live words of an utterance while Kelpie is busy: act now,
+   * "Stop" in the live words of an utterance while Wayward is busy: act now,
    * without waiting for the final. Only the plain word counts here ("stop",
-   * "stop stop", "Kelpie stop"), not the mishearings the final allows.
+   * "stop stop", "Wayward stop"), not the mishearings the final allows.
    */
   private liveStopHeard(u: number, text: string, tail: boolean): boolean {
     if (this.mode === 'off' || this.stopped.has(u) || !this.deps.busy()) return false;
@@ -611,7 +612,7 @@ export class VoiceListener {
     if (this.deps.expectingAnswer() && !hasStopWord(text)) return false;
     const name = this.deps.wakeWord();
     if (!(tail ? stopPair(text, name) : liveStop(text, name) || stopPair(text, name))) return false;
-    // Kelpie saying "Stopped." is not the user saying stop.
+    // Wayward saying "Stopped." is not the user saying stop.
     if (this.overSelf.has(u) && this.deps.isEcho?.(text)) return false;
     this.stopNow(u, text);
     return true;
@@ -631,7 +632,7 @@ export class VoiceListener {
   }
 
   /**
-   * Was utterance `u` (begun while Kelpie talked) only Kelpie's own voice?
+   * Was utterance `u` (begun while Wayward talked) only Wayward's own voice?
    * Words alone can't tell when the user answers with words of the question
    * ("Safari or Chrome?" … "Chrome"); a voiceprint that is the user's can.
    */
@@ -639,7 +640,7 @@ export class VoiceListener {
     if (!text.trim()) return true;
     const voice = this.voices.get(u);
     if (voice && this.deps.voiceOf?.(voice) === 'user') return false;
-    // Speech that went on well after Kelpie stopped talking is not (only) its echo:
+    // Speech that went on well after Wayward stopped talking is not (only) its echo:
     // the user answered as the question ended, in one breath with its tail.
     if (Number.isFinite(this.selfUntilMs) && t1 > this.selfUntilMs + TIMING.echoTailMs) return false;
     return !!this.deps.isEcho?.(text);
@@ -650,7 +651,7 @@ export class VoiceListener {
     if (a.via !== 'conversation' && a.via !== 'answer') return false;
     const voice = this.voices.get(u);
     if (!voice || !this.deps.voiceOf) return false;
-    // Saying the name addresses Kelpie whoever says it.
+    // Saying the name addresses Wayward whoever says it.
     if (matchWake(text, this.deps.wakeWord())) return false;
     return this.deps.voiceOf(voice) === 'other';
   }

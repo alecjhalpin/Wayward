@@ -1,17 +1,18 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * Live pilot eval on a real Mac: real apps, the real KelpieDriver, the real
+ * Live pilot eval on a real Mac: real apps, the real WaywardDriver, the real
  * pilot. Compares how the pilot is shown the screen:
  *
  *   text    no screenshots at all (vision off)
  *   look    screenshots only when the pilot asks with `look` (today's default)
  *   always  a screenshot with every turn (Settings › "Show the model the screen every step")
  *
- *   node eval/live/run.ts --driver native/driver-macos/.build/release/KelpieDriver \
+ *   node eval/live/run.ts --driver native/driver-macos/.build/release/WaywardDriver \
  *     [--tier max] [--modes text,look,always] [--repeat 3] [--task canvas-read] [--skip id,id] [--verbose]
  *
  * The driver runs with --stdio, so the terminal needs Accessibility and Screen
  * Recording. It drives the screen: leave the Mac alone while it runs. Tasks only
- * touch scratch state (a ~/Documents/KelpieEval folder, new TextEdit documents,
+ * touch scratch state (a ~/Documents/WaywardEval folder, new TextEdit documents,
  * Safari windows on local test pages) and clean up after themselves.
  * Writes eval/results/live/live-<time>.json.
  */
@@ -21,7 +22,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_SETTINGS, type Settings, type TierId } from '@kelpie/protocol';
+import { DEFAULT_SETTINGS, type Settings, type TierId } from '@wayward/protocol';
 import { ProcessDriver } from '../../packages/driver-client/src/index.ts';
 import { TaskSession, type Pilot, type TaskOutcome } from '../../packages/core/src/agent/session.ts';
 import { ModelManager } from '../../packages/core/src/models/manager.ts';
@@ -35,7 +36,7 @@ const arg = (name: string) => {
 const verbose = process.argv.includes('--verbose');
 const driverPath = arg('driver');
 if (!driverPath) {
-  console.error('usage: node eval/live/run.ts --driver <KelpieDriver> [--tier max] [--modes text,look,always] [--repeat 3] [--task id]');
+  console.error('usage: node eval/live/run.ts --driver <WaywardDriver> [--tier max] [--modes text,look,always] [--repeat 3] [--task id]');
   process.exit(2);
 }
 type Mode = 'text' | 'look' | 'always';
@@ -67,7 +68,7 @@ const quitApp = async (name: string) => {
 
 // ── Test pages ──────────────────────────────────────────────────────────────
 
-const pageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kelpie-eval-'));
+const pageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wayward-eval-'));
 const page = (name: string, title: string, body: string): string => {
   const file = path.join(pageDir, `${name}.html`);
   fs.writeFileSync(file, `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title>
@@ -76,21 +77,21 @@ const page = (name: string, title: string, body: string): string => {
 };
 const CODE = String(4000 + Math.floor(Math.random() * 5000));
 const PAGES = {
-  form: page('form', 'Kelpie eval form', `<h1>Sign up</h1>
-<form onsubmit="event.preventDefault();document.title='Kelpie eval thanks '+document.getElementById('n').value;document.body.innerHTML='<h1>Thanks!</h1>'">
+  form: page('form', 'Wayward eval form', `<h1>Sign up</h1>
+<form onsubmit="event.preventDefault();document.title='Wayward eval thanks '+document.getElementById('n').value;document.body.innerHTML='<h1>Thanks!</h1>'">
 <label>Name <input id="n" name="name"></label><br><br>
 <label>Favourite colour <select><option>Red</option><option>Blue</option></select></label><br><br>
 <button type="submit">Submit</button></form>`),
   // Text drawn on a canvas is invisible to accessibility: only a screenshot shows it.
-  canvasRead: page('canvas-read', 'Kelpie eval page', `<h1>Today's door code</h1><canvas id="c" width="420" height="140"></canvas>
+  canvasRead: page('canvas-read', 'Wayward eval page', `<h1>Today's door code</h1><canvas id="c" width="420" height="140"></canvas>
 <script>const x=document.getElementById('c').getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,420,140);x.fillStyle='#123';x.font='bold 64px Menlo';x.fillText('${CODE}',90,95)</script>`),
-  canvasClick: page('canvas-click', 'Kelpie eval shapes', `<h1>Shapes</h1><canvas id="c" width="640" height="260"></canvas>
+  canvasClick: page('canvas-click', 'Wayward eval shapes', `<h1>Shapes</h1><canvas id="c" width="640" height="260"></canvas>
 <script>const c=document.getElementById('c'),x=c.getContext('2d');
 const shapes=[{n:'red',col:'#d33',cx:110},{n:'green',col:'#2a2',cx:320},{n:'blue',col:'#33d',cx:530}];
 for(const s of shapes){x.fillStyle=s.col;x.beginPath();x.arc(s.cx,130,70,0,7);x.fill()}
 c.addEventListener('click',e=>{const r=c.getBoundingClientRect(),px=(e.clientX-r.left)*c.width/r.width,py=(e.clientY-r.top)*c.height/r.height;
-for(const s of shapes)if(Math.hypot(px-s.cx,py-130)<75)document.title='Kelpie eval clicked '+s.n})</script>`),
-  color: page('color', 'Kelpie eval colour', `<h1>Which colour?</h1><div style="width:220px;height:220px;background:#e07b00;border-radius:12px"></div>`),
+for(const s of shapes)if(Math.hypot(px-s.cx,py-130)<75)document.title='Wayward eval clicked '+s.n})</script>`),
+  color: page('color', 'Wayward eval colour', `<h1>Which colour?</h1><div style="width:220px;height:220px;background:#e07b00;border-radius:12px"></div>`),
 };
 
 const safariOpen = (file: string) => {
@@ -102,7 +103,7 @@ const safariTitles = () => osa('tell application "Safari" to get name of every w
 const safariClean = () => osa(`tell application "Safari"
   repeat with w in (get every window)
     try
-      close (every tab of w whose name starts with "Kelpie eval")
+      close (every tab of w whose name starts with "Wayward eval")
     end try
   end repeat
 end tell`);
@@ -119,7 +120,7 @@ interface Task {
   cleanup(): Promise<void>;
 }
 
-const docsFolder = path.join(os.homedir(), 'Documents', 'KelpieEval');
+const docsFolder = path.join(os.homedir(), 'Documents', 'WaywardEval');
 const textEditWasOpen = osa('tell application "System Events" to (name of processes) contains "TextEdit"') === 'true';
 const appearance = osa('tell application "System Events" to tell appearance preferences to get dark mode') === 'true' ? 'dark' : 'light';
 
@@ -135,10 +136,10 @@ tell application "TextEdit"
     set d to document i
     set t to text of d
     set p to path of d
-    if t contains "Kelpie was here" then
+    if t contains "Wayward was here" then
       if p is missing value then
         close d saving no
-      else if t is in {"Kelpie was here", "Kelpie was here" & linefeed} and (name of d) starts with "Untitled" then
+      else if t is in {"Wayward was here", "Wayward was here" & linefeed} and (name of d) starts with "Untitled" then
         set end of saved to (p as text)
         close d saving no
       end if
@@ -154,15 +155,15 @@ const TASKS: Task[] = [
   {
     id: 'textedit-type',
     kind: 'ax',
-    request: 'Open TextEdit, start a new document and type: Kelpie was here',
+    request: 'Open TextEdit, start a new document and type: Wayward was here',
     async setup() {
       // TextEdit reopens unsaved documents: a leftover would pass the check for this run.
-      if (osa('tell application "System Events" to (name of processes) contains "TextEdit"') === 'true' && /Kelpie was here/.test(osa('tell application "TextEdit" to get text of every document'))) throw new Error('TextEdit still has a document from an earlier run');
+      if (osa('tell application "System Events" to (name of processes) contains "TextEdit"') === 'true' && /Wayward was here/.test(osa('tell application "TextEdit" to get text of every document'))) throw new Error('TextEdit still has a document from an earlier run');
     },
-    check: () => (/Kelpie was here/.test(osa('tell application "TextEdit" to get text of every document')) ? null : 'text not found in any TextEdit document'),
+    check: () => (/Wayward was here/.test(osa('tell application "TextEdit" to get text of every document')) ? null : 'text not found in any TextEdit document'),
     async cleanup() {
       textEditClean();
-      if (/Kelpie was here/.test(osa('tell application "TextEdit" to get text of every document'))) throw new Error('could not close the TextEdit test document');
+      if (/Wayward was here/.test(osa('tell application "TextEdit" to get text of every document'))) throw new Error('could not close the TextEdit test document');
       if (!textEditWasOpen) osa('tell application "TextEdit" to quit saving no');
     },
   },
@@ -181,7 +182,7 @@ const TASKS: Task[] = [
   {
     id: 'finder-folder',
     kind: 'ax',
-    request: 'In Finder, make a new folder called KelpieEval inside my Documents folder',
+    request: 'In Finder, make a new folder called WaywardEval inside my Documents folder',
     async setup() {
       fs.rmSync(docsFolder, { recursive: true, force: true });
     },
@@ -190,7 +191,7 @@ const TASKS: Task[] = [
       fs.rmSync(docsFolder, { recursive: true, force: true });
       osa(`tell application "Finder"
   repeat with i from (count of Finder windows) to 1 by -1
-    if {"Documents", "KelpieEval"} contains (name of Finder window i) then close Finder window i
+    if {"Documents", "WaywardEval"} contains (name of Finder window i) then close Finder window i
   end repeat
 end tell`);
     },
@@ -242,7 +243,7 @@ end tell`);
       await sleep(1500);
     },
     check: () => {
-      const t = safariTitles().find((x) => /Kelpie eval clicked/.test(x));
+      const t = safariTitles().find((x) => /Wayward eval clicked/.test(x));
       return t?.endsWith('green') ? null : `clicked: ${t ?? 'nothing'}`;
     },
     async cleanup() {
@@ -272,7 +273,7 @@ const info = await driver.call('system.info', {});
 const tier = (arg('tier') as TierId | undefined) ?? detectTier(info).tier ?? 'compact';
 const profile = adjustForMachine(loadProfile(tier), info);
 let settings: Settings = { ...DEFAULT_SETTINGS, autonomy: 'full', speed: 'balanced', showAgentCursor: false };
-const dataDir = process.env.KELPIE_DATA_DIR ?? path.join(os.homedir(), 'Library/Application Support/Kelpie');
+const dataDir = process.env.WAYWARD_DATA_DIR ?? path.join(os.homedir(), 'Library/Application Support/Wayward');
 const models = new ModelManager({ dataDir, resourcesDir: null, profile, memBytes: info.memBytes, settings: () => settings, emit: () => undefined, log: (l, m) => verbose && console.error(`[${l}] ${m}`) });
 if (!models.model) {
   console.error(`no weights for ${tier}`);
@@ -360,8 +361,8 @@ for (let rep = 0; rep < repeat; rep++) {
           confirm: async () => true,
           audit: () => undefined,
           memory: () => null,
-          protectedPaths: ['Application Support/Kelpie'],
-          log: (l, m) => verbose && (l !== 'debug' || process.env.KELPIE_DEBUG) && console.error(`[${l}] ${m}`),
+          protectedPaths: ['Application Support/Wayward'],
+          log: (l, m) => verbose && (l !== 'debug' || process.env.WAYWARD_DEBUG) && console.error(`[${l}] ${m}`),
         },
         task.request,
       );

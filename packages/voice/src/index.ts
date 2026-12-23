@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 export type { ListenEvent, ListenHandle, VoiceEngine, VoiceModelPaths, Voiceprint } from './api.ts';
 export { createVoiceEngine, defaultChildEntry, engineThreadCount, VoiceEngineHost, DEFAULT_IDLE_MS } from './engine-host.ts';
 export type { CreateVoiceEngineOptions, LogLevel, VoiceLog } from './engine-host.ts';
@@ -17,7 +18,7 @@ export {
   SPEAKER_MODEL,
   speakerModelPath,
   InstallError,
-  kelpieDictationDir,
+  waywardDictationDir,
   minnowDictationDir,
   resolveVoiceModels,
 } from './models.ts';

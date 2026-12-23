@@ -1,5 +1,6 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 // These tests check the macOS behaviour; they run the same on any OS (see windows.test.ts for Windows).
-process.env.KELPIE_PLATFORM ??= 'darwin';
+process.env.WAYWARD_PLATFORM ??= 'darwin';
 
 import { mock, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,22 +15,22 @@ import path from 'node:path';
 // ── Wake word ───────────────────────────────────────────────────────────────
 
 test('the wake word opens an utterance in many spellings', () => {
-  for (const heard of ['Kelpie, open Safari', 'Hey Kelpie open Safari', 'hey kelpy open safari', 'Kelpi, open Safari', 'uh hey Kelpie, open Safari', 'OK Kelp e open Safari', 'Kelpie. Open Safari.']) {
-    const m = matchWake(heard, 'Kelpie');
+  for (const heard of ['Wayward, open Safari', 'Hey Wayward open Safari', 'hey wayword open safari', 'Waywrd, open Safari', 'uh hey Wayward, open Safari', 'OK Way ward open Safari', 'Wayward. Open Safari.']) {
+    const m = matchWake(heard, 'Wayward');
     assert.ok(m, heard);
     assert.match(m.rest, /^Open safari/i, heard);
   }
 });
 
 test('a mention mid-sentence or a different word does not wake', () => {
-  assert.equal(matchWake('I told Kelpie to open Safari', 'Kelpie'), null);
-  assert.equal(matchWake('help me open Safari', 'Kelpie'), null);
-  assert.equal(matchWake('kettle is on', 'Kelpie'), null);
-  assert.equal(matchWake('', 'Kelpie'), null);
+  assert.equal(matchWake('I told Wayward to open Safari', 'Wayward'), null);
+  assert.equal(matchWake('help me open Safari', 'Wayward'), null);
+  assert.equal(matchWake('kettle is on', 'Wayward'), null);
+  assert.equal(matchWake('', 'Wayward'), null);
 });
 
 test('just the name wakes with nothing after it', () => {
-  assert.deepEqual(matchWake('Hey Kelpie?', 'Kelpie'), { rest: '' });
+  assert.deepEqual(matchWake('Hey Wayward?', 'Wayward'), { rest: '' });
 });
 
 test('custom and multi-word names work, with or without a typed greeting', () => {
@@ -49,8 +50,8 @@ test('helpers: unfinished, control words, clearly-not-wake', () => {
   assert.equal(controlWord('hold on a second'), 'pause');
   assert.equal(controlWord('keep going'), 'resume');
   assert.equal(controlWord('stop the music'), null);
-  assert.ok(clearlyNotWake('so then we went to the', 'Kelpie'));
-  assert.ok(!clearlyNotWake('hey', 'Kelpie'));
+  assert.ok(clearlyNotWake('so then we went to the', 'Wayward'));
+  assert.ok(!clearlyNotWake('hey', 'Wayward'));
 });
 
 // ── Listener ────────────────────────────────────────────────────────────────
@@ -73,7 +74,7 @@ function harness(over: Partial<ListenerDeps> = {}) {
         },
       };
     },
-    wakeWord: () => 'Kelpie',
+    wakeWord: () => 'Wayward',
     selfSpeaking: () => false,
     expectingAnswer: () => false,
     busy: () => false,
@@ -105,10 +106,10 @@ test('ambient: speech without the name is dropped; with it, a pause sends the co
     say(final(0, 'So anyway, the meeting moved.'));
     assert.ok(!log.some((x) => x.startsWith('command')));
     say(speech(1));
-    say(partial(1, 'Hey Kelpie open'));
+    say(partial(1, 'Hey Wayward open'));
     assert.ok(log.includes('state:addressed:wake'));
     assert.ok(log.includes('warm'));
-    say(final(1, 'Hey Kelpie, open Safari.'));
+    say(final(1, 'Hey Wayward, open Safari.'));
     assert.ok(log.includes('pause:Open Safari.'));
     mock.timers.tick(TIMING.endpointMs - 1);
     assert.ok(!log.some((x) => x.startsWith('command')));
@@ -126,7 +127,7 @@ test('talking again during the pause cancels it and joins the command', () => {
     const { l, log, say } = harness();
     l.startAmbient();
     say(speech(0));
-    say(final(0, 'Kelpie, email Dana'));
+    say(final(0, 'Wayward, email Dana'));
     mock.timers.tick(TIMING.endpointMs - 100);
     say(speech(1));
     assert.ok(log.includes('resume'));
@@ -146,7 +147,7 @@ test('an unfinished command waits longer; just the name waits for the rest', () 
     const { l, log, say } = harness();
     l.startAmbient();
     say(speech(0));
-    say(final(0, 'Kelpie?'));
+    say(final(0, 'Wayward?'));
     mock.timers.tick(3000);
     assert.ok(log.includes('state:addressed:wake'));
     assert.ok(!log.some((x) => x.startsWith('command')));
@@ -167,7 +168,7 @@ test('the name alone times out back to ambient', () => {
     const { l, log, say } = harness();
     l.startAmbient();
     say(speech(0));
-    say(final(0, 'Hey Kelpie'));
+    say(final(0, 'Hey Wayward'));
     mock.timers.tick(TIMING.wakeOnlyMs + 1);
     assert.equal(log.at(-1), 'state:ambient');
     assert.ok(!log.some((x) => x.startsWith('command')));
@@ -182,7 +183,7 @@ test('control words send at once', () => {
     const { l, log, say } = harness();
     l.startAmbient();
     say(speech(0));
-    say(final(0, 'Kelpie, stop!'));
+    say(final(0, 'Wayward, stop!'));
     assert.ok(log.includes('command:Stop!:wake'));
   } finally {
     mock.timers.reset();
@@ -240,15 +241,15 @@ test('a question from the task is answered without the name', () => {
   }
 });
 
-test('Kelpie does not hear its own voice', () => {
+test('Wayward does not hear its own voice', () => {
   mock.timers.enable({ apis: ['setTimeout'] });
   try {
     let speaking = true;
     const { l, log, say } = harness({ selfSpeaking: () => speaking });
     l.startAmbient();
     say(speech(0));
-    say(partial(0, 'Kelpie got stuck'));
-    say(final(0, 'Kelpie got stuck and stopped.'));
+    say(partial(0, 'Wayward got stuck'));
+    say(final(0, 'Wayward got stuck and stopped.'));
     speaking = false;
     mock.timers.tick(5000);
     assert.ok(!log.some((x) => x.startsWith('state:addressed') || x.startsWith('command')));
@@ -262,7 +263,7 @@ test('partials are decoded only at the head of utterances while ambient', () => 
   l.startAmbient();
   assert.equal(handles[0].partials.at(-1), 'head');
   say(speech(0));
-  say(partial(0, 'Kelpie open'));
+  say(partial(0, 'Wayward open'));
   assert.equal(handles[0].partials.at(-1), 'all');
   l.cancel();
   assert.equal(handles.at(-1)!.partials.at(-1), 'head');
@@ -282,7 +283,7 @@ function inConversation(over: Partial<ListenerDeps> = {}) {
   const h = harness(over);
   h.l.startAmbient();
   h.say(speech(0));
-  h.say(final(0, 'Kelpie, open Messages.'));
+  h.say(final(0, 'Wayward, open Messages.'));
   mock.timers.tick(TIMING.endpointMs);
   assert.ok(h.log.includes('command:Open Messages.:wake'));
   assert.equal(h.l.state, 'conversation');
@@ -300,7 +301,7 @@ test('after a command the conversation goes on without the name', () => {
     assert.ok(log.includes('command:Text Sammy that I am on my way.:conversation'));
     // Saying the name anyway is fine: it is dropped from the command.
     say(speech(2));
-    say(final(2, 'Kelpie, and call her too.'));
+    say(final(2, 'Wayward, and call her too.'));
     mock.timers.tick(TIMING.endpointMs);
     assert.ok(log.includes('command:And call her too.:conversation'));
     assert.equal(l.state, 'conversation');
@@ -323,7 +324,7 @@ test('"stop listening" ends the conversation; then only the name works', () => {
     mock.timers.tick(TIMING.endpointMs * 2);
     assert.ok(!log.some((x) => x.startsWith('command:Open Safari')));
     say(speech(3));
-    say(final(3, 'Hey Kelpie, open Safari.'));
+    say(final(3, 'Hey Wayward, open Safari.'));
     mock.timers.tick(TIMING.endpointMs);
     assert.ok(log.includes('command:Open Safari.:wake'));
   } finally {
@@ -331,7 +332,7 @@ test('"stop listening" ends the conversation; then only the name works', () => {
   }
 });
 
-test('a quiet minute ends the conversation, counted from when Kelpie is idle', () => {
+test('a quiet minute ends the conversation, counted from when Wayward is idle', () => {
   mock.timers.enable({ apis: ['setTimeout'] });
   try {
     let busy = true;
@@ -370,7 +371,7 @@ test('stop-listening phrases', () => {
   for (const t of ['Thanks, now open Safari', 'Stop the music', 'Stop']) assert.notEqual(controlWord(t), 'sleep', t);
 });
 
-test('"stop" needs no name while Kelpie is busy, even over its own voice', () => {
+test('"stop" needs no name while Wayward is busy, even over its own voice', () => {
   mock.timers.enable({ apis: ['setTimeout'] });
   try {
     let busy = false;
@@ -399,11 +400,11 @@ test('a finished sentence sends almost at once; a short one waits longer', () =>
     const { l, log, say } = harness();
     l.startAmbient();
     say(speech(0));
-    say(final(0, 'Kelpie, open Safari and search for flights.'));
+    say(final(0, 'Wayward, open Safari and search for flights.'));
     mock.timers.tick(TIMING.completeMs);
     assert.ok(log.includes('command:Open Safari and search for flights.:wake'));
     say(speech(1));
-    say(final(1, 'Kelpie, email Dana'));
+    say(final(1, 'Wayward, email Dana'));
     mock.timers.tick(TIMING.completeMs);
     assert.ok(!log.some((x) => x.startsWith('command:Email')), 'two words: maybe more coming');
     mock.timers.tick(TIMING.endpointMs);
@@ -418,13 +419,13 @@ test('live words go to speculation once there are three', () => {
   const { l, say } = harness({ onDraft: (t) => drafts.push(t) });
   l.startAmbient();
   say(speech(0));
-  say(partial(0, 'Kelpie open'));
-  say(partial(0, 'Kelpie open Safari and'));
+  say(partial(0, 'Wayward open'));
+  say(partial(0, 'Wayward open Safari and'));
   assert.deepEqual(drafts, ['Open Safari and']);
   l.dispose();
 });
 
-test('talking over Kelpie: its own echo is dropped, the user is heard', () => {
+test('talking over Wayward: its own echo is dropped, the user is heard', () => {
   mock.timers.enable({ apis: ['setTimeout'] });
   try {
     let speaking = true;
@@ -441,7 +442,7 @@ test('talking over Kelpie: its own echo is dropped, the user is heard', () => {
     l.startAmbient();
     say(speech(0));
     say(final(0, 'Send email to Dana Ruiz.'));
-    assert.ok(!log.some((x) => x.startsWith('command')), 'echo of Kelpie dropped');
+    assert.ok(!log.some((x) => x.startsWith('command')), 'echo of Wayward dropped');
     say(speech(1));
     say(final(1, 'Yes, send it.'));
     mock.timers.tick(TIMING.completeMs);
@@ -452,7 +453,7 @@ test('talking over Kelpie: its own echo is dropped, the user is heard', () => {
   }
 });
 
-test('answering over Kelpie shows the words live; its own echo never does', () => {
+test('answering over Wayward shows the words live; its own echo never does', () => {
   mock.timers.enable({ apis: ['setTimeout'] });
   try {
     let speaking = true;
@@ -467,17 +468,17 @@ test('answering over Kelpie shows the words live; its own echo never does', () =
       },
     });
     l.startAmbient();
-    // Kelpie's own question, picked up by the mic: never shown, never sent.
+    // Wayward's own question, picked up by the mic: never shown, never sent.
     say(speech(0));
     say(partial(0, 'Who is Dana'));
     assert.ok(!log.some((x) => x.startsWith('partial')), 'echo partial hidden');
     say(final(0, 'Who is Dana Ruiz?'));
     assert.ok(!log.some((x) => x.startsWith('command')));
-    // The user answers while Kelpie is still talking: words show as they come.
+    // The user answers while Wayward is still talking: words show as they come.
     speaking = true;
     say(speech(1));
     say(partial(1, 'The one from'));
-    assert.equal(stopped, 1, 'Kelpie stops talking');
+    assert.equal(stopped, 1, 'Wayward stops talking');
     assert.ok(log.includes('partial:The one from'));
     say(final(1, 'The one from marketing.'));
     mock.timers.tick(TIMING.completeMs);
@@ -487,7 +488,7 @@ test('answering over Kelpie shows the words live; its own echo never does', () =
   }
 });
 
-test('words taken early over Kelpie are dropped if the final turns out to be its echo', () => {
+test('words taken early over Wayward are dropped if the final turns out to be its echo', () => {
   mock.timers.enable({ apis: ['setTimeout'] });
   try {
     const { l, log, say } = harness({
@@ -529,12 +530,12 @@ test('"stop" with a lead-in, repeated, or with the name is still stop', () => {
   for (const t of ['No, stop.', 'Stop, stop!', 'Stop. Stop. Stop.', 'Okay stop it', 'Hey, stop now.', 'Wait, stop!', 'No no stop', 'Just stop.', 'Stop. Stock.']) {
     assert.equal(controlWord(t), 'stop', t);
   }
-  assert.equal(controlWord('Kelpie, stop!', 'Kelpie'), 'stop');
-  assert.equal(controlWord('Stop, Kelpy.', 'Kelpie'), 'stop');
+  assert.equal(controlWord('Wayward, stop!', 'Wayward'), 'stop');
+  assert.equal(controlWord('Stop, Wayword.', 'Wayward'), 'stop');
   assert.equal(controlWord('Stocks.'), 'stop');
   assert.equal(controlWord('Top.'), 'stop');
   for (const t of ['Stop the music', 'No', 'Okay', 'Stop Spotify', 'Stock up on milk', 'Shop for shoes', 'No, open Safari', 'Stay', 'Save it']) {
-    assert.notEqual(controlWord(t, 'Kelpie'), 'stop', t);
+    assert.notEqual(controlWord(t, 'Wayward'), 'stop', t);
   }
   // "wait" alone still pauses.
   assert.equal(controlWord('Wait'), 'pause');
@@ -579,11 +580,11 @@ test('"…and open it" right after a command joins it into one sentence', () => 
 const tailPartial = (u: number, text: string): ListenEventIn => ({ type: 'partial', utterance: u, text, tail: true });
 
 test('live stop: only the plain word, never a mishearing or "cancel"', () => {
-  for (const t of ['Stop', 'stop.', 'No, stop!', 'Okay stop it', 'Kelpie, stop', 'stop stop', 'Stop now please']) assert.ok(liveStop(t, 'Kelpie'), t);
-  for (const t of ['Shop', 'Stopped.', 'Cancel', 'Stop the music', 'stop at the bridge', '']) assert.ok(!liveStop(t, 'Kelpie'), t);
-  for (const t of ['and then he said stop stop', 'blah blah Kelpie stop', 'whatever, stop Kelpie', 'yeah stop, stop it']) assert.ok(stopPair(t, 'Kelpie'), t);
-  for (const t of ['so the parking stop stop is honestly terrible', 'I end up Kelpie stop circling the block']) assert.ok(stopPair(t, 'Kelpie'), `in the middle: ${t}`);
-  for (const t of ['get off at the next stop', 'stop', 'please stop', 'non stop', 'stop the car and stop the music']) assert.ok(!stopPair(t, 'Kelpie'), t);
+  for (const t of ['Stop', 'stop.', 'No, stop!', 'Okay stop it', 'Wayward, stop', 'stop stop', 'Stop now please']) assert.ok(liveStop(t, 'Wayward'), t);
+  for (const t of ['Shop', 'Stopped.', 'Cancel', 'Stop the music', 'stop at the bridge', '']) assert.ok(!liveStop(t, 'Wayward'), t);
+  for (const t of ['and then he said stop stop', 'blah blah Wayward stop', 'whatever, stop Wayward', 'yeah stop, stop it']) assert.ok(stopPair(t, 'Wayward'), t);
+  for (const t of ['so the parking stop stop is honestly terrible', 'I end up Wayward stop circling the block']) assert.ok(stopPair(t, 'Wayward'), `in the middle: ${t}`);
+  for (const t of ['get off at the next stop', 'stop', 'please stop', 'non stop', 'stop the car and stop the music']) assert.ok(!stopPair(t, 'Wayward'), t);
 });
 
 test('while busy, "stop" acts on the live words, and its final does nothing more', () => {
@@ -620,7 +621,7 @@ test('while busy, partials follow long utterances to their end, so "stop" said o
   assert.equal(handles[0].partials.at(-1), 'tail');
   say(speech(0));
   say(partial(0, 'so anyway we drove'));
-  say(tailPartial(0, 'Kelpie open Mail'));
+  say(tailPartial(0, 'Wayward open Mail'));
   assert.equal(l.state, 'ambient', 'the latest words of a long utterance never wake');
   say(tailPartial(0, 'at the next stop'));
   assert.equal(stops.length, 0);
@@ -684,7 +685,7 @@ test('in a conversation, someone else\'s voice is not a command; the user\'s and
     const h = harness({ voiceOf, enroll: (vs, strong) => enrolled.push({ n: vs.length, strong }) });
     h.l.startAmbient();
     h.say(speech(0));
-    h.say(finalV(0, 'Kelpie, open Messages.', me));
+    h.say(finalV(0, 'Wayward, open Messages.', me));
     mock.timers.tick(TIMING.endpointMs);
     assert.deepEqual(enrolled, [{ n: 1, strong: true }], 'a command by name teaches the voice');
     h.say(speech(1));
@@ -693,7 +694,7 @@ test('in a conversation, someone else\'s voice is not a command; the user\'s and
     assert.ok(!h.log.some((x) => x.includes('game')), 'someone else: dropped');
     assert.equal(h.l.state, 'conversation', 'the conversation goes on');
     h.say(speech(2));
-    h.say(finalV(2, 'Kelpie, open Notes.', v(0, 1, 0)));
+    h.say(finalV(2, 'Wayward, open Notes.', v(0, 1, 0)));
     mock.timers.tick(TIMING.endpointMs);
     assert.ok(h.log.includes('command:Open Notes.:conversation'), 'anyone can use the name');
     h.say(speech(3));
@@ -709,7 +710,7 @@ test('in a conversation, someone else\'s voice is not a command; the user\'s and
   }
 });
 
-test('someone else cannot answer Kelpie\'s question', () => {
+test('someone else cannot answer Wayward\'s question', () => {
   mock.timers.enable({ apis: ['setTimeout'] });
   try {
     const h = harness({ expectingAnswer: () => true, voiceOf: (x) => (x[1] > 0.9 ? 'other' : 'user') });
@@ -728,7 +729,7 @@ test('someone else cannot answer Kelpie\'s question', () => {
 });
 
 test('the voiceprint learns from commands, then tells the user from others, and persists', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kelpie-vp-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wayward-vp-'));
   const file = path.join(dir, 'voiceprint.json');
   try {
     const rand = (seed: number) => {
@@ -761,7 +762,7 @@ test('the voiceprint learns from commands, then tells the user from others, and 
   }
 });
 
-test('answering over Kelpie with words of its own question: the user\'s voice is not taken for its echo', () => {
+test('answering over Wayward with words of its own question: the user\'s voice is not taken for its echo', () => {
   mock.timers.enable({ apis: ['setTimeout'] });
   try {
     const { l, log, say } = harness({
@@ -773,7 +774,7 @@ test('answering over Kelpie with words of its own question: the user\'s voice is
     l.startAmbient();
     say(speech(0));
     say(finalV(0, 'Safari or Chrome?', v(0, 0, 1)));
-    assert.ok(!log.some((x) => x.startsWith('command')), 'Kelpie\'s own voice: dropped');
+    assert.ok(!log.some((x) => x.startsWith('command')), 'Wayward\'s own voice: dropped');
     say(speech(1));
     say(finalV(1, 'Chrome.', v(1, 0, 0)));
     mock.timers.tick(TIMING.completeMs);
@@ -783,7 +784,7 @@ test('answering over Kelpie with words of its own question: the user\'s voice is
   }
 });
 
-test('an answer that runs on past Kelpie\'s question is the user, even in the question\'s words', () => {
+test('an answer that runs on past Wayward\'s question is the user, even in the question\'s words', () => {
   mock.timers.enable({ apis: ['setTimeout'] });
   try {
     let speaking = true;
@@ -794,16 +795,16 @@ test('an answer that runs on past Kelpie\'s question is the user, even in the qu
     });
     l.startAmbient();
     const frame = new Int16Array(1600); // 100 ms
-    for (let i = 0; i < 20; i += 1) l.accept(frame); // Kelpie talks for 2 s
+    for (let i = 0; i < 20; i += 1) l.accept(frame); // Wayward talks for 2 s
     say(speech(0));
     say({ type: 'final', utterance: 0, text: 'Safari or Chrome?', t0: 500, t1: 1900 });
     assert.ok(!log.some((x) => x.startsWith('command')), 'within its voice: echo');
     say({ type: 'speech', utterance: 1, t0: 1950 }); // begins under the question's last word
     speaking = false;
-    for (let i = 0; i < 15; i += 1) l.accept(frame); // 1.5 s more, Kelpie quiet
+    for (let i = 0; i < 15; i += 1) l.accept(frame); // 1.5 s more, Wayward quiet
     say({ type: 'final', utterance: 1, text: 'Or Chrome? Chrome.', t0: 1950, t1: 3300 });
     mock.timers.tick(TIMING.completeMs);
-    assert.ok(log.includes('command:Or Chrome? Chrome.:answer'), 'went on after Kelpie stopped: the user');
+    assert.ok(log.includes('command:Or Chrome? Chrome.:answer'), 'went on after Wayward stopped: the user');
   } finally {
     mock.timers.reset();
   }

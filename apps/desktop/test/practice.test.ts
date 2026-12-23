@@ -1,28 +1,29 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 // These cases are the macOS (TextEdit) practice; pin the platform before the module
 // reads it, so they hold on a Windows runner too (windows.test.ts covers Notepad).
-(globalThis as { kelpie?: { platform: string } }).kelpie = { platform: 'darwin' };
+(globalThis as { wayward?: { platform: string } }).wayward = { platform: 'darwin' };
 const { matchPractice, PRACTICE_TASK, PracticeFlow, practicePhrase } = await import('../src/shared/practice.ts');
 
 test('the practice line is shown with the user’s name, or alone without always-listening', () => {
-  assert.equal(practicePhrase('Kelpie'), 'Kelpie, open TextEdit and type hello from Kelpie');
-  assert.equal(practicePhrase('Hey Jarvis'), 'Hey Jarvis, open TextEdit and type hello from Kelpie');
-  assert.equal(practicePhrase(null), 'Open TextEdit and type hello from Kelpie');
-  assert.equal(practicePhrase('  '), 'Open TextEdit and type hello from Kelpie');
+  assert.equal(practicePhrase('Wayward'), 'Wayward, open TextEdit and type hello from Wayward');
+  assert.equal(practicePhrase('Hey Jarvis'), 'Hey Jarvis, open TextEdit and type hello from Wayward');
+  assert.equal(practicePhrase(null), 'Open TextEdit and type hello from Wayward');
+  assert.equal(practicePhrase('  '), 'Open TextEdit and type hello from Wayward');
 });
 
 test('the practice line matches in the ways speech recognition writes it', () => {
   for (const heard of [
-    'open TextEdit and type hello from Kelpie',
-    'Open text edit and type hello from kelpy.',
-    'Kelpie, open TextEdit and type hello from Kelpie',
+    'open TextEdit and type hello from Wayward',
+    'Open text edit and type hello from wayword.',
+    'Wayward, open TextEdit and type hello from Wayward',
     'open text editor and write hello',
-    'Open text it and type hello from Kelpie',
+    'Open text it and type hello from Wayward',
     'open TextEdit',
     'launch textedit',
-    'open tex dit and type hello from kelp e',
+    'open tex dit and type hello from way ward',
     'Öpen TextEdit, type “hello”!',
   ]) {
     assert.equal(matchPractice(heard), 'match', heard);
@@ -48,7 +49,7 @@ test('nothing runs until the line is heard; something else asks again', () => {
   assert.equal(p.view.retry, 'open Safari');
   assert.equal(p.view.phase, 'waiting');
 
-  assert.equal(p.heard('open text edit and type hello from kelpie'), PRACTICE_TASK);
+  assert.equal(p.heard('open text edit and type hello from wayward'), PRACTICE_TASK);
   assert.equal(p.view.phase, 'running');
   assert.equal(p.view.retry, null);
   assert.ok(!p.waiting);

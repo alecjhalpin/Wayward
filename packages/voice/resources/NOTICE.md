@@ -1,4 +1,5 @@
-# Third-party models used by @kelpie/voice
+<!-- Modified for Wayward v0.1.0. See ATTRIBUTION.md. -->
+# Third-party models used by @wayward/voice
 
 ## Silero VAD (`silero_vad.onnx`, bundled)
 
@@ -37,7 +38,7 @@ MIT License text:
   (model card: https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2)
 - Source: https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
   (`sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2`, used unchanged).
-- This attribution must also appear in Kelpie's About window.
+- This attribution must also appear in Wayward's About window.
 
 ## NVIDIA Parakeet TDT 110M (downloaded, not bundled)
 
@@ -46,11 +47,11 @@ MIT License text:
 - License: CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/
 - Source: https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
   (`sherpa-onnx-nemo-parakeet_tdt_transducer_110m-en-36000-int8.tar.bz2`, used unchanged).
-- This attribution must also appear in Kelpie's About window.
+- This attribution must also appear in Wayward's About window.
 
 ## NVIDIA TitaNet small (downloaded, not bundled)
 
-- Role: voice match, a voiceprint per utterance so Kelpie can tell the user's
+- Role: voice match, a voiceprint per utterance so Wayward can tell the user's
   voice from other people's (`speaker-en`).
 - Attribution: **NVIDIA TitaNet small (Apache-2.0), ONNX export by k2-fsa sherpa-onnx**
 - License: Apache-2.0, the NVIDIA NeMo toolkit's license, which the model card

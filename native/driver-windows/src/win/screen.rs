@@ -1,4 +1,5 @@
-//! Displays and screen capture (GDI). Kelpie's own windows set WDA_EXCLUDEFROMCAPTURE,
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
+//! Displays and screen capture (GDI). Wayward's own windows set WDA_EXCLUDEFROMCAPTURE,
 //! so they are left out of captures.
 
 use super::util::{check_window, rect_json};

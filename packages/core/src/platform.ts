@@ -1,16 +1,17 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Which operating system core is driving, and the few things that differ by it
  * (docs/research/windows-port.md §4.2).
  *
  * The macOS behaviour is the default and stays byte-identical: every function
- * here returns today's macOS text when `os` is 'darwin'. KELPIE_PLATFORM=win32
+ * here returns today's macOS text when `os` is 'darwin'. WAYWARD_PLATFORM=win32
  * lets tests and the eval exercise the Windows path on a Mac.
  */
 
 export type OS = 'darwin' | 'win32';
 
 export function currentOS(): OS {
-  const forced = process.env.KELPIE_PLATFORM;
+  const forced = process.env.WAYWARD_PLATFORM;
   if (forced === 'win32' || forced === 'darwin') return forced;
   return process.platform === 'win32' ? 'win32' : 'darwin';
 }

@@ -1,3 +1,4 @@
+/* Modified for Wayward. */
 @import '../shared/panel.css';
 
 .shell {
@@ -148,50 +149,6 @@
   width: 64px;
   height: 64px;
   overflow: visible;
-}
-
-.hero-mark path {
-  fill: currentColor;
-}
-
-.hero-mark .ear,
-.hero-mark .head {
-  transform-box: view-box;
-  transition: transform 400ms var(--spring);
-}
-
-.hero-mark .ear-l {
-  transform-origin: 10.6px 12.8px;
-  animation: perk-l 3.2s var(--ease-out) 900ms infinite;
-}
-
-.hero-mark .ear-r {
-  transform-origin: 21.4px 12.8px;
-  animation: perk-r 3.2s var(--ease-out) 900ms infinite;
-}
-
-@keyframes perk-l {
-  0%,
-  70%,
-  100% {
-    transform: none;
-  }
-  78%,
-  88% {
-    transform: rotate(-8deg) translateY(-0.8px);
-  }
-}
-
-@keyframes perk-r {
-  0%,
-  70%,
-  100% {
-    transform: none;
-  }
-  78%,
-  88% {
-    transform: rotate(8deg) translateY(-0.8px);
-  }
 }
 
 @keyframes hero-in {
@@ -522,7 +479,7 @@
   display: block;
 }
 
-/* What Kelpie hears: the HUD's waveform, small, and a line of status. */
+/* What Wayward hears: the HUD's waveform, small, and a line of status. */
 .listen {
   display: flex;
   align-items: center;

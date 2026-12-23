@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * One dictation session inside the voice engine child.
  *
@@ -11,7 +12,7 @@
  * where fixed-size chunks would roughly double the error rate.
  *
  * With no decoder, each closed utterance is sent as a `segment` with its
- * samples instead (kept from Minnow for provider dictation; Kelpie does not
+ * samples instead (kept from Minnow for provider dictation; Wayward does not
  * use it today).
  *
  * Pure apart from the VAD and decoder it is given, so tests drive it with fakes.
@@ -94,7 +95,7 @@ export interface ListenSessionOptions {
 /**
  * Partials for whole utterances ('all'), only their first moments ('head',
  * enough to hear a wake word), or the first moments and then only the latest
- * ones ('tail': while Kelpie works, so a "stop" said into someone else's long
+ * ones ('tail': while Wayward works, so a "stop" said into someone else's long
  * utterance is heard at once, at a bounded cost).
  */
 export type PartialMode = 'all' | 'head' | 'tail';

@@ -1,7 +1,8 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Voice match and "stop" with the real speech models, on macOS or Windows.
  *
- * Two system voices stand in for two people: USER (the one Kelpie learns)
+ * Two system voices stand in for two people: USER (the one Wayward learns)
  * and OTHER (someone nearby). Speech is synthesized to 16 kHz PCM (macOS
  * `say`, Windows System.Speech) and streamed in real time through the voice
  * engine and core's VoiceListener, as the app's mic would feed it.
@@ -36,9 +37,9 @@ const arg = (name: string, fallback: string): string => {
 };
 const USER = arg('user', WIN ? 'Microsoft Zira Desktop' : 'Samantha');
 const OTHER = arg('other', WIN ? 'Microsoft David Desktop' : 'Daniel');
-const DATA = arg('data', WIN ? path.join(process.env.APPDATA ?? os.homedir(), 'Kelpie') : path.join(os.homedir(), 'Library/Application Support/Kelpie'));
+const DATA = arg('data', WIN ? path.join(process.env.APPDATA ?? os.homedir(), 'Wayward') : path.join(os.homedir(), 'Library/Application Support/Wayward'));
 const RATE = 16000;
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kelpie-isolation-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wayward-isolation-'));
 let n = 0;
 
 function tts(voice: string, text: string): Int16Array {
@@ -99,14 +100,14 @@ async function stream(audio: Int16Array, over: Partial<ListenerDeps>, setup?: (l
   const listener = new VoiceListener({
     open: (onEvent) =>
       engine.listen({
-        hotwords: ['Kelpie'],
+        hotwords: ['Wayward'],
         onEvent: (e) => {
           if (e.type === 'final' && e.voice) run.voices.push(e.voice);
           if (e.type === 'final' || (e.type === 'partial' && e.tail)) run.heard.push(`${e.type === 'final' ? 'final' : 'tail'}: ${e.text}`);
           onEvent(e as never);
         },
       }),
-    wakeWord: () => 'Kelpie',
+    wakeWord: () => 'Wayward',
     selfSpeaking: () => false,
     expectingAnswer: () => false,
     busy: () => false,
@@ -139,9 +140,9 @@ async function stream(audio: Int16Array, over: Partial<ListenerDeps>, setup?: (l
 // ── 1. Voiceprints ──────────────────────────────────────────────────────────
 
 const LINES = [
-  'Kelpie, open Safari and search for flights to Lisbon.',
-  'Kelpie, what is on my calendar tomorrow?',
-  'Kelpie, email Dana that I am running ten minutes late.',
+  'Wayward, open Safari and search for flights to Lisbon.',
+  'Wayward, what is on my calendar tomorrow?',
+  'Wayward, email Dana that I am running ten minutes late.',
   'Make the window a little bigger, please.',
   'Did you see the game last night? It went to overtime.',
   'I think the meeting moved to Thursday afternoon.',
@@ -173,11 +174,11 @@ const deps: Partial<ListenerDeps> = {
 };
 const scene2 = concat([
   silence(500),
-  tts(USER, 'Kelpie, open Messages.'),
+  tts(USER, 'Wayward, open Messages.'),
   silence(2000),
-  tts(USER, 'Kelpie, open the Notes app please.'),
+  tts(USER, 'Wayward, open the Notes app please.'),
   silence(2000),
-  tts(USER, 'Kelpie, show me my calendar for tomorrow.'),
+  tts(USER, 'Wayward, show me my calendar for tomorrow.'),
   silence(2000),
   tts(OTHER, 'Hey, did you see the game last night? It went to overtime.'),
   silence(2000),

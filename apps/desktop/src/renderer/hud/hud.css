@@ -1,3 +1,4 @@
+/* Modified for Wayward. */
 @import '../shared/base.css';
 
 /*
@@ -107,43 +108,30 @@ body.snapshot .hud {
   overflow: visible;
 }
 
-.badge .head path {
-  fill: currentColor;
-}
 
-.badge .head,
-.badge .ear {
+.badge .head {
   transform-box: view-box;
   transform-origin: 16px 20px;
   transition: transform var(--t-slow) var(--spring);
 }
 
-.badge .ear-l {
-  transform-origin: 10.6px 12.8px;
+[data-mode='listening'] .badge .head {
+  display: none;
 }
 
-.badge .ear-r {
-  transform-origin: 21.4px 12.8px;
+[data-mode='listening'] .badge .meter {
+  display: block;
 }
 
-/* The voice bars cut out of the bubble. */
 .badge .bar {
   transform-box: fill-box;
   transform-origin: center;
   transition: transform 70ms linear;
 }
 
-/* Listening: ears perk, ring follows the voice level. */
+/* The ring and bars follow the voice level. */
 [data-mode='listening'] .badge::after {
   opacity: calc(0.2 + var(--lvl, 0) * 0.9);
-}
-
-[data-mode='listening'] .badge .ear-l {
-  transform: rotate(-7deg) translateY(-0.8px);
-}
-
-[data-mode='listening'] .badge .ear-r {
-  transform: rotate(7deg) translateY(-0.8px);
 }
 
 [data-mode='listening'] .badge .bar-2 {
@@ -155,7 +143,7 @@ body.snapshot .hud {
   transform: scaleY(calc(0.8 + var(--lvl, 0) * 0.6));
 }
 
-/* Thinking: the head tilt of a dog working something out. */
+/* Keep the existing movement while thinking. */
 [data-mode='thinking'] .badge .head,
 [data-mode='transcribing'] .badge .head {
   animation: tilt 2.4s var(--ease-out) infinite;
@@ -689,7 +677,7 @@ body.snapshot .hud {
   display: none;
 }
 
-/* The working card's take-over hint while Kelpie thinks: hidden, but keeps its space. */
+/* The working card's take-over hint while Wayward thinks: hidden, but keeps its space. */
 .footer span.idle {
   visibility: hidden;
 }

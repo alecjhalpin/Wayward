@@ -1,5 +1,6 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * Messages between the engine host (kelpie-core) and the engine child.
+ * Messages between the engine host (wayward-core) and the engine child.
  * Sent over the fork IPC channel with `serialization: 'advanced'`, so PCM
  * travels as typed arrays without a JSON detour.
  */

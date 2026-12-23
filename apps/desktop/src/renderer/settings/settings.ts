@@ -1,20 +1,21 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Settings: every field of core's Settings, the app's own preferences, and
- * Permissions: what Kelpie needs from the OS and whether its parts are
+ * Permissions: what Wayward needs from the OS and whether its parts are
  * running, led by the first thing that's wrong (shared/problems.ts).
  */
 
 import './settings.css';
 
-import type { Settings, TierId } from '@kelpie/protocol';
-import { LANGUAGES, PROVIDERS, providerById, resolveLanguage, validKeyRef, type ProviderPreset } from '@kelpie/protocol';
+import type { Settings, TierId } from '@wayward/protocol';
+import { LANGUAGES, PROVIDERS, providerById, resolveLanguage, validKeyRef, type ProviderPreset } from '@wayward/protocol';
 
 import { formatCombo } from '../../shared/hotkeys.ts';
 import { languageName, m, t, tn } from '../../shared/i18n.ts';
 import type { AppState } from '../../shared/ipc.ts';
 import { isWindows, osSettingsName, thisComputer } from '../../shared/platform.ts';
 import { TIER_ORDER, TIERS, tiersUpTo } from '../../shared/ipc.ts';
-import { $, h, isCloseShortcut, kelpie, onLanguage } from '../shared/bridge.ts';
+import { $, h, isCloseShortcut, wayward, onLanguage } from '../shared/bridge.ts';
 import { denyList, hotkeyField, pill, segmented, toggle } from '../shared/controls.ts';
 import { markSvg } from '../shared/mark.ts';
 import { voiceOverShortcutNotice } from '../shared/voiceover.ts';
@@ -43,7 +44,7 @@ const ICONS = {
 };
 
 function set(patch: Partial<Settings>): void {
-  kelpie.send({ type: 'settings.set', patch });
+  wayward.send({ type: 'settings.set', patch });
 }
 
 function group(title: string, ...children: (HTMLElement | null)[]): HTMLElement[] {
@@ -58,7 +59,7 @@ function autonomyTable(): HTMLElement {
   return h(
     'table.compare',
     null,
-    h('thead', null, h('tr', null, h('th', { scope: 'col' }, t('When Kelpie is about to…')), ...AUTONOMY_OPTIONS().map((o) => h('th', { scope: 'col' }, o.label)))),
+    h('thead', null, h('tr', null, h('th', { scope: 'col' }, t('When Wayward is about to…')), ...AUTONOMY_OPTIONS().map((o) => h('th', { scope: 'col' }, o.label)))),
     h('tbody', null, ...AUTONOMY_ROWS().map((r) => h('tr', null, h('th', { scope: 'row' }, r.what), cell(r.ask), cell(r.auto), cell(r.full)))),
   );
 }
@@ -66,7 +67,7 @@ function autonomyTable(): HTMLElement {
 function general(): { el: HTMLElement; update: (s: AppState) => void } {
   const s = state!;
   const autonomy = segmented({
-    label: t('How much Kelpie does on its own'),
+    label: t('How much Wayward does on its own'),
     value: s.settings.autonomy,
     cards: true,
     options: AUTONOMY_OPTIONS().map((o) => ({ ...o })),
@@ -83,19 +84,19 @@ function general(): { el: HTMLElement; update: (s: AppState) => void } {
     ],
     onChange: (v) => set({ speed: v }),
   });
-  const cursor = toggle({ label: t('Show Kelpie’s cursor'), hint: t('Kelpie’s own pointer glides to what it’s about to click. It never moves yours.'), checked: s.settings.showAgentCursor, onChange: (on) => set({ showAgentCursor: on }) });
+  const cursor = toggle({ label: t('Show Wayward’s cursor'), hint: t('Wayward’s own pointer glides to what it’s about to click. It never moves yours.'), checked: s.settings.showAgentCursor, onChange: (on) => set({ showAgentCursor: on }) });
   const screen = toggle({
     label: t('Show the model the screen every step'),
-    hint: t('Sends a screenshot of the front window with every step, not only when Kelpie asks to look. Needs a model that reads images, and makes each step slower.'),
+    hint: t('Sends a screenshot of the front window with every step, not only when Wayward asks to look. Needs a model that reads images, and makes each step slower.'),
     checked: s.settings.alwaysSendScreen === true,
     onChange: (on) => set({ alwaysSendScreen: on }),
   });
-  const login = toggle({ label: t('Open at login'), checked: s.openAtLogin, onChange: (on) => kelpie.send({ type: 'login.set', on }) });
+  const login = toggle({ label: t('Open at login'), checked: s.openAtLogin, onChange: (on) => wayward.send({ type: 'login.set', on }) });
   const autoUpdate = toggle({
     label: t('Check for updates automatically'),
-    hint: t('Asks GitHub for new releases when Kelpie starts and every few hours. Nothing about you or {0} is sent. Updates download in the background and install when Kelpie restarts; with this off, Kelpie checks only when you ask.', thisComputer()),
+    hint: t('Asks GitHub for new releases when Wayward starts and every few hours. Nothing about you or {0} is sent. Updates download in the background and install when Wayward restarts; with this off, Wayward checks only when you ask.', thisComputer()),
     checked: s.prefs.autoUpdate,
-    onChange: (on) => kelpie.send({ type: 'prefs.set', patch: { autoUpdate: on } }),
+    onChange: (on) => wayward.send({ type: 'prefs.set', patch: { autoUpdate: on } }),
   });
   const updateRow = h('div.row.status-row');
   const drawUpdate = (st: AppState): void => {
@@ -103,11 +104,11 @@ function general(): { el: HTMLElement; update: (s: AppState) => void } {
     const info = updateStatus(u);
     const btn = (text: string, onclick: () => void, disabled = false) => h('button.btn', { type: 'button', onclick, ...(disabled ? { disabled: 'true' } : {}) }, text);
     const actions: HTMLElement[] = [];
-    if (u.version && (u.state === 'downloading' || u.state === 'ready')) actions.push(btn(t('What’s New'), () => kelpie.send({ type: 'update.notes' })));
-    if (u.state === 'ready') actions.push(btn(u.installQueued ? t('Cancel Restart') : t('Restart to Update'), () => kelpie.send({ type: 'update.install' })));
-    else if (u.state !== 'unsupported') actions.push(btn(t('Check Now'), () => kelpie.send({ type: 'update.check' }), u.state === 'checking' || u.state === 'downloading'));
+    if (u.version && (u.state === 'downloading' || u.state === 'ready')) actions.push(btn(t('What’s New'), () => wayward.send({ type: 'update.notes' })));
+    if (u.state === 'ready') actions.push(btn(u.installQueued ? t('Cancel Restart') : t('Restart to Update'), () => wayward.send({ type: 'update.install' })));
+    else if (u.state !== 'unsupported') actions.push(btn(t('Check Now'), () => wayward.send({ type: 'update.check' }), u.state === 'checking' || u.state === 'downloading'));
     updateRow.replaceChildren(
-      h('div.row-text', null, h('div.label', null, t('Kelpie {0}', st.version)), h('div.hint', { role: 'status' }, info.detail)),
+      h('div.row-text', null, h('div.label', null, t('Wayward {0}', st.version)), h('div.hint', { role: 'status' }, info.detail)),
       h('div.actions', null, ...actions, pill(info.text, info.tone)),
     );
   };
@@ -115,10 +116,10 @@ function general(): { el: HTMLElement; update: (s: AppState) => void } {
     'div',
     null,
     h('h1.title', null, t('General')),
-    h('p.lede', null, t('Kelpie works in your apps the way you would, on {0} only.', thisComputer())),
+    h('p.lede', null, t('Wayward works in your apps the way you would, on {0} only.', thisComputer())),
     h('div.box.pad', null, autonomy.el),
     autonomyTable(),
-    ...group(t('While Kelpie works'), speed.el, cursor.el, screen.el),
+    ...group(t('While Wayward works'), speed.el, cursor.el, screen.el),
     ...group(t('Startup and updates'), login.el, autoUpdate.el, updateRow),
   );
   return {
@@ -141,11 +142,11 @@ function voice(): { el: HTMLElement; update: (s: AppState) => void } {
   const s = state!;
   const listen = toggle({
     label: t('Always listening'),
-    hint: t('The microphone stays on and Kelpie answers to its name. Speech is transcribed on {0} and never saved; anything not addressed to Kelpie is dropped.', thisComputer()),
+    hint: t('The microphone stays on and Wayward answers to its name. Speech is transcribed on {0} and never saved; anything not addressed to Wayward is dropped.', thisComputer()),
     checked: s.settings.alwaysListening,
     onChange: (on) => set({ alwaysListening: on }),
   });
-  const wakeInput = h('input.input', { type: 'text', value: s.settings.wakeWord, maxlength: '32', spellcheck: 'false', autocomplete: 'off', 'aria-label': t('Name Kelpie answers to') }) as HTMLInputElement;
+  const wakeInput = h('input.input', { type: 'text', value: s.settings.wakeWord, maxlength: '32', spellcheck: 'false', autocomplete: 'off', 'aria-label': t('Name Wayward answers to') }) as HTMLInputElement;
   const commitWake = (): void => {
     const v = wakeInput.value.trim();
     if (v && v !== state!.settings.wakeWord) set({ wakeWord: v });
@@ -164,7 +165,7 @@ function voice(): { el: HTMLElement; update: (s: AppState) => void } {
   const wake = h('div.row', null, h('div.row-text', null, h('div.label', null, t('Name')), wakeHint), wakeInput);
   const match = toggle({
     label: t('Only my voice'),
-    hint: t('Kelpie learns your voice from the commands you give it by name or shortcut. In a conversation it then ignores other people talking nearby; anyone can still say its name or “stop”. Your voiceprint stays on this computer; turning this off forgets it.'),
+    hint: t('Wayward learns your voice from the commands you give it by name or shortcut. In a conversation it then ignores other people talking nearby; anyone can still say its name or “stop”. Your voiceprint stays on this computer; turning this off forgets it.'),
     checked: s.settings.voiceMatch !== false,
     onChange: (on) => set({ voiceMatch: on }),
   });
@@ -183,7 +184,7 @@ function voice(): { el: HTMLElement; update: (s: AppState) => void } {
   langSel.addEventListener('change', () => set({ language: langSel.value }));
   const languageHint = (st: AppState): string => {
     const lang = resolveLanguage(st.settings.language === 'auto' ? st.status?.language : st.settings.language);
-    if (st.status?.voiceDownloading) return t('Downloading the speech model for {0}. Kelpie listens in English until it’s ready.', languageName(lang.code, lang.name));
+    if (st.status?.voiceDownloading) return t('Downloading the speech model for {0}. Wayward listens in English until it’s ready.', languageName(lang.code, lang.name));
     const model =
       lang.speech === 'en'
         ? t('English')
@@ -192,7 +193,7 @@ function voice(): { el: HTMLElement; update: (s: AppState) => void } {
           : lang.speech === 'asia'
             ? t('Asian languages (190 MB download)')
             : t('multilingual (880 MB download, a little slower)');
-    return t('Say commands, “stop” and “yes” in {0}; Kelpie answers in it too. Speech model: {1}.', languageName(lang.code, lang.name), model);
+    return t('Say commands, “stop” and “yes” in {0}; Wayward answers in it too. Speech model: {1}.', languageName(lang.code, lang.name), model);
   };
   langHint.textContent = languageHint(s);
   const language = h('div.row', null, h('div.row-text', null, h('div.label', null, t('Language')), langHint), langSel);
@@ -208,7 +209,7 @@ function voice(): { el: HTMLElement; update: (s: AppState) => void } {
     'div',
     null,
     h('h1.title', null, t('Voice')),
-    h('p.lede', null, t('Talk to Kelpie by name or with a shortcut. Everything you say is understood on {0}.', thisComputer())),
+    h('p.lede', null, t('Talk to Wayward by name or with a shortcut. Everything you say is understood on {0}.', thisComputer())),
     ...group(t('Listening'), language, listen.el, wake, match.el),
     ...group(t('Talking'), talk, speak.el),
   );
@@ -238,8 +239,8 @@ function shortcuts(): { el: HTMLElement; update: (s: AppState) => void } {
       .filter(([k]) => k !== except)
       .map(([, v]) => v);
   };
-  const ptt = hotkeyField({ label: t('Talk to Kelpie'), hint: t('Talk without saying the name. A pause sends; press again to send right away.'), value: s.settings.pushToTalk, onChange: (v) => set({ pushToTalk: v }), conflictsWith: others('ptt') });
-  const entry = hotkeyField({ label: t('Type a task'), hint: t('Opens a box at the top of the screen.'), value: s.prefs.entryHotkey, onChange: (v) => kelpie.send({ type: 'prefs.set', patch: { entryHotkey: v } }), conflictsWith: others('entry') });
+  const ptt = hotkeyField({ label: t('Talk to Wayward'), hint: t('Talk without saying the name. A pause sends; press again to send right away.'), value: s.settings.pushToTalk, onChange: (v) => set({ pushToTalk: v }), conflictsWith: others('ptt') });
+  const entry = hotkeyField({ label: t('Type a task'), hint: t('Opens a box at the top of the screen.'), value: s.prefs.entryHotkey, onChange: (v) => wayward.send({ type: 'prefs.set', patch: { entryHotkey: v } }), conflictsWith: others('entry') });
   const stop = hotkeyField({ label: t('Stop'), hint: t('Works even while another app holds secure input. Active only during tasks.'), value: s.settings.stopHotkey, onChange: (v) => set({ stopHotkey: v }), conflictsWith: others('stop') });
   const approve = hotkeyField({ label: t('Approve'), hint: t('Only active while a confirmation card is showing. Plain Return never approves.'), value: s.settings.approveHotkey, onChange: (v) => set({ approveHotkey: v }), conflictsWith: others('approve') });
   const errs = h('div');
@@ -250,7 +251,7 @@ function shortcuts(): { el: HTMLElement; update: (s: AppState) => void } {
     h('p.lede', null, isWindows() ? t('Global shortcuts work from any app. Each needs Ctrl (or the Windows key), so it can’t fire while you type.') : t('Global shortcuts work from any app. macOS doesn’t allow shortcuts that use only Option or Shift, so each needs ⌃ or ⌘.')),
     errs,
     ...group(t('Voice and text'), ptt.el, entry.el),
-    ...group(t('While Kelpie works'), stop.el, approve.el),
+    ...group(t('While Wayward works'), stop.el, approve.el),
   );
   return {
     el,
@@ -313,7 +314,7 @@ function schemeEditor(value: string[], onChange: (v: string[]) => void): { el: H
   });
   draw();
   return {
-    el: h('div.field', null, h('div.field-head', null, h('div.field-label', null, t('Links Kelpie may open')), h('div.hint', null, t('Kelpie refuses other link types, like app-specific URL schemes, unless you add them here.'))), chips),
+    el: h('div.field', null, h('div.field-head', null, h('div.field-label', null, t('Links Wayward may open')), h('div.hint', null, t('Wayward refuses other link types, like app-specific URL schemes, unless you add them here.'))), chips),
     set: (v) => {
       if (document.activeElement === input) return;
       list = [...v];
@@ -339,7 +340,7 @@ function privacy(): { el: HTMLElement; update: (s: AppState) => void } {
     'div',
     null,
     h('h1.title', null, t('Safety & Privacy')),
-    h('p.lede', null, t('Nothing leaves {0} unless you connect a cloud model or a model on another computer. Kelpie’s safety checks are rules, not model guesses.', thisComputer())),
+    h('p.lede', null, t('Nothing leaves {0} unless you connect a cloud model or a model on another computer. Wayward’s safety checks are rules, not model guesses.', thisComputer())),
     h('h2.group', null, t('Always off limits')),
     h(
       'div.box',
@@ -348,10 +349,10 @@ function privacy(): { el: HTMLElement; update: (s: AppState) => void } {
         'div.floor',
         null,
         h('span', { html: ICONS.privacy }),
-        h('div', null, isWindows() ? t('Password managers and Credential Manager, password fields, UAC and sign-in prompts, Windows Security, and Kelpie’s own files. Kelpie refuses these even if asked, and so does KelpieDriver.') : t('Password managers and Keychain, password fields, macOS security and privacy prompts, Login Items, and Kelpie’s own files. Kelpie refuses these even if asked, and so does KelpieDriver.')),
+        h('div', null, isWindows() ? t('Password managers and Credential Manager, password fields, UAC and sign-in prompts, Windows Security, and Wayward’s own files. Wayward refuses these even if asked, and so does WaywardDriver.') : t('Password managers and Keychain, password fields, macOS security and privacy prompts, Login Items, and Wayward’s own files. Wayward refuses these even if asked, and so does WaywardDriver.')),
       ),
     ),
-    h('h2.group', null, t('Apps Kelpie won’t touch')),
+    h('h2.group', null, t('Apps Wayward won’t touch')),
     h('div.box', null, deny.el),
     ...group(t('Links and memory'), schemes.el, memory.el, audit),
   );
@@ -401,13 +402,13 @@ function models(): { el: HTMLElement; update: (s: AppState) => void } {
     'div',
     null,
     h('h1.title', null, t('Models')),
-    h('p.lede', null, t('Kelpie picks models that fit {0}’s memory and leaves room for your apps.', thisComputer())),
+    h('p.lede', null, t('Wayward picks models that fit {0}’s memory and leaves room for your apps.', thisComputer())),
     h('h2.group', null, isWindows() ? t('This PC') : t('This Mac')),
     tierBox,
     h('div.box', { style: 'margin-top:10px' }, h('div.row', null, h('div.row-text', null, h('label', { for: 'tier' }, t('Profile')), h('div.hint', null, t('Automatic picks the most capable profile {0} runs well. A lighter one leaves more memory for your other apps and answers a little less cleverly. If its model isn’t on {1} yet, it downloads when you pick it.', thisComputer(), thisComputer()))), tierSel)),
     h('h2.group', null, t('Models')),
     modelBox,
-    h('div.button-row', null, h('button.btn', { type: 'button', onclick: () => kelpie.send({ type: 'models.prepare' }) }, t('Download & Prepare')), h('button.btn', { type: 'button', onclick: () => { calib.textContent = t('Measuring… about 20 seconds.'); kelpie.send({ type: 'calibrate' }); } }, t('Run Speed Test')), calib),
+    h('div.button-row', null, h('button.btn', { type: 'button', onclick: () => wayward.send({ type: 'models.prepare' }) }, t('Download & Prepare')), h('button.btn', { type: 'button', onclick: () => { calib.textContent = t('Measuring… about 20 seconds.'); wayward.send({ type: 'calibrate' }); } }, t('Run Speed Test')), calib),
     h('h2.group', null, t('Cloud models and other computers')),
     endpoint.el,
   );
@@ -421,7 +422,7 @@ function models(): { el: HTMLElement; update: (s: AppState) => void } {
         h(
           'dl.tier-card',
           null,
-          h('dt', null, t('Kelpie may use')),
+          h('dt', null, t('Wayward may use')),
           h('dd', null, t(f.budget)),
           h('dt', null, t('Pilot')),
           h('dd', null, t(f.pilot)),
@@ -444,7 +445,7 @@ function models(): { el: HTMLElement; update: (s: AppState) => void } {
               const prog = st.modelProgress[m.role];
               return h('div.models-row', null, h('div', null, h('div.name', null, m.name), h('div.role', null, (ROLE_NAMES[m.role] ? t(ROLE_NAMES[m.role]!) : m.role))), pill(tone.text, tone.tone), m.detail || (prog?.detail && m.state !== 'warm') ? h('div.detail', null, m.detail ?? prog?.detail ?? '') : null);
             })
-          : [h('div.row', null, h('div.row-text', null, h('div.label', null, t('No model information yet')), h('div.hint', null, t('Kelpie’s engine reports its models once it’s running.'))))]),
+          : [h('div.row', null, h('div.row-text', null, h('div.label', null, t('No model information yet')), h('div.hint', null, t('Wayward’s engine reports its models once it’s running.'))))]),
       );
       if (st.calibration) {
         const c = st.calibration;
@@ -457,12 +458,12 @@ function models(): { el: HTMLElement; update: (s: AppState) => void } {
 // ── Cloud models and other computers ───────────────────────────────────────
 
 /** Key name for an endpoint that isn't a preset (the environment variable also works). */
-const CUSTOM_KEY_REF = 'KELPIE_ENDPOINT_KEY';
+const CUSTOM_KEY_REF = 'WAYWARD_ENDPOINT_KEY';
 const CUSTOM: ProviderPreset = { id: '', name: m('Other'), blurb: m('Any OpenAI-compatible server'), url: '', keyRef: CUSTOM_KEY_REF, model: '' };
 
 /**
  * One-click setup for a model provider (PROVIDERS) or any OpenAI-compatible
- * server: pick it, paste a key, pick a model. The key goes to Kelpie.app,
+ * server: pick it, paste a key, pick a model. The key goes to Wayward.app,
  * which keeps it encrypted; this window never sees it again.
  */
 function endpointSection(): { el: HTMLElement; update: (s: AppState) => void } {
@@ -493,11 +494,11 @@ function endpointSection(): { el: HTMLElement; update: (s: AppState) => void } {
   }
 
   const about = h('div.provider-about');
-  const keyPageBtn = h('button.btn', { type: 'button', onclick: () => kelpie.send({ type: 'open.keyPage', provider: preset.id }) }, t('Get a Key')) as HTMLButtonElement;
+  const keyPageBtn = h('button.btn', { type: 'button', onclick: () => wayward.send({ type: 'open.keyPage', provider: preset.id }) }, t('Get a Key')) as HTMLButtonElement;
   const url = h('input.input.wide', { type: 'url', id: 'ep-url', placeholder: 'http://studio.local:1234/v1', spellcheck: 'false', value: ep?.url ?? '' }) as HTMLInputElement;
   const key = h('input.input.wide', { type: 'password', id: 'ep-key', spellcheck: 'false', autocomplete: 'off' }) as HTMLInputElement;
   const keyState = h('span.hint.key-state', { role: 'status' });
-  const removeKey = h('button.btn', { type: 'button', onclick: () => kelpie.send({ type: 'endpoint.key', ref: keyRefOf(preset), key: null }) }, t('Remove Key')) as HTMLButtonElement;
+  const removeKey = h('button.btn', { type: 'button', onclick: () => wayward.send({ type: 'endpoint.key', ref: keyRefOf(preset), key: null }) }, t('Remove Key')) as HTMLButtonElement;
   const keyRow = h('div.inline', null, key, removeKey);
   const listId = 'ep-models';
   const modelList = h('datalist', { id: listId });
@@ -567,8 +568,8 @@ function endpointSection(): { el: HTMLElement; update: (s: AppState) => void } {
     url.placeholder = p.url || 'http://studio.local:1234/v1';
     drawKey();
     privacyNote.textContent = p.local || !p.id
-      ? t('Kelpie sends your request and what it reads on screen only to this address.')
-      : t('Kelpie sends your request and what it reads on screen to {0}, and screenshots too if Screens is on. {1}’s own privacy terms apply.', p.name, p.name);
+      ? t('Wayward sends your request and what it reads on screen only to this address.')
+      : t('Wayward sends your request and what it reads on screen to {0}, and screenshots too if Screens is on. {1}’s own privacy terms apply.', p.name, p.name);
     if (fromClick && changed && (hasKey() || p.local)) void loadModels(false);
     if (fromClick) (p.id && !p.local && !hasKey() ? key : model).focus();
   }
@@ -585,7 +586,7 @@ function endpointSection(): { el: HTMLElement; update: (s: AppState) => void } {
     modelState.textContent = t('Asking for models…');
     const typed = key.value.trim();
     try {
-      const r = await kelpie.invoke({ type: 'endpoint.models', url: address, keyRef: keyRefOf(preset), ...(typed ? { key: typed } : {}) });
+      const r = await wayward.invoke({ type: 'endpoint.models', url: address, keyRef: keyRefOf(preset), ...(typed ? { key: typed } : {}) });
       if (seq !== loadSeq) return;
       if (r.ok) {
         modelList.replaceChildren(...r.models.map((m) => h('option', { value: m })));
@@ -629,7 +630,7 @@ function endpointSection(): { el: HTMLElement; update: (s: AppState) => void } {
     epErr.textContent = '';
     const ref = keyRefOf(preset);
     if (typed && !preset.local) {
-      kelpie.send({ type: 'endpoint.key', ref, key: typed });
+      wayward.send({ type: 'endpoint.key', ref, key: typed });
       key.value = '';
     }
     const withKey = !preset.local && (typed || hasKey() || (!preset.id && ep?.apiKeyRef === ref));
@@ -662,13 +663,13 @@ function endpointSection(): { el: HTMLElement; update: (s: AppState) => void } {
 
 /** Do what a problem's fix says, from this window. */
 function fix(p: Problem): void {
-  if (p.fix.kind === 'restart-core') kelpie.send({ type: 'core.restart' });
-  else if (p.fix.kind === 'onboarding') kelpie.send({ type: 'onboarding.open' });
+  if (p.fix.kind === 'restart-core') wayward.send({ type: 'core.restart' });
+  else if (p.fix.kind === 'onboarding') wayward.send({ type: 'onboarding.open' });
   else if (p.fix.section !== 'permissions') navigate(p.fix.section);
-  else if (p.id === 'screen-recording') kelpie.send({ type: 'permissions.request', kind: 'screenRecording' });
-  else if (p.id === 'accessibility') kelpie.send({ type: 'permissions.request', kind: 'accessibility' });
-  else if (p.id === 'microphone') kelpie.send({ type: 'open.privacy', pane: 'microphone' });
-  else if (p.id === 'driver') kelpie.send({ type: 'driver.install' });
+  else if (p.id === 'screen-recording') wayward.send({ type: 'permissions.request', kind: 'screenRecording' });
+  else if (p.id === 'accessibility') wayward.send({ type: 'permissions.request', kind: 'accessibility' });
+  else if (p.id === 'microphone') wayward.send({ type: 'open.privacy', pane: 'microphone' });
+  else if (p.id === 'driver') wayward.send({ type: 'driver.install' });
 }
 
 /** The banner's button: the fix itself, since this page is already Settings. */
@@ -688,7 +689,7 @@ function permissions(): { el: HTMLElement; update: (s: AppState) => void } {
     {
       type: 'button',
       onclick: (e: Event) => {
-        kelpie.send({ type: 'diagnostics.copy' });
+        wayward.send({ type: 'diagnostics.copy' });
         const b = e.currentTarget as HTMLButtonElement;
         b.textContent = t('Copied');
         window.setTimeout(() => (b.textContent = t('Copy Diagnostics')), 1400);
@@ -700,29 +701,29 @@ function permissions(): { el: HTMLElement; update: (s: AppState) => void } {
     'div',
     null,
     h('h1.title', null, t('Permissions')),
-    h('p.lede', null, t('What Kelpie needs from {0}, and whether it has it.', isWindows() ? 'Windows' : 'macOS')),
+    h('p.lede', null, t('What Wayward needs from {0}, and whether it has it.', isWindows() ? 'Windows' : 'macOS')),
     banner,
     h('h2.group', null, isWindows() ? t('Windows permissions') : t('macOS permissions')),
     osBox,
-    isWindows() ? null : h('p.foot-hint', null, t('System Settings lists Kelpie’s helper as “Kelpie”, so that’s the switch to turn on. If it’s on but Kelpie still says it isn’t allowed, or it won’t turn on, use Reset: Kelpie removes its entry and asks again.')),
-    h('h2.group', null, t('Kelpie on {0}', thisComputer())),
+    isWindows() ? null : h('p.foot-hint', null, t('System Settings lists Wayward’s helper as “Wayward”, so that’s the switch to turn on. If it’s on but Wayward still says it isn’t allowed, or it won’t turn on, use Reset: Wayward removes its entry and asks again.')),
+    h('h2.group', null, t('Wayward on {0}', thisComputer())),
     parts,
     h('h2.group', null, t('Troubleshooting')),
     h(
       'div.button-row.flush',
       null,
-      h('button.btn', { type: 'button', onclick: () => kelpie.send({ type: 'core.restart' }) }, t('Restart Engine')),
+      h('button.btn', { type: 'button', onclick: () => wayward.send({ type: 'core.restart' }) }, t('Restart Engine')),
       copy,
-      h('button.btn', { type: 'button', onclick: () => kelpie.send({ type: 'open.logs' }) }, t('Open Logs')),
-      h('button.btn', { type: 'button', onclick: () => kelpie.send({ type: 'onboarding.open' }) }, t('Run Setup Again')),
+      h('button.btn', { type: 'button', onclick: () => wayward.send({ type: 'open.logs' }) }, t('Open Logs')),
+      h('button.btn', { type: 'button', onclick: () => wayward.send({ type: 'onboarding.open' }) }, t('Run Setup Again')),
     ),
   );
   const row = (label: string, hint: string, p: HTMLElement, ...actions: (HTMLElement | null)[]) =>
     h('div.row.status-row', null, h('div.row-text', null, h('div.label', null, label), hint ? h('div.hint', null, hint) : null), h('div.actions', null, ...actions.filter(Boolean), p));
   const btn = (text: string, onclick: () => void) => h('button.btn', { type: 'button', onclick }, text);
-  /** Not granted: Allow… and Reset (removes Kelpie's entry, then asks again). Only while the driver can answer. */
+  /** Not granted: Allow… and Reset (removes Wayward's entry, then asks again). Only while the driver can answer. */
   const grantActions = (granted: boolean | undefined, kind: 'accessibility' | 'screenRecording', connected: boolean) =>
-    granted === false && connected ? [btn(t('Allow…'), () => kelpie.send({ type: 'permissions.request', kind })), btn(t('Reset'), () => kelpie.send({ type: 'permissions.reset', kind }))] : [];
+    granted === false && connected ? [btn(t('Allow…'), () => wayward.send({ type: 'permissions.request', kind })), btn(t('Reset'), () => wayward.send({ type: 'permissions.reset', kind }))] : [];
   return {
     el,
     update: (st) => {
@@ -745,10 +746,10 @@ function permissions(): { el: HTMLElement; update: (s: AppState) => void } {
         ...(isWindows()
           ? []
           : [
-              row(t('Screen Recording'), t('Lets Kelpie see the window it’s working in.'), pill(sr.text, sr.tone), ...grantActions(s?.permissions?.screenRecording, 'screenRecording', s?.driver === 'connected')),
-              row(t('Accessibility'), t('Lets Kelpie read and press buttons in other apps.'), pill(ax.text, ax.tone), ...grantActions(s?.permissions?.accessibility, 'accessibility', s?.driver === 'connected')),
+              row(t('Screen Recording'), t('Lets Wayward see the window it’s working in.'), pill(sr.text, sr.tone), ...grantActions(s?.permissions?.screenRecording, 'screenRecording', s?.driver === 'connected')),
+              row(t('Accessibility'), t('Lets Wayward read and press buttons in other apps.'), pill(ax.text, ax.tone), ...grantActions(s?.permissions?.accessibility, 'accessibility', s?.driver === 'connected')),
             ]),
-        row(t('Microphone'), t('On all the time while Always Listening is on. Otherwise only after the talk shortcut.'), pill(mic.text, mic.tone), st.microphone === 'not-determined' ? btn(t('Allow…'), () => kelpie.send({ type: 'mic.request' })) : st.microphone === 'denied' ? btn(t('Open {0}', osSettingsName()), () => kelpie.send({ type: 'open.privacy', pane: 'microphone' })) : null),
+        row(t('Microphone'), t('On all the time while Always Listening is on. Otherwise only after the talk shortcut.'), pill(mic.text, mic.tone), st.microphone === 'not-determined' ? btn(t('Allow…'), () => wayward.send({ type: 'mic.request' })) : st.microphone === 'denied' ? btn(t('Open {0}', osSettingsName()), () => wayward.send({ type: 'open.privacy', pane: 'microphone' })) : null),
       );
       const tier = s?.tier ?? st.detectedTier;
       const models = s?.models ?? [];
@@ -763,8 +764,8 @@ function permissions(): { el: HTMLElement; update: (s: AppState) => void } {
               : { text: t('Unknown'), tone: 'idle' as const };
       const speech = s?.voice === 'ready' ? { text: t('Ready'), tone: 'ok' as const } : s?.voice === 'error' ? { text: t('Error'), tone: 'bad' as const } : { text: t('Not installed'), tone: 'idle' as const };
       parts.replaceChildren(
-        row(t('Screen helper'), isWindows() ? t('KelpieDriver. Reads and uses your apps’ controls, and has no network code.') : t('KelpieDriver. Holds the two permissions above and has no network code.'), pill(drv.text, drv.tone), s && s.driver !== 'connected' && s.driver !== 'connecting' ? btn(t('Set Up'), () => kelpie.send({ type: 'driver.install' })) : null),
-        row(t('Engine'), st.core.state === 'failed' ? (st.core.detail ?? t('It crashed and didn’t start again on its own.')) : t('Runs tasks and the safety checks.'), pill(core.text, core.tone), st.core.state === 'failed' ? btn(t('Restart'), () => kelpie.send({ type: 'core.restart' })) : null),
+        row(t('Screen helper'), isWindows() ? t('WaywardDriver. Reads and uses your apps’ controls, and has no network code.') : t('WaywardDriver. Holds the two permissions above and has no network code.'), pill(drv.text, drv.tone), s && s.driver !== 'connected' && s.driver !== 'connecting' ? btn(t('Set Up'), () => wayward.send({ type: 'driver.install' })) : null),
+        row(t('Engine'), st.core.state === 'failed' ? (st.core.detail ?? t('It crashed and didn’t start again on its own.')) : t('Runs tasks and the safety checks.'), pill(core.text, core.tone), st.core.state === 'failed' ? btn(t('Restart'), () => wayward.send({ type: 'core.restart' })) : null),
         row(t('Models'), t('{0} profile, chosen for {1}’s memory.', TIERS[tier].name, thisComputer()), pill(modelState.text, modelState.tone), btn(t('Models…'), () => navigate('models'))),
         row(t('Speech recognition'), t('Understands what you say, on this computer.'), pill(speech.text, speech.tone)),
       );
@@ -796,12 +797,12 @@ function navigate(id: string): void {
   content.replaceChildren(built.el);
   ($('#pane') as HTMLElement).scrollTop = 0;
   current = { id: section.id, update: built.update };
-  document.title = t('{0} – Kelpie', t(section.title));
+  document.title = t('{0} – Wayward', t(section.title));
 }
 
 function buildSide(): void {
   side.append(
-    h('div.brand', null, h('div.logo', { html: markSvg() }), h('div', null, h('b', null, t('Kelpie')), h('small', { id: 'ver' }, ''))),
+    h('div.brand', null, h('div.logo', { html: markSvg() }), h('div', null, h('b', null, t('Wayward')), h('small', { id: 'ver' }, ''))),
     ...SECTIONS.map((s) => h('button.nav', { type: 'button', 'data-id': s.id, onclick: () => navigate(s.id) }, h('span', { html: s.icon, 'aria-hidden': 'true' }), t(s.title))),
   );
   side.addEventListener('keydown', (e) => {
@@ -817,11 +818,11 @@ function buildSide(): void {
 }
 
 window.addEventListener('keydown', (e) => {
-  if (isCloseShortcut(e)) kelpie.send({ type: 'window.close' });
+  if (isCloseShortcut(e)) wayward.send({ type: 'window.close' });
 });
 
 buildSide();
-void kelpie.invoke({ type: 'state.get' }).then((s) => {
+void wayward.invoke({ type: 'state.get' }).then((s) => {
   state = s;
   $('#ver').textContent = s.mock ? t('{0} · demo', s.version) : s.version;
   if (!current) navigate('general');
@@ -839,7 +840,7 @@ onLanguage(() => {
   if (focused) document.getElementById(focused)?.focus();
 });
 
-kelpie.on((push) => {
+wayward.on((push) => {
   if (push.kind === 'state') {
     state = push.state;
     current?.update(push.state);

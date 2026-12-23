@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Starts, feeds and supervises the voice engine child process, and implements
  * the `VoiceEngine` API on top of it.
@@ -6,7 +7,7 @@
  * child starts on first use, stays warm while voice is in use, and exits after
  * `idleMs` without a session, which frees all its memory (unless core marks
  * STT resident). A crash is reported to every open listen; the next use starts
- * a fresh child. Listens written fresh for Kelpie: a host-side copy of the
+ * a fresh child. Listens written fresh for Wayward: a host-side copy of the
  * audio lets a listen survive a crash (the audio after its last final is
  * decoded again by the new child) and lets a short command the VAD never
  * caught still be transcribed in one whole-buffer decode.

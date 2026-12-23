@@ -1,6 +1,7 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * The onboarding practice run (PLAN §5.12): the step shows a line to say, and
- * nothing runs until Kelpie hears it (or it is typed in the task box). Core
+ * nothing runs until Wayward hears it (or it is typed in the task box). Core
  * holds spoken commands meanwhile (`voice.hold`), so speech that isn't the
  * practice line runs nothing; the step asks again. The deny list and autonomy
  * come after this step, so an arbitrary request must not run here.
@@ -19,14 +20,14 @@ export const PRACTICE_APP = isWindows() ? 'Notepad' : 'TextEdit';
  * What the pilot is asked to do: TextEdit opens a file picker unless told to start a new document;
  * Notepad reopens the last session's tabs, so it is told to open a new tab.
  */
-export const PRACTICE_TASK = isWindows() ? 'Open Notepad, open a new tab and type: hello from Kelpie' : 'Open TextEdit, start a new document and type: hello from Kelpie';
+export const PRACTICE_TASK = isWindows() ? 'Open Notepad, open a new tab and type: hello from Wayward' : 'Open TextEdit, start a new document and type: hello from Wayward';
 
 /** What the user says (after the wake word): short and natural. */
-export const PRACTICE_LINE = `open ${PRACTICE_APP} and type hello from Kelpie`;
+export const PRACTICE_LINE = `open ${PRACTICE_APP} and type hello from Wayward`;
 
-/** The line as shown, in the app's language: with the name when always-listening is on ("Kelpie, open TextEdit…"), else on its own. */
+/** The line as shown, in the app's language: with the name when always-listening is on ("Wayward, open TextEdit…"), else on its own. */
 export function practicePhrase(wakeWord: string | null | undefined): string {
-  const line = t('open {0} and type hello from Kelpie', PRACTICE_APP);
+  const line = t('open {0} and type hello from Wayward', PRACTICE_APP);
   const name = wakeWord?.trim();
   return name ? `${name}, ${line}` : line.charAt(0).toUpperCase() + line.slice(1);
 }
@@ -76,7 +77,7 @@ export function matchPractice(text: string): PracticeMatch {
 export interface PracticeView {
   /** waiting: listening for the line; running: the practice task is going. */
   phase: 'waiting' | 'running';
-  /** Kelpie is taking down a command right now (it heard its name or the talk shortcut). */
+  /** Wayward is taking down a command right now (it heard its name or the talk shortcut). */
   addressed: boolean;
   /** The command so far, while addressed. */
   partial: string;

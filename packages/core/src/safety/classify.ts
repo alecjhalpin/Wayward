@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Deterministic action classifier (PLAN §5.5). Runs after the pilot and before
  * the driver. It never consults model output beyond the action itself: what
@@ -7,7 +8,7 @@
  * with desktop branches and resolve-before-classify.
  */
 
-import type { AppInfo, AutonomyLevel, AXNode, RiskClass, ScriptInfo, Snapshot } from '@kelpie/protocol';
+import type { AppInfo, AutonomyLevel, AXNode, RiskClass, ScriptInfo, Snapshot } from '@wayward/protocol';
 import type { Action } from '../dsl/actions.ts';
 import {
   BROWSERS,
@@ -41,7 +42,7 @@ export interface SafetyContext {
   scripts: readonly ScriptInfo[];
   /** Bundle ids of sensitive apps whose content this task has read. */
   sensitiveSources: ReadonlySet<string>;
-  /** Path fragments that mark Kelpie's own config, logs and bundle. */
+  /** Path fragments that mark Wayward's own config, logs and bundle. */
   protectedPaths: readonly string[];
   /** For coordinate clicks: the hit-tested element (filled in by the executor before classification). */
   hit?: { node: AXNode | null; app: AppInfo | null };
@@ -103,14 +104,14 @@ function windowTitle(ctx: SafetyContext): string {
 function floorForApp(app: AppInfo | null, ctx: SafetyContext): Classification | null {
   if (!app) return null;
   if (FLOOR_APPS.has(app) || /tcc|securityagent/i.test(app.name) || (isWindows() && /^(user account control|windows security)$/i.test(app.name))) {
-    return floor(`Kelpie never acts in ${app.name}`);
+    return floor(`Wayward never acts in ${app.name}`);
   }
   if (onDenyList(ctx.denyApps, app)) return floor(`${app.name} is on your deny list`);
   if (SETTINGS_APPS.has(app)) {
     const title = windowTitle(ctx);
     const paneText = `${title} ${ctx.snapshot?.nodes.filter((n) => n.role === 'AXHeading' || n.selected).map((n) => n.label ?? '').join(' ') ?? ''}`;
     const panes = isWindows() ? WIN_FLOOR_SETTINGS_PANES : FLOOR_SETTINGS_PANES;
-    if (panes.some((re) => re.test(paneText))) return floor(`Kelpie never changes ${title || 'privacy and security settings'}`);
+    if (panes.some((re) => re.test(paneText))) return floor(`Wayward never changes ${title || 'privacy and security settings'}`);
   }
   return null;
 }
@@ -166,7 +167,7 @@ function classifyControl(node: AXNode | null | undefined, ctx: SafetyContext, ho
     }
     return local(`${how} on an unlabelled spot`);
   }
-  if (node.secure) return floor('Kelpie never acts on password fields');
+  if (node.secure) return floor('Wayward never acts on password fields');
   const label = [node.label, node.ident, node.role === 'AXMenuItem' ? node.value : undefined].filter(Boolean).join(' ');
   const irreversible = matchRiskWord(label, IRREVERSIBLE_WORDS);
   if (irreversible) {
@@ -289,8 +290,8 @@ export function classify(action: Action, ctx: SafetyContext): Classification {
       const f = floorForApp(app, ctx);
       if (f) return f;
       const target = action.kind === 'set' ? ctx.lookup(action.id) : ctx.snapshot?.focusedId != null ? ctx.lookup(ctx.snapshot.focusedId) : undefined;
-      if (target?.secure) return floor('Kelpie never types into password fields');
-      if (mentionsProtectedPath(action.text, ctx)) return floor("Kelpie never touches its own config, logs or app bundle");
+      if (target?.secure) return floor('Wayward never types into password fields');
+      if (mentionsProtectedPath(action.text, ctx)) return floor("Wayward never touches its own config, logs or app bundle");
       const box = commandBox(app, ctx, target);
       if (box) {
         return { risk: 'irreversible', reason: `text typed into ${box} runs as a command`, effect: `Type into ${box}`, verb: 'type', facts: [{ label: 'App', value: app!.name }, { label: 'Text', value: action.text.slice(0, 200) }] };
@@ -336,7 +337,7 @@ export function classify(action: Action, ctx: SafetyContext): Classification {
 
     case 'open_app': {
       const target = { bundleId: ctx.resolvedBundleId ?? action.app, exe: ctx.resolvedExe };
-      if (FLOOR_APPS.has(target) || /1password|bitwarden|keychain|passwords|keepass|lastpass|dashlane/i.test(action.app)) return floor(`Kelpie never opens ${action.app}`);
+      if (FLOOR_APPS.has(target) || /1password|bitwarden|keychain|passwords|keepass|lastpass|dashlane/i.test(action.app)) return floor(`Wayward never opens ${action.app}`);
       if (onDenyList(ctx.denyApps, target)) return floor(`${action.app} is on your deny list`);
       return local(`open ${action.app}`);
     }
@@ -346,7 +347,7 @@ export function classify(action: Action, ctx: SafetyContext): Classification {
       const scheme = m?.[1].toLowerCase() ?? '';
       if (!scheme || SCHEMES_NEVER.includes(scheme)) return floor(`URL scheme "${scheme || 'none'}" is not allowed`);
       if (!SCHEMES_ALWAYS.includes(scheme) && !ctx.allowedUrlSchemes.includes(scheme)) return floor(`URL scheme "${scheme}" is not on your allowlist`);
-      if (mentionsProtectedPath(action.url, ctx)) return floor("Kelpie never touches its own config, logs or app bundle");
+      if (mentionsProtectedPath(action.url, ctx)) return floor("Wayward never touches its own config, logs or app bundle");
       const host = urlHost(action.url);
       if (ctx.sensitiveSources.size && host && !requestNamesHost(ctx.request, host)) {
         return { risk: 'irreversible', reason: `this task read ${[...ctx.sensitiveSources].join(', ')}; ${host} was not named in your request`, effect: `Open ${host}`, verb: 'open', facts: [{ label: 'URL', value: action.url.slice(0, 200) }] };
@@ -358,7 +359,7 @@ export function classify(action: Action, ctx: SafetyContext): Classification {
     case 'script': {
       const info = ctx.scripts.find((s) => s.id === action.id);
       if (!info) return floor(`"${action.id}" is not in the vetted script library`);
-      for (const v of Object.values(action.params)) if (mentionsProtectedPath(v, ctx)) return floor("Kelpie never touches its own config, logs or app bundle");
+      for (const v of Object.values(action.params)) if (mentionsProtectedPath(v, ctx)) return floor("Wayward never touches its own config, logs or app bundle");
       const facts = Object.entries(action.params).map(([label, value]) => ({ label, value }));
       if (info.risk === 'local') return local(info.summary);
       return { risk: info.risk, reason: info.summary, effect: info.summary, verb: info.id.split('.').pop()!.replace(/_/g, ' '), facts, alwaysConfirm: info.id === 'shortcuts.run' };

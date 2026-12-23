@@ -1,18 +1,19 @@
-/** Typed access to the preload's `window.kelpie`, plus small DOM helpers. */
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
+/** Typed access to the preload's `window.wayward`, plus small DOM helpers. */
 
 import { setUiLanguage, t, uiLanguage, type UiLanguage } from '../../shared/i18n.ts';
-import type { KelpieBridge } from '../../shared/ipc.ts';
+import type { WaywardBridge } from '../../shared/ipc.ts';
 
 declare global {
   interface Window {
-    kelpie: KelpieBridge;
+    wayward: WaywardBridge;
   }
 }
 
-export const kelpie: KelpieBridge = window.kelpie;
+export const wayward: WaywardBridge = window.wayward;
 
 // CSS keys off this: Windows has no vibrancy behind the translucent surfaces (base.css).
-document.documentElement.classList.add(`platform-${kelpie?.platform ?? 'darwin'}`);
+document.documentElement.classList.add(`platform-${wayward?.platform ?? 'darwin'}`);
 
 // ── Language ────────────────────────────────────────────────────────────────
 
@@ -63,10 +64,10 @@ export function onLanguage(render: () => void): void {
   languageListeners.add(render);
 }
 
-applyLanguage(kelpie?.language);
+applyLanguage(wayward?.language);
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => translateDom());
 else translateDom();
-kelpie?.on((push) => {
+wayward?.on((push) => {
   if (push.kind !== 'language') return;
   applyLanguage(push.language);
   translateDom();
@@ -75,7 +76,7 @@ kelpie?.on((push) => {
 
 /** Close-window shortcut: ⌘W on macOS, Ctrl+W on Windows. */
 export function isCloseShortcut(e: KeyboardEvent): boolean {
-  return e.key === 'w' && (kelpie?.platform === 'win32' ? e.ctrlKey : e.metaKey);
+  return e.key === 'w' && (wayward?.platform === 'win32' ? e.ctrlKey : e.metaKey);
 }
 
 export function $(selector: string, root: ParentNode = document): HTMLElement {

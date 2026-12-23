@@ -1,4 +1,5 @@
-# Builds kelpie-driver.exe (the Windows driver) and drives a real Notepad with it on a
+# Modified for Wayward. Internal test artifacts only.
+# Builds wayward-driver.exe (the Windows driver) and drives a real Notepad with it on a
 # Windows runner's desktop session. Uploads the driver, the smoke-test results, the
 # snapshots and a screenshot. The `app` job builds the Windows app (unsigned NSIS
 # installer and zip, with the pinned llama.cpp Vulkan build). No secrets are used.
@@ -66,27 +67,27 @@ jobs:
 
       # The smoke test imports the driver client and protocol sources only (Node
       # built-ins, no npm packages), so instead of an npm install the two workspace
-      # packages are linked where Node resolves @kelpie/*.
+      # packages are linked where Node resolves @wayward/*.
       - name: Link workspace packages
         run: |
           node -e "
             const fs = require('fs'), path = require('path');
-            fs.mkdirSync('node_modules/@kelpie', { recursive: true });
+            fs.mkdirSync('node_modules/@wayward', { recursive: true });
             for (const p of ['protocol', 'driver-client']) {
-              const link = path.join('node_modules/@kelpie', p);
+              const link = path.join('node_modules/@wayward', p);
               if (!fs.existsSync(link)) fs.symlinkSync(path.resolve('packages', p), link, 'junction');
             }"
 
       - name: Smoke test (Notepad)
-        run: node scripts/smoke-windows-driver.ts native/driver-windows/target/release/kelpie-driver.exe --out smoke-out
+        run: node scripts/smoke-windows-driver.ts native/driver-windows/target/release/wayward-driver.exe --out smoke-out
 
       - name: Upload driver and smoke results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: kelpie-driver-windows-${{ github.sha }}
+          name: wayward-driver-windows-${{ github.sha }}
           path: |
-            native/driver-windows/target/release/kelpie-driver.exe
+            native/driver-windows/target/release/wayward-driver.exe
             smoke-out/
           if-no-files-found: warn
           retention-days: 14
@@ -121,6 +122,9 @@ jobs:
       - name: npm ci
         run: npm ci --no-audit --no-fund
 
+      - name: Typecheck
+        run: npm run typecheck
+
       - name: cargo build --release
         working-directory: native/driver-windows
         run: cargo build --release
@@ -130,9 +134,9 @@ jobs:
       - name: Core tests on Windows
         run: node --test --test-reporter=spec "packages/core/test/**/*.test.ts"
 
-      - name: kelpie doctor and snapshot
+      - name: wayward doctor and snapshot
         env:
-          KELPIE_DATA_DIR: ${{ runner.temp }}/kelpie-data
+          WAYWARD_DATA_DIR: ${{ runner.temp }}/wayward-data
         run: |
           node packages/core/src/cli.ts doctor
           notepad.exe &
@@ -171,30 +175,45 @@ jobs:
             fi
           fi
           ls -la "$bin"
-          echo "KELPIE_LLAMA_DIR=$(cygpath -w "$bin")" >> "$GITHUB_ENV"
+          echo "WAYWARD_LLAMA_DIR=$(cygpath -w "$bin")" >> "$GITHUB_ENV"
 
       - name: npm run build:app:win
         run: npm run build:app:win
+
+      - name: Verify installer, portable archive and bundled runtime
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./apps/desktop/package.json').version")"
+          cd release
+          installer="Wayward-Setup-${version}-x64.exe"
+          zip="Wayward-${version}-win-x64.zip"
+          test -s "$installer"
+          7z t "$zip" > /dev/null
+          for file in Wayward.exe resources/{driver/wayward-driver.exe,llama/llama-server.exe,app/dist/{core,main,voice-child}.js,voice/silero_vad.onnx,voice/NOTICE.md}; do
+            test -s "win-unpacked/$file" || { echo "::error::Missing $file"; exit 1; }
+          done
+          test -d win-unpacked/resources/app/node_modules/sherpa-onnx-win-x64
+          sha256sum "$installer" "$zip" > SHA256SUMS.txt
 
       # Install for this user (no admin), launch, and check that the app runs and its
       # core connects to the bundled driver. Logs and a desktop screenshot are uploaded.
       - name: Install and launch
         run: |
           set -euo pipefail
-          setup="$(ls release/Kelpie-Setup-*-x64.exe | head -n 1)"
+          setup="$(ls release/Wayward-Setup-*-x64.exe | head -n 1)"
           "./$setup" //S
           sleep 5
-          "$LOCALAPPDATA/Programs/Kelpie/Kelpie.exe" > app-stdout.log 2>&1 &
+          "$LOCALAPPDATA/Programs/Wayward/Wayward.exe" > app-stdout.log 2>&1 &
           node scripts/smoke-windows-app.ts --out app-out
-          cp "$LOCALAPPDATA/Kelpie/Logs/"*.log app-out/ 2>/dev/null || true
+          cp "$LOCALAPPDATA/Wayward/Logs/"*.log app-out/ 2>/dev/null || true
           cp app-stdout.log app-out/ || true
-          taskkill //IM Kelpie.exe //F //T || true
+          taskkill //IM Wayward.exe //F //T || true
 
       - name: Upload app logs and screenshot
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: kelpie-windows-app-run-${{ github.sha }}
+          name: wayward-windows-app-run-${{ github.sha }}
           path: app-out/
           if-no-files-found: warn
           retention-days: 14
@@ -202,9 +221,10 @@ jobs:
       - name: Upload installer and zip
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: kelpie-windows-app-${{ github.sha }}
+          name: wayward-windows-app-${{ github.sha }}
           path: |
-            release/Kelpie-Setup-*-x64.exe
-            release/Kelpie-*-win-x64.zip
+            release/Wayward-Setup-*-x64.exe
+            release/Wayward-*-win-x64.zip
+            release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14

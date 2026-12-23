@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * The voice engine: a child process that owns sherpa-onnx and the speech
  * models, and does nothing but turn audio into text.
@@ -5,7 +6,7 @@
  * Ported from Minnow `server/voice/engine/child.js` (27dca8151), recognition
  * only: Kokoro TTS and its GPL phonemizer are not here (docs/PLAN.md §4).
  *
- * It runs apart from kelpie-core so a native crash costs one utterance, not
+ * It runs apart from wayward-core so a native crash costs one utterance, not
  * core. Forked by engine-host.ts with an IPC channel (serialization:
  * 'advanced', so audio travels as typed arrays). CPU only: the GPU belongs to
  * the pilot model.

@@ -1,4 +1,5 @@
-//! `kelpie-driver.exe --say [-r wpm] [-v voice] [-l language] -- text`: speaks text with
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
+//! `wayward-driver.exe --say [-r wpm] [-v voice] [-l language] -- text`: speaks text with
 //! the system voice and exits, like macOS `say`, so packages/voice/src/speak.ts keeps one
 //! process model (kill to stop). SAPI with SPF_IS_NOT_XML: the text is never read as markup.
 //! `-l de` speaks with an installed SAPI voice for that language (the default voice when none is).

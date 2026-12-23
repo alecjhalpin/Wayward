@@ -1,5 +1,6 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * Voice engine API used by kelpie-core. Implementation: ./engine-host.ts
+ * Voice engine API used by wayward-core. Implementation: ./engine-host.ts
  * forks ./engine/child.ts (sherpa-onnx, CPU only) so a native crash costs one
  * utterance, not core.
  */
@@ -34,7 +35,7 @@ export interface Voiceprint {
 /** `utterance` numbers VAD utterances within one listen; times are ms of that listen's audio. */
 export type ListenEvent =
   | { type: 'speech'; utterance: number; t0: number } // the VAD heard speech start
-  // tail: only the latest moments of a long utterance (while Kelpie works, for "stop")
+  // tail: only the latest moments of a long utterance (while Wayward works, for "stop")
   | { type: 'partial'; utterance: number; text: string; tail?: boolean }
   // one per VAD utterance; voice: the speaker's voiceprint when a speaker model is loaded;
   // focused: other voices were heard too, and only the user's parts were transcribed

@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Simulated desktop scenes for the per-tier pilot eval (PLAN §8 Phase 0).
  *
@@ -7,8 +8,8 @@
  * runs in VMs use the same task list with live checkers (eval/tasks).
  */
 
-import type { ConfirmRequest } from '@kelpie/protocol';
-import { MockDriver, type MockApp, type MockNode } from '@kelpie/driver-client';
+import type { ConfirmRequest } from '@wayward/protocol';
+import { MockDriver, type MockApp, type MockNode } from '@wayward/driver-client';
 
 export interface SceneRun {
   driver: MockDriver;

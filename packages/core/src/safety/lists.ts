@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Static tables for the safety classifier. Kept in one place so the driver's
  * Swift floor list (native/driver-macos) can be checked against it in tests.
@@ -30,8 +31,8 @@ const WIN_FLOOR_APPS = [
   'exe:lastpass.exe',
   'exe:proton pass.exe',
   'exe:protonpass.exe',
-  'exe:kelpie.exe',
-  'exe:kelpie-driver.exe',
+  'exe:wayward.exe',
+  'exe:wayward-driver.exe',
   'pkg:microsoft.sechealthui',
   'pkg:microsoft.lockapp',
   'pkg:microsoft.windows.secureassessmentbrowser',
@@ -104,7 +105,7 @@ const WIN_RETURN_SENDS = [
 
 const WIN_BROWSERS = ['exe:chrome.exe', 'exe:msedge.exe', 'exe:firefox.exe', 'exe:brave.exe', 'exe:vivaldi.exe', 'exe:opera.exe', 'exe:arc.exe'];
 
-/** Apps Kelpie never acts in (PLAN §5.5 floor). Mirrors the driver. */
+/** Apps Wayward never acts in (PLAN §5.5 floor). Mirrors the driver. */
 export const FLOOR_APPS = new AppSet([
   'com.apple.SecurityAgent',
   'com.apple.UserNotificationCenter',
@@ -122,8 +123,8 @@ export const FLOOR_APPS = new AppSet([
   'com.dashlane.Dashlane',
   'org.keepassxc.keepassxc',
   'com.lastpass.LastPass',
-  'com.kelpie.app',
-  'com.kelpie.driver',
+  'com.wayward.app',
+  'com.wayward.driver',
 ], WIN_FLOOR_APPS);
 
 export const SETTINGS_APPS = new AppSet(['com.apple.systempreferences', 'com.apple.Settings'], WIN_SETTINGS_APPS);

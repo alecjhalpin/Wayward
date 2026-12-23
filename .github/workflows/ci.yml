@@ -1,5 +1,6 @@
+# Modified for Wayward. Internal test artifacts only.
 # Checks every push and pull request: typecheck, Node tests, Swift tests, and an
-# ad-hoc signed Kelpie.app uploaded as a workflow artifact. No secrets are used.
+# ad-hoc signed Wayward.app uploaded as a workflow artifact. No secrets are used.
 # See docs/RELEASING.md.
 name: CI
 
@@ -50,7 +51,7 @@ jobs:
         run: npm test
 
   swift:
-    name: Swift tests (KelpieDriver)
+    name: Swift tests (WaywardDriver)
     runs-on: macos-26
     timeout-minutes: 20
     defaults:
@@ -70,7 +71,7 @@ jobs:
         run: swift test
 
   app:
-    name: Build Kelpie.app (ad-hoc signed)
+    name: Build Wayward.app (ad-hoc signed)
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -87,26 +88,26 @@ jobs:
 
       # "-" = ad-hoc signature: no Developer ID, so the driver's Team ID peer check and
       # Gatekeeper both reject it. Good for checking the build, not for distribution.
-      - name: Build KelpieDriver (ad-hoc)
+      - name: Build WaywardDriver (ad-hoc)
         env:
-          KELPIE_SIGN_IDENTITY: '-'
-          KELPIE_SKIP_TESTS: '1'
+          WAYWARD_SIGN_IDENTITY: '-'
+          WAYWARD_SKIP_TESTS: '1'
         run: npm run build:driver
 
       # No llama.cpp runtime on the runner: the app is built without a bundled
       # llama-server (the build warns and the app looks for one at run time).
-      - name: Build Kelpie.app (ad-hoc)
+      - name: Build Wayward.app (ad-hoc)
         env:
-          KELPIE_SIGN_IDENTITY: '-'
-          KELPIE_LLAMA_DIR: ${{ runner.temp }}/no-llama
+          WAYWARD_SIGN_IDENTITY: '-'
+          WAYWARD_LLAMA_DIR: ${{ runner.temp }}/no-llama
         run: npm run build:app
 
       - name: Name the artifact
         id: artifact
         run: |
           version="$(node -p "require('./apps/desktop/package.json').version")"
-          name="Kelpie-${version}-${GITHUB_SHA::7}-adhoc-arm64.zip"
-          mv "release/Kelpie-${version}-arm64.zip" "release/${name}"
+          name="Wayward-${version}-${GITHUB_SHA::7}-adhoc-arm64.zip"
+          mv "release/Wayward-${version}-arm64.zip" "release/${name}"
           echo "path=release/${name}" >> "$GITHUB_OUTPUT"
 
       # The zip is made with ditto, which keeps the bundle's symlinks and signature intact,

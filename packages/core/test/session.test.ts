@@ -1,10 +1,11 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 // These tests check the macOS behaviour; they run the same on any OS (see windows.test.ts for Windows).
-process.env.KELPIE_PLATFORM ??= 'darwin';
+process.env.WAYWARD_PLATFORM ??= 'darwin';
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MockDriver, MOCK_SCRIPTS } from '@kelpie/driver-client';
-import { DEFAULT_SETTINGS, type ConfirmRequest, type CoreEvent, type Settings } from '@kelpie/protocol';
+import { MockDriver, MOCK_SCRIPTS } from '@wayward/driver-client';
+import { DEFAULT_SETTINGS, type ConfirmRequest, type CoreEvent, type Settings } from '@wayward/protocol';
 import { TaskSession, type Pilot, type PilotCall } from '../src/agent/session.ts';
 import { loadProfile } from '../src/models/profiles.ts';
 
@@ -48,7 +49,7 @@ function harness(driver: MockDriver, pilot: Pilot | null, opts: { approve?: bool
     driver, pilot, profile: loadProfile('compact'), settings: () => settings, scripts: MOCK_SCRIPTS,
     emit: (e: CoreEvent) => events.push(e),
     confirm: async (req: ConfirmRequest) => { confirms.push(req); return opts.approve ?? true; },
-    audit: () => undefined, memory: () => null, protectedPaths: ['Application Support/Kelpie'], log: () => undefined,
+    audit: () => undefined, memory: () => null, protectedPaths: ['Application Support/Wayward'], log: () => undefined,
   };
   return { deps, events, confirms };
 }
@@ -355,7 +356,7 @@ test('a press that changes nothing is retried as a click in the same turn', asyn
   assert.deepEqual(performs(driver).map((p) => [p.id, p.click ?? false]), [[1, false], [1, true]]);
   // One pilot turn did it, and the pilot is told a click was needed.
   assert.equal(pilot.calls.length, 2);
-  assert.match(pilot.calls[1].messages.at(-1)!.content as string, /1\. ok: the press changed nothing, so Kelpie clicked it/);
+  assert.match(pilot.calls[1].messages.at(-1)!.content as string, /1\. ok: the press changed nothing, so Wayward clicked it/);
 });
 
 test('a press that works is not clicked again', async () => {
@@ -544,8 +545,8 @@ test('overheard talk the pilot calls "not for me" ends quietly; with the name it
 });
 
 test('cmd+q quits through the menu item bound to ⌘Q (Chrome ignores a tapped ⌘Q), and falls back to the keys', async () => {
-  const prev = process.env.KELPIE_PLATFORM;
-  process.env.KELPIE_PLATFORM = 'darwin';
+  const prev = process.env.WAYWARD_PLATFORM;
+  process.env.WAYWARD_PLATFORM = 'darwin';
   try {
     const chrome = (shortcuts?: Record<string, string>) => {
       const driver = new MockDriver();
@@ -575,8 +576,8 @@ test('cmd+q quits through the menu item bound to ⌘Q (Chrome ignores a tapped �
     assert.equal(outcome.ok, true, outcome.summary);
     assert.deepEqual(b.quits, ['keys:cmd+q']);
   } finally {
-    if (prev === undefined) delete process.env.KELPIE_PLATFORM;
-    else process.env.KELPIE_PLATFORM = prev;
+    if (prev === undefined) delete process.env.WAYWARD_PLATFORM;
+    else process.env.WAYWARD_PLATFORM = prev;
   }
 });
 

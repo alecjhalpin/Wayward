@@ -1,5 +1,6 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * Self-update from GitHub releases of HenriGrimm/Kelpie, the way Minnow does
+ * Self-update from GitHub releases of alecjhalpin/Wayward, the way Minnow does
  * it: electron-updater reads the release feed on github.com.
  *
  * - macOS: downloads the zip named in the release's latest-mac.yml (checked
@@ -7,7 +8,7 @@
  *   new app carries the same code signature before it swaps the bundle.
  * - Windows: downloads the installer named in latest.yml (checked against
  *   its sha512) and, on Restart to Update or quit, runs it silently over the
- *   per-user install (no admin), which then starts the new Kelpie. Releases
+ *   per-user install (no admin), which then starts the new Wayward. Releases
  *   aren't Authenticode signed yet, so there is no publisher check; only a
  *   copy the installer put in place updates (not the portable zip).
  *
@@ -17,8 +18,8 @@
  * - Only published releases count: drafts are not in the feed, and
  *   pre-releases are skipped (GitHub's "latest release").
  * - The download runs in the background. When it's ready the controller
- *   shows a quiet HUD prompt once Kelpie is idle; if the user ignores it,
- *   Squirrel.Mac installs it when Kelpie quits.
+ *   shows a quiet HUD prompt once Wayward is idle; if the user ignores it,
+ *   Squirrel.Mac installs it when Wayward quits.
  * - Requests go to github.com and its release download hosts only, with no
  *   cookies (electron-updater's own session) and without electron-updater's
  *   per-install staging id.
@@ -58,17 +59,17 @@ import { t } from '../shared/i18n.ts';
 
 const log = scoped('updater');
 
-/** Stand-in for electron-updater's random per-install id, which Kelpie never creates or sends. */
+/** Stand-in for electron-updater's random per-install id, which Wayward never creates or sends. */
 const NIL_UUID = '00000000-0000-0000-0000-000000000000';
 /** Re-enabling automatic checks checks soon, not at once (the toggle may be flicked). */
 const REENABLE_DELAY_MS = 5_000;
-/** Passed to the relaunched (old) app when an install failed after Kelpie had shut down for it. */
-const FAILED_ARG = '--kelpie-update-failed=';
-/** How long Squirrel.Mac (or the Windows installer) gets to quit Kelpie after Restart to Update. */
+/** Passed to the relaunched (old) app when an install failed after Wayward had shut down for it. */
+const FAILED_ARG = '--wayward-update-failed=';
+/** How long Squirrel.Mac (or the Windows installer) gets to quit Wayward after Restart to Update. */
 const INSTALL_TIMEOUT_MS = 3 * 60_000;
 
 /** GitHub's provider, minus the identifying header. */
-class KelpieGitHubProvider extends GitHubProvider {
+class WaywardGitHubProvider extends GitHubProvider {
   constructor(_options: CustomPublishOptions, updater: AppUpdater, runtime: ProviderRuntimeOptions) {
     super({ provider: 'github', owner: UPDATE_REPO.owner, repo: UPDATE_REPO.repo }, updater, runtime);
   }
@@ -98,7 +99,7 @@ export class Updater {
   private updater: AppUpdater | null = null;
   private readonly hooks: UpdaterHooks;
   private readonly prepareQuit: () => Promise<void>;
-  /** Kelpie shut down for an install: a failure now means relaunching. */
+  /** Wayward shut down for an install: a failure now means relaunching. */
   private shutDown = false;
   private firstTimer: NodeJS.Timeout | null = null;
   private tickTimer: NodeJS.Timeout | null = null;
@@ -168,9 +169,9 @@ export class Updater {
     u.disableDifferentialDownload = true;
     // Windows: the full installer only (no web installer packages).
     u.disableWebInstaller = true;
-    // Never create or send the random per-install id (only used for staged rollouts, which Kelpie doesn't do).
+    // Never create or send the random per-install id (only used for staged rollouts, which Wayward doesn't do).
     (u as unknown as { stagingUserIdPromise: { value: Promise<string> } }).stagingUserIdPromise = { value: Promise.resolve(NIL_UUID) };
-    u.setFeedURL({ provider: 'custom', updateProvider: KelpieGitHubProvider, owner: UPDATE_REPO.owner, repo: UPDATE_REPO.repo } as CustomPublishOptions);
+    u.setFeedURL({ provider: 'custom', updateProvider: WaywardGitHubProvider, owner: UPDATE_REPO.owner, repo: UPDATE_REPO.repo } as CustomPublishOptions);
 
     u.on('checking-for-update', () => this.dispatch({ kind: 'check-started', at: Date.now() }));
     u.on('update-available', (info: UpdateInfo) => {
@@ -258,13 +259,13 @@ export class Updater {
     if (this.updater) this.schedule(REENABLE_DELAY_MS);
   }
 
-  /** Remember (or forget) that the user wants to restart once Kelpie is idle. */
+  /** Remember (or forget) that the user wants to restart once Wayward is idle. */
   queueInstall(on: boolean): void {
     this.dispatch({ kind: 'install-queued', on });
   }
 
   /**
-   * Shut Kelpie down as on any quit (core, mic, windows), then let
+   * Shut Wayward down as on any quit (core, mic, windows), then let
    * Squirrel.Mac swap the app (Windows: run the new installer silently) and
    * relaunch it. If that fails, the current version relaunches and says why.
    */

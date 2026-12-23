@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Modified for Wayward v0.1.0. See ATTRIBUTION.md. -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
@@ -10,7 +11,7 @@
 	<!-- sherpa-onnx and llama.cpp dylibs are loaded by Electron helpers. -->
 	<key>com.apple.security.cs.disable-library-validation</key>
 	<true/>
-	<!-- Push-to-talk microphone capture (the only TCC grant Kelpie.app holds; KelpieDriver holds Accessibility and Screen Recording). -->
+	<!-- Push-to-talk microphone capture (the only TCC grant Wayward.app holds; WaywardDriver holds Accessibility and Screen Recording). -->
 	<key>com.apple.security.device.audio-input</key>
 	<true/>
 </dict>

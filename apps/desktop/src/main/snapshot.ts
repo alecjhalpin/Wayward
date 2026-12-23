@@ -1,5 +1,6 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * KELPIE_SNAPSHOT_DIR=<dir>: plays every window state through the real
+ * WAYWARD_SNAPSHOT_DIR=<dir>: plays every window state through the real
  * controller (feeding it synthetic core events), writes PNGs, and quits.
  *
  * For each state it writes `<name>-<theme>.png` from webContents.capturePage()
@@ -15,7 +16,7 @@ import { promisify } from 'node:util';
 
 import { BrowserWindow, nativeTheme, screen } from 'electron';
 
-import type { ConfirmRequest, CoreEvent, StepReport } from '@kelpie/protocol';
+import type { ConfirmRequest, CoreEvent, StepReport } from '@wayward/protocol';
 
 import type { Controller } from './controller.ts';
 import { scoped } from './log.ts';
@@ -27,8 +28,8 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export async function runSnapshotTour(c: Controller, dir: string): Promise<void> {
   fs.mkdirSync(dir, { recursive: true });
-  const only = process.env.KELPIE_SNAPSHOT_ONLY?.split(',').map((s) => s.trim());
-  const themes = (process.env.KELPIE_SNAPSHOT_THEMES ?? 'light,dark').split(',') as ('light' | 'dark')[];
+  const only = process.env.WAYWARD_SNAPSHOT_ONLY?.split(',').map((s) => s.trim());
+  const themes = (process.env.WAYWARD_SNAPSHOT_THEMES ?? 'light,dark').split(',') as ('light' | 'dark')[];
   const written: string[] = [];
   let screenOk = true;
 
@@ -245,7 +246,7 @@ export async function runSnapshotTour(c: Controller, dir: string): Promise<void>
       await shoot(c.hud.window, 'hud-10b-done-steps', theme, { screen: false });
     }
 
-    // The same pills while Kelpie can hear without the name: the waveform stays up.
+    // The same pills while Wayward can hear without the name: the waveform stays up.
     if (want('hud-13')) {
       const t3 = `${task}-hear`;
       c.debugHearing(true);
@@ -282,7 +283,7 @@ export async function runSnapshotTour(c: Controller, dir: string): Promise<void>
     }
 
     // Error
-    c.debugError('Kelpie’s engine keeps crashing', 'It stopped 8 times in a few minutes. Open the logs, then restart it.');
+    c.debugError('Wayward’s engine keeps crashing', 'It stopped 8 times in a few minutes. Open the logs, then restart it.');
     await sleep(500);
     await shoot(c.hud.window, 'hud-12-error', theme);
     c.debugReset();

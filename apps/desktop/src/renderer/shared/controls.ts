@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Form controls shared by Settings and Onboarding: switch, segmented control,
  * hotkey recorder, deny-list editor, status rows. Plain DOM, accessible by
@@ -7,7 +8,7 @@
 import { comboFromEvent, formatCombo, modifierGlyphs, speakCombo, validateCombo } from '../../shared/hotkeys.ts';
 import type { RunningApp } from '../../shared/ipc.ts';
 import { appNameFromBundleId } from '../../shared/humanize.ts';
-import { h, kelpie } from './bridge.ts';
+import { h, wayward } from './bridge.ts';
 import { t } from '../../shared/i18n.ts';
 
 let idSeq = 0;
@@ -121,7 +122,7 @@ export function hotkeyField(opts: { label: string; hint?: string; value: string;
       return;
     }
     if (opts.conflictsWith?.().includes(combo)) {
-      err.textContent = t('{0} is already used by another Kelpie shortcut.', formatCombo(combo));
+      err.textContent = t('{0} is already used by another Wayward shortcut.', formatCombo(combo));
       return;
     }
     value = combo;
@@ -152,13 +153,13 @@ export function hotkeyField(opts: { label: string; hint?: string; value: string;
 export function denyList(opts: { value: string[]; onChange: (ids: string[]) => void }): { el: HTMLElement; set: (ids: string[]) => void } {
   let ids = [...opts.value];
   let names = new Map<string, RunningApp>();
-  const list = h('ul.deny', { 'aria-label': t('Apps Kelpie won’t touch') });
+  const list = h('ul.deny', { 'aria-label': t('Apps Wayward won’t touch') });
   const picker = h('div.picker', { hidden: true });
   const addBtn = h('button.btn', { type: 'button', 'aria-expanded': 'false' }, t('+ Add an app…')) as HTMLButtonElement;
 
   const draw = () => {
     list.replaceChildren();
-    if (ids.length === 0) list.append(h('li.empty', null, t('No apps. Kelpie can work in any app except password managers and system security panes, which are always off limits.')));
+    if (ids.length === 0) list.append(h('li.empty', null, t('No apps. Wayward can work in any app except password managers and system security panes, which are always off limits.')));
     for (const id of ids) {
       const app = names.get(id);
       list.append(
@@ -192,7 +193,7 @@ export function denyList(opts: { value: string[]; onChange: (ids: string[]) => v
     addBtn.setAttribute('aria-expanded', String(open));
     if (!open) return;
     picker.replaceChildren(h('div.hint', null, t('Looking at running apps…')));
-    const apps = await kelpie.invoke({ type: 'apps.running' });
+    const apps = await wayward.invoke({ type: 'apps.running' });
     for (const a of apps) names.set(a.bundleId, a);
     const available = apps.filter((a) => !ids.includes(a.bundleId));
     picker.replaceChildren(
@@ -229,7 +230,7 @@ export function denyList(opts: { value: string[]; onChange: (ids: string[]) => v
   });
 
   // Names and icons for apps already on the list.
-  void kelpie
+  void wayward
     .invoke({ type: 'apps.running' })
     .then((apps) => {
       names = new Map(apps.map((a) => [a.bundleId, a]));

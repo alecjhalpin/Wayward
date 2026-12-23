@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Speech recognition benchmark: WER, decode time and memory per dictation model.
  *
@@ -22,7 +23,7 @@
  * - load time, RSS after load and peak RSS (resourceUsage().maxRSS)
  *
  * Default models: the installed 0.6B (`<data>/models/speech/dictation-en-0.6b`)
- * and the 110M (Kelpie's `dictation-en`, else Minnow's). Results are written
+ * and the 110M (Wayward's `dictation-en`, else Minnow's). Results are written
  * to eval/results/stt/<date>-<time>.json.
  */
 
@@ -33,7 +34,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { correctHotwords, encodeHotwords, parseTokens } from '../../packages/voice/src/hotwords.ts';
-import { DICTATION_EN_06B, DICTATION_EN_110M, kelpieDictationDir, minnowDictationDir } from '../../packages/voice/src/models.ts';
+import { DICTATION_EN_06B, DICTATION_EN_110M, waywardDictationDir, minnowDictationDir } from '../../packages/voice/src/models.ts';
 import { parseWav } from '../../packages/voice/src/pcm.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -41,26 +42,26 @@ const SAMPLE_RATE = 16_000;
 const PARTIAL_EVERY_MS = 400;
 const MIN_PARTIAL_SAMPLES = SAMPLE_RATE * 0.25;
 
-/** What the app biases toward: "Kelpie" plus the names of installed apps. */
+/** What the app biases toward: "Wayward" plus the names of installed apps. */
 const HOTWORDS = [
-  'Kelpie', 'Safari', 'Slack', 'Spotify', 'Figma', 'Obsidian', 'Xcode', 'Finder', '1Password',
+  'Wayward', 'Safari', 'Slack', 'Spotify', 'Figma', 'Obsidian', 'Xcode', 'Finder', '1Password',
   'Visual Studio Code', 'System Settings', 'Notes', 'Terminal', 'Mail', 'Calendar', 'Messages',
 ];
 
 /** [spoken text, reference]. References are normalized like hypotheses (see normalize). */
 const UTTERANCES: Array<[string, string]> = [
-  ['Kelpie, open Safari and search for flights to Lisbon.', 'kelpie open safari and search for flights to lisbon'],
+  ['Wayward, open Safari and search for flights to Lisbon.', 'wayward open safari and search for flights to lisbon'],
   ["Email Dana that I'm running late.", "email dana that i'm running late"],
-  ['Hey Kelpie, set a timer for 25 minutes.', 'hey kelpie set a timer for 25 minutes'],
+  ['Hey Wayward, set a timer for 25 minutes.', 'hey wayward set a timer for 25 minutes'],
   ['Open Visual Studio Code, Slack, and Spotify.', 'open visual studio code slack and spotify'],
   ['Send a message to Priya saying the meeting moved to 3:30.', 'send a message to priya saying the meeting moved to 3 30'],
   ['Move the Q4 budget spreadsheet to the Finance folder.', 'move the q4 budget spreadsheet to the finance folder'],
-  ['Kelpie, close all Finder windows except Downloads.', 'kelpie close all finder windows except downloads'],
+  ['Wayward, close all Finder windows except Downloads.', 'wayward close all finder windows except downloads'],
   ["Schedule a call with Siobhan O'Connor next Tuesday at 10 AM.", "schedule a call with siobhan o'connor next tuesday at 10 am"],
   ['Open System Settings and turn on Do Not Disturb.', 'open system settings and turn on do not disturb'],
   ['Reply to Marcus: sounds good, see you at 7.', 'reply to marcus sounds good see you at 7'],
   ['Search my Notes for the WiFi password.', 'search my notes for the wifi password'],
-  ['Kelpie, take a screenshot and paste it into Figma.', 'kelpie take a screenshot and paste it into figma'],
+  ['Wayward, take a screenshot and paste it into Figma.', 'wayward take a screenshot and paste it into figma'],
   ['Open Xcode, Terminal, Obsidian, and 1Password.', 'open xcode terminal obsidian and 1password'],
   ["What's on my calendar tomorrow afternoon?", "what's on my calendar tomorrow afternoon"],
   ['Call Joaquin at 415 555 0142.', 'call joaquin at 4155550142'],
@@ -384,11 +385,11 @@ async function main(): Promise<void> {
   const valueOf = (name: string) => argv.flatMap((a, i) => (a === `--${name}` ? [argv[i + 1]] : []));
   const threadsList = (valueOf('threads')[0] ?? '2,4').split(',').map(Number);
   const scores = (valueOf('hotwords-score')[0] ?? '3').split(',').map(Number);
-  const dataDir = process.env.KELPIE_DATA_DIR ?? path.join(os.homedir(), 'Library/Application Support/Kelpie');
+  const dataDir = process.env.WAYWARD_DATA_DIR ?? path.join(os.homedir(), 'Library/Application Support/Wayward');
   const models = new Map<string, string>();
-  const small = [kelpieDictationDir(dataDir, DICTATION_EN_110M), minnowDictationDir()].find((d) => fs.existsSync(path.join(d, 'tokens.txt')));
+  const small = [waywardDictationDir(dataDir, DICTATION_EN_110M), minnowDictationDir()].find((d) => fs.existsSync(path.join(d, 'tokens.txt')));
   if (small) models.set('110M', small);
-  const large = kelpieDictationDir(dataDir, DICTATION_EN_06B);
+  const large = waywardDictationDir(dataDir, DICTATION_EN_06B);
   if (fs.existsSync(path.join(large, 'tokens.txt'))) models.set('0.6B v2', large);
   for (const spec of valueOf('model')) {
     const at = spec.indexOf('=');
@@ -398,7 +399,7 @@ async function main(): Promise<void> {
   if (only) for (const name of [...models.keys()]) if (!only.includes(name)) models.delete(name);
   if (!models.size) throw new Error('No dictation models found; install one or pass --model name=dir');
 
-  const tmp = fs.mkdtempSync(path.join(process.env.KELPIE_TEST_TMP ?? os.tmpdir(), 'kelpie-stt-bench-'));
+  const tmp = fs.mkdtempSync(path.join(process.env.WAYWARD_TEST_TMP ?? os.tmpdir(), 'wayward-stt-bench-'));
   console.log(`# corpus in ${tmp}`);
   const clips = buildCorpus(tmp);
   const corpusFile = path.join(tmp, 'corpus.json');

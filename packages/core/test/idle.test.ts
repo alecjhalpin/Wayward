@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -6,26 +7,26 @@ import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 
-process.env.KELPIE_PLATFORM = 'win32';
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kelpie-idle-'));
+process.env.WAYWARD_PLATFORM = 'win32';
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wayward-idle-'));
 // Keep these tests out of the user's real log folder.
 process.env.LOCALAPPDATA = tmp;
-const { Kelpie } = await import('../src/kelpie.ts');
+const { Wayward } = await import('../src/wayward.ts');
 const { ModelManager, warmUpText } = await import('../src/models/manager.ts');
 const { loadProfile } = await import('../src/models/profiles.ts');
 
 type Event = { type: string; taskId?: string; phase?: string; ok?: boolean; state?: string };
 
-function kelpie() {
+function wayward() {
   const events: Event[] = [];
-  const k = new Kelpie({ dataDir: fs.mkdtempSync(path.join(tmp, 'data-')), resourcesDir: null, bridgePath: null, appVersion: 'test', voice: false, emit: (e) => events.push(e as Event) });
+  const k = new Wayward({ dataDir: fs.mkdtempSync(path.join(tmp, 'data-')), resourcesDir: null, bridgePath: null, appVersion: 'test', voice: false, emit: (e) => events.push(e as Event) });
   const say = (text: string) => (k as unknown as { onSpokenCommand(t: string, i: object): void }).onSpokenCommand(text, { via: 'conversation', addressedAt: 0 });
   return { k, events, say };
 }
 
 test('words that start no task are followed by idle, so the app does not show "thinking" forever', () => {
   for (const text of ['Stop.', 'Okay.', 'Pause.']) {
-    const { events, say } = kelpie();
+    const { events, say } = wayward();
     say(text);
     const final = events.findIndex((e) => e.type === 'voice.final');
     const idle = events.findIndex((e) => e.type === 'task.phase' && e.phase === 'idle' && e.taskId === '');
@@ -34,13 +35,13 @@ test('words that start no task are followed by idle, so the app does not show "t
 });
 
 test('a "stop" heard live with nothing running also ends in idle', () => {
-  const { k, events } = kelpie();
+  const { k, events } = wayward();
   (k as unknown as { onSpokenStop(): void }).onSpokenStop();
   assert.equal(events.at(-1)?.phase, 'idle');
 });
 
 test('a task that cannot start is reported, not only logged', async () => {
-  const { events, say } = kelpie(); // no driver connected
+  const { events, say } = wayward(); // no driver connected
   say('Write an email to Dana');
   await new Promise((r) => setImmediate(r));
   assert.equal(events.at(-1)?.type, 'task.done');
@@ -62,7 +63,7 @@ test('a PC runs a screen-sized prompt after restoring the prefix; a Mac does not
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   try {
     for (const [platform, calls] of [['win32', 1], ['darwin', 0]] as const) {
-      process.env.KELPIE_PLATFORM = platform;
+      process.env.WAYWARD_PLATFORM = platform;
       bodies.length = 0;
       const states: string[] = [];
       const m = new ModelManager({ dataDir: fs.mkdtempSync(path.join(tmp, 'm-')), resourcesDir: null, profile: loadProfile('pro'), settings: () => ({}) as never, emit: () => states.push(m.status()[0].state), log: () => {} });
@@ -76,14 +77,14 @@ test('a PC runs a screen-sized prompt after restoring the prefix; a Mac does not
       m.shutdown();
     }
   } finally {
-    process.env.KELPIE_PLATFORM = 'win32';
+    process.env.WAYWARD_PLATFORM = 'win32';
     server.close();
   }
   assert.ok(warmUpText().length > 4000 && warmUpText().length < 10_000);
 });
 
 test('with a screen reader on, only the talk hotkey answers a confirm card, and nothing counts down', async () => {
-  const { k, events } = kelpie();
+  const { k, events } = wayward();
   await k.handle({ type: 'a11y.screenReader', on: true });
   type Priv = { askConfirm(r: object, s: AbortSignal): Promise<boolean>; onSpokenCommand(t: string, i: object): void };
   const p = k as unknown as Priv;
@@ -104,7 +105,7 @@ test('with a screen reader on, only the talk hotkey answers a confirm card, and 
 });
 
 test('without a screen reader a spoken reply still answers the card', async () => {
-  const { k } = kelpie();
+  const { k } = wayward();
   type Priv = { askConfirm(r: object, s: AbortSignal): Promise<boolean>; onSpokenCommand(t: string, i: object): void };
   const p = k as unknown as Priv;
   const answer = p.askConfirm({ confirmId: 'c2', taskId: 't2', risk: 'irreversible', title: 'Delete 3 files', facts: [], request: 'tidy up', verb: 'delete', countdownSec: null }, new AbortController().signal);
@@ -113,7 +114,7 @@ test('without a screen reader a spoken reply still answers the card', async () =
 });
 
 test('a line for a screen reader user is spoken only while one is on', async () => {
-  const { k } = kelpie();
+  const { k } = wayward();
   const said: string[] = [];
   (k as unknown as { say(t: string): void }).say = (t) => said.push(t);
   await k.handle({ type: 'a11y.announce', text: 'Done: sent', speak: true });

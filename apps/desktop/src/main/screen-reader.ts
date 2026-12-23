@@ -1,7 +1,8 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Is a screen reader running? Electron's accessibility flag says so on
  * Windows (Narrator and NVDA set the system screen-reader flag). On macOS it
- * also turns on for any app that asks Kelpie for its accessibility tree
+ * also turns on for any app that asks Wayward for its accessibility tree
  * (window managers, password managers, automation tools) and then stays on,
  * so there it only counts while the VoiceOver process is running, checked
  * every few seconds while the flag is up.

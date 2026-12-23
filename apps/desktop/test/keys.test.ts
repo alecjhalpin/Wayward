@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -14,7 +15,7 @@ const fake: Cipher = {
   decrypt: (data) => Buffer.from(data.map((b) => b ^ 0x5a)).toString('utf8'),
 };
 
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'kelpie-keys-'));
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'wayward-keys-'));
 
 describe('KeyStore', () => {
   it('stores keys encrypted and reads them back after a restart', () => {

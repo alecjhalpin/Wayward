@@ -1,5 +1,6 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * Model providers Kelpie can set up in one click (Settings › Models). Each
+ * Model providers Wayward can set up in one click (Settings › Models). Each
  * speaks OpenAI's chat completions API, so it is an ordinary endpoint
  * (`Settings.endpoint`) with the address filled in.
  *

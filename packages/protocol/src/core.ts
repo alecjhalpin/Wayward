@@ -1,9 +1,10 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
- * kelpie-core ⇄ Kelpie.app messages.
+ * wayward-core ⇄ Wayward.app messages.
  *
- * kelpie-core runs as an Electron utility process. Kelpie.app's main process
+ * wayward-core runs as an Electron utility process. Wayward.app's main process
  * talks to it over `process.parentPort` (structured clone). The same messages
- * flow over the CLI's in-process API, so the desktop app and `kelpie run`
+ * flow over the CLI's in-process API, so the desktop app and `wayward run`
  * see one surface.
  */
 
@@ -26,7 +27,7 @@ export type TaskPhase =
   | 'failed'
   | 'stopped';
 
-/** Messages from Kelpie.app (main process) to core. */
+/** Messages from Wayward.app (main process) to core. */
 export type CoreCommand =
   | { type: 'init'; dataDir: string; resourcesDir: string; bridgePath: string | null; appVersion: string }
   | { type: 'task.start'; text: string; source: 'voice' | 'text' | 'mcp' | 'cli' }
@@ -45,7 +46,7 @@ export type CoreCommand =
   /**
    * Voice. PCM is 16 kHz mono Int16. `voice.begin` opens the stream: ambient
    * (always listening for the wake word) or a one-command hotkey session.
-   * `voice.press` is the talk hotkey: address Kelpie, or send if addressed.
+   * `voice.press` is the talk hotkey: address Wayward, or send if addressed.
    * `voice.end` means the mic stopped; `voice.cancel` drops the command
    * being spoken.
    */
@@ -56,7 +57,7 @@ export type CoreCommand =
   | { type: 'voice.cancel' }
   /**
    * Onboarding practice: while on, a spoken command (with no task or card
-   * waiting for one) is reported as `voice.final` but not run; Kelpie.app
+   * waiting for one) is reported as `voice.final` but not run; Wayward.app
    * decides what to run with `task.start`.
    */
   | { type: 'voice.hold'; on: boolean }
@@ -70,8 +71,8 @@ export type CoreCommand =
   | { type: 'a11y.screenReader'; on: boolean }
   /**
    * For a screen reader user: post `text` as an accessibility announcement,
-   * or with `speak`, say it in Kelpie's own voice (macOS ignores announcements
-   * from an app that isn't in front, and Kelpie's windows never are).
+   * or with `speak`, say it in Wayward's own voice (macOS ignores announcements
+   * from an app that isn't in front, and Wayward's windows never are).
    */
   | { type: 'a11y.announce'; text: string; assertive?: boolean; speak?: boolean }
   | { type: 'settings.get' }
@@ -83,14 +84,14 @@ export type CoreCommand =
   | { type: 'driver.install' }
   | { type: 'calibrate' }
   /**
-   * API keys for endpoints, by key name (`endpoint.apiKeyRef`). Kelpie.app keeps them
+   * API keys for endpoints, by key name (`endpoint.apiKeyRef`). Wayward.app keeps them
    * encrypted on disk and sends them after each init; core holds them in memory only.
    * Replaces the whole set.
    */
   | { type: 'secrets.set'; secrets: Record<string, string> }
   | { type: 'shutdown' };
 
-/** Messages from core to Kelpie.app. */
+/** Messages from core to Wayward.app. */
 export type CoreEvent =
   | { type: 'ready'; status: CoreStatus }
   | { type: 'status'; status: CoreStatus }
@@ -159,7 +160,7 @@ export interface CoreStatus {
   profile: string | null;
   models: { role: string; name: string; state: 'absent' | 'downloading' | 'cold' | 'loading' | 'warm' | 'error'; detail?: string }[];
   voice: 'absent' | 'ready' | 'error';
-  /** The language Kelpie listens and answers in (resolved from Settings › Voice › Language). */
+  /** The language Wayward listens and answers in (resolved from Settings › Voice › Language). */
   language?: string;
   /** A speech model being downloaded for that language ("Multilingual dictation"). */
   voiceDownloading?: string;
@@ -172,13 +173,13 @@ export interface Settings {
   pushToTalk: string; // combo, default "ctrl+alt+space"
   /** Keep the mic on and answer to `wakeWord`; a natural pause sends. */
   alwaysListening: boolean;
-  /** The name Kelpie answers to, with or without "hey" (default "Kelpie"). */
+  /** The name Wayward answers to, with or without "hey" (default "Wayward"). */
   wakeWord: string;
   /** Learn the user's voice and, where no name is needed, ignore other voices nearby. */
   voiceMatch: boolean;
   /**
-   * The language Kelpie listens and answers in: a code from LANGUAGES ("de"),
-   * or "auto" for the system's language (English when Kelpie doesn't speak it).
+   * The language Wayward listens and answers in: a code from LANGUAGES ("de"),
+   * or "auto" for the system's language (English when Wayward doesn't speak it).
    * Each language other than English downloads its speech model on first use.
    */
   language?: string;
@@ -190,7 +191,7 @@ export interface Settings {
     url: string;
     model: string;
     /**
-     * Name of the API key: one Kelpie.app stored (Settings › Models), else an
+     * Name of the API key: one Wayward.app stored (Settings › Models), else an
      * environment variable of that name.
      */
     apiKeyRef?: string;
@@ -219,7 +220,7 @@ export const DEFAULT_SETTINGS: Settings = {
   speed: 'balanced',
   pushToTalk: 'ctrl+alt+space',
   alwaysListening: true,
-  wakeWord: 'Kelpie',
+  wakeWord: 'Wayward',
   voiceMatch: true,
   language: 'auto',
   stopHotkey: 'ctrl+alt+escape',

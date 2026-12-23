@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Tier detection and per-tier profiles (PLAN §3.2, §3.3).
  */
@@ -5,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { SystemInfo, TierId } from '@kelpie/protocol';
+import type { SystemInfo, TierId } from '@wayward/protocol';
 import { currentOS, type OS } from '../platform.ts';
 
 export interface ModelSpec {
@@ -60,12 +61,12 @@ export function modelOverheadBytes(ctx: number): number {
   return 1.3e9 + ctx * 15_000;
 }
 
-/** Kelpie's own share of memory beside the model: the speech model (≈ 1.4 GB) and Electron (≈ 0.6 GB). */
+/** Wayward's own share of memory beside the model: the speech model (≈ 1.4 GB) and Electron (≈ 0.6 GB). */
 export const APP_RESERVE_BYTES = 2e9;
 
 /**
  * Whether a pilot candidate runs on a Mac with `memBytes` of RAM at context `ctx`:
- * resident weights, llama-server's overhead and Kelpie's own speech model and app
+ * resident weights, llama-server's overhead and Wayward's own speech model and app
  * within the ≈ 75% of RAM macOS lets the GPU wire by default. The other 25% (6 GB on
  * 24 GB, 16 GB on 64 GB) is left to macOS and the user's apps, so nothing swaps.
  */
@@ -76,7 +77,7 @@ export function fitsMachine(spec: ModelSpec, memBytes: number, ctx: number): boo
 export const TIERS: TierId[] = ['compact', 'standard', 'pro', 'max'];
 
 export function defaultProfilesDir(): string {
-  const env = process.env.KELPIE_PROFILES_DIR;
+  const env = process.env.WAYWARD_PROFILES_DIR;
   if (env) return env;
   return path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../profiles');
 }
@@ -181,7 +182,7 @@ export function qwen4ForPC(info: Pick<SystemInfo, 'memBytes' | 'gpus'>): ModelSp
 
 /**
  * Windows: the model has to fit in the GPU's memory, so the tier follows VRAM first,
- * then RAM (docs/research/windows-port.md §3.3). Kelpie budgets VRAM − 1.5 GB for the
+ * then RAM (docs/research/windows-port.md §3.3). Wayward budgets VRAM − 1.5 GB for the
  * desktop and the HUD. Unified-memory PCs (graphics memory set aside from a large RAM)
  * follow the macOS tiers on that memory. No usable GPU → no tier (use a LAN endpoint,
  * or pick a profile in Settings).

@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * AudioWorklet: averages input down to 16 kHz mono (or passes it through when
  * the context already runs at 16 kHz), converts to Int16 and posts 20 ms
@@ -9,7 +10,7 @@
 
 const FRAME = 320;
 
-class KelpiePcmCapture extends AudioWorkletProcessor {
+class WaywardPcmCapture extends AudioWorkletProcessor {
   constructor(options) {
     super();
     this.target = options.processorOptions.targetRate;
@@ -69,4 +70,4 @@ class KelpiePcmCapture extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('kelpie-pcm-capture', KelpiePcmCapture);
+registerProcessor('wayward-pcm-capture', WaywardPcmCapture);

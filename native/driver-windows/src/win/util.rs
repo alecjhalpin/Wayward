@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 //! Window, process and string helpers.
 
 use crate::floor;
@@ -232,13 +233,13 @@ pub fn titles_of(pid: u32) -> Vec<String> {
     out
 }
 
-/// Refuses floor targets and elevated windows Kelpie cannot drive.
+/// Refuses floor targets and elevated windows Wayward cannot drive.
 pub fn check_pid(pid: u32) -> DResult<()> {
     if pid == 0 {
         return Ok(());
     }
     if pid == unsafe { GetCurrentProcessId() } {
-        return Err(err("floor", "Kelpie does not operate itself"));
+        return Err(err("floor", "Wayward does not operate itself"));
     }
     let exe = exe_path(pid);
     let target = floor::Target { exe: exe.clone(), aumid: process_aumid(pid), titles: titles_of(pid) };
@@ -247,7 +248,7 @@ pub fn check_pid(pid: u32) -> DResult<()> {
     }
     if is_elevated(pid) == Some(true) && !self_elevated() {
         let name = exe.map(|e| exe_file(&e)).unwrap_or_else(|| "this app".into());
-        return Err(err("not_permitted", format!("{name} runs as administrator, so Windows blocks Kelpie from controlling it")));
+        return Err(err("not_permitted", format!("{name} runs as administrator, so Windows blocks Wayward from controlling it")));
     }
     Ok(())
 }

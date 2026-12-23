@@ -1,3 +1,4 @@
+// Modified for Wayward v0.1.0. See ATTRIBUTION.md.
 /**
  * Running apps for the deny-list picker, from `lsappinfo` (no permission
  * needed), with icons from the bundle. On Windows, from `tasklist /v` (apps
@@ -72,7 +73,7 @@ export async function runningApps(): Promise<RunningApp[]> {
   const seen = new Set<string>();
   const parsed = parseLsappinfo(stdout).filter((a) => {
     if (a.type !== 'Foreground' || seen.has(a.bundleId)) return false;
-    if (a.bundleId === 'com.kelpie.app' || a.bundleId.startsWith('com.github.Electron')) return false;
+    if (a.bundleId === 'com.wayward.app' || a.bundleId.startsWith('com.github.Electron')) return false;
     seen.add(a.bundleId);
     return true;
   });
