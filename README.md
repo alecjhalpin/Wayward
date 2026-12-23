@@ -4,88 +4,35 @@
   <img src="build/wayward-logo.png" width="440" alt="Wayward">
 </picture>
 
-# Wayward v0.1.0
+# Wayward
 
 **Your computer. Your AI. Your rules.**
 
-A local voice agent for Windows 11 x64 and Apple Silicon Macs.
+Tell Wayward what you need done, out loud or in writing. It’s an open-source desktop assistant that runs AI locally and works in the apps you already use.
 
 **[Download Wayward for Windows 11 x64 (.exe)](https://github.com/alecjhalpin/Wayward/releases/download/v0.1.0/Wayward-Setup-0.1.0-x64.exe)** · [Installation](#install) · [Release notes](https://github.com/alecjhalpin/Wayward/releases/tag/v0.1.0)
 
-[Website source](website/) · [Build report](docs/BUILD-REPORT.md) · [Build from source](#build-from-source) · [Attribution](ATTRIBUTION.md)
+## Why Wayward?
 
-You talk to Wayward the way you'd talk to a person sitting next to you:
+I want to download one EXE, open it, and put my computer to work. I want to choose what leaves my machine. And when I grab the mouse, I want Wayward to get out of my way.
 
-> *"Wayward, open my calendar and add lunch with Sam tomorrow at noon."*
->
-> *"Wayward, rename the screenshots on my Desktop to trip-01, trip-02…"*
->
-> *"Wayward, email the Q4 report to Dana."*
+Try this once you’ve set up Wayward on Windows.
 
-Then you pause. Wayward reads the screen, and clicks, types and moves between your apps until the job is done, showing every step as it goes. Speech recognition, the language model and screen understanding all run on your own machine. With local models, screen data stays on your device. An optional external model endpoint receives the input sent to it.
+> “Wayward, open Notepad and make a packing list for the weekend. Tent, sleeping bags, flashlight, coffee.”
 
-> [!NOTE]
-> **Wayward is v0.1, an early build.** It already does real work in real apps, and it is careful about it, but expect rough edges. Bug reports are very welcome in [Issues](https://github.com/alecjhalpin/Wayward/issues).
+On second thought…
 
-## Contents
+> “Actually, put coffee at the top.”
 
-- [Highlights](#highlights)
-- [Install](#install)
-- [Using Wayward](#using-wayward)
-- [Safety and privacy](#safety-and-privacy)
-- [Which model runs on my machine?](#which-model-runs-on-my-machine)
-- [How it works](#how-it-works)
-- [Command line and MCP](#command-line-and-mcp)
-- [Build from source](#build-from-source)
-- [Repository layout](#repository-layout)
-- [Documentation](#documentation)
-- [Contributing](#contributing)
-- [License](#license)
+Watch the list take shape in Notepad. You can keep talking, say “stop,” or grab the mouse and finish it yourself.
 
-## Highlights
+## What you control
 
-<table>
-<tr valign="top">
-<td width="33%">
+- **Where the AI runs.** Wayward picks a model that fits your hardware. Once the models download, you can work in offline apps without an account, subscription, or API key. If you choose an external model server, it receives the inputs you send it.
+- **What needs your OK.** In Auto mode, the default setting, Wayward asks before it sends a message, deletes a file, makes a payment, or installs software. You can change the approval settings.
+- **When to step in.** A small panel shows each step. Move the mouse or start typing and Wayward pauses.
 
-### 🎙️ Just talk
-Wayward listens for its name, and a natural pause sends. Keep talking to steer it mid-task, or say "stop" at any moment. You can also type.
-
-</td>
-<td width="33%">
-
-### 🔒 Local by default
-Speech recognition and the default model run on your device without a cloud account. An external endpoint receives model inputs if you configure one.
-
-</td>
-<td width="33%">
-
-### 🛡️ Careful by design
-Fixed rules decide what needs your OK. In Auto mode, sending, deleting, paying and installing wait for you.
-
-</td>
-</tr>
-<tr valign="top">
-<td>
-
-### 👀 You can watch
-A small HUD lists each step, and an outline cursor shows exactly where Wayward is about to click. Touch the mouse or keyboard and it pauses.
-
-</td>
-<td>
-
-### ⚡ Fits your hardware
-Wayward measures your memory and graphics card, then picks the best model that fits, from 16 GB laptops to 128 GB workstations.
-
-</td>
-<td>
-
-### 🧩 Works with your tools
-A command line for scripting, and an MCP server so other AI apps can hand tasks to Wayward.
-
-</td>
-</tr>
-</table>
+This is **v0.1.0**. Start with a small task you can easily undo. If Wayward takes a wrong turn, [tell me what you asked it to do and what happened](https://github.com/alecjhalpin/Wayward/issues). Leave personal information out of public reports.
 
 ## Install
 
@@ -106,6 +53,12 @@ The installer includes the desktop app, Windows driver, Microsoft Visual C++ run
 
 Apple silicon (M1 or later), macOS 14 or later and 16 GB of unified memory are required. The [macOS workflow](https://github.com/alecjhalpin/Wayward/actions/workflows/ci.yml) produces a build for compilation checks only. A signed, notarized DMG is pending a Wayward Developer ID. See [release instructions](docs/RELEASING.md).
 
+## Quick links
+
+[Using Wayward](#using-wayward) · [Safety and privacy](#safety-and-privacy) · [Model choices](#which-model-runs-on-my-machine) · [How it works](#how-it-works) · [CLI and MCP](#command-line-and-mcp) · [Build from source](#build-from-source)
+
+[Website source](website/) · [Build report](docs/BUILD-REPORT.md) · [Documentation](#documentation) · [Contributing](#contributing) · [License](#license) · [Attribution](ATTRIBUTION.md)
+
 ## Using Wayward
 
 <picture>
@@ -113,15 +66,11 @@ Apple silicon (M1 or later), macOS 14 or later and 16 GB of unified memory are r
   <img src="docs/assets/onboarding-1-light.png" width="620" alt="Wayward setup and permissions in demo mode">
 </picture>
 
-**Say its name, then the task.** "Wayward, …" and a pause is all it takes. After that, Wayward stays in the conversation, so your next request needs no name until you say "that's all" or go quiet for a minute.
+Say “Wayward” and give it a task. Pause when you’re ready for it to start. For follow-ups, just keep talking. Say “that’s all” to end the conversation, or leave it quiet for a minute.
 
-**Steer as it works.** Talking during a task changes its course ("no, the other Dana"). "Stop" works any time, even over Wayward's own voice.
+Prefer typing? Press **Ctrl + Alt + K** on Windows or **Control + Option + K** on Mac. You can switch between voice and text, correct a request while Wayward works, or say “stop” to interrupt it.
 
-**Type instead.** Press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd> to type a task.
-
-**Rename it.** Wayward answers to any name you choose in Settings › Voice.
-
-**Speak your language.** Wayward listens and answers in 39 languages, including Chinese, Hindi, Spanish, French, Arabic, Portuguese, Russian, Japanese, German and Korean. It follows your system language; pick another in Settings › Voice › Language.
+In **Settings › Voice**, pick a different name for Wayward or choose from 39 languages. Wayward uses your system language by default.
 
 ### Shortcuts
 
@@ -141,9 +90,7 @@ On Windows, <kbd>⌃</kbd> is <kbd>Ctrl</kbd> and <kbd>⌥</kbd> is <kbd>Alt</kb
   <img src="docs/assets/settings-general-light.png" width="620" alt="Wayward approval settings in demo mode">
 </picture>
 
-Wayward acts in your real apps, so it is built to be predictable.
-
-**The default Auto mode** checks every action the model proposes with a deterministic classifier before it reaches your screen. The classifier works out what a click or keystroke will really do (which button <kbd>Return</kbd> presses, what a shortcut means in this app) and sorts it:
+Pressing <kbd>Enter</kbd> can start a new line in one app and send a message in another. Before Wayward acts, a separate set of rules checks what each click or keystroke would do in the current window. In **Auto mode**, those rules decide when to wait for you.
 
 - **Ordinary steps** such as typing, clicking and opening apps go ahead.
 - **Changes you may want back**, like moving files to the Trash, are shown with a short countdown under *Auto*.
